@@ -10,7 +10,7 @@ import urllib.request
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts import signing_service as service
 
@@ -123,7 +123,9 @@ class SigningServiceTests(unittest.TestCase):
                 "content": base64.b64encode(json.dumps(policy).encode()).decode(),
             }).encode()
             with patch.dict(os.environ, caller, clear=True):
-                with patch("urllib.request.urlopen", return_value=io.BytesIO(payload)):
+                opener = Mock()
+                opener.open.return_value = io.BytesIO(payload)
+                with patch("urllib.request.build_opener", return_value=opener):
                     exec(compile(code, "<workflow preflight>", "exec"), {})
 
         policy = test_policy()
