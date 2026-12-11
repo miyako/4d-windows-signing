@@ -167,18 +167,29 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
         or any(safe_relative_path(item) != item for item in files)
     ):
         fail("Allowlist must contain unique, exact safe file paths")
-    workflow_ref = entry["caller_workflow_ref"]
-    workflow_prefix = f"{repository}/.github/workflows/"
-    if not isinstance(workflow_ref, str) or not workflow_ref.startswith(workflow_prefix):
-        fail("Caller workflow ref must identify a workflow in the approved repository")
-    workflow_path, separator, workflow_version = workflow_ref.partition("@")
-    if (
-        not separator
-        or "@" in workflow_version
-        or not workflow_path.endswith((".yml", ".yaml"))
-        or workflow_version != entry["ref"]
+    additional_refs = entry.get("additional_caller_workflow_refs", [])
+    if not isinstance(additional_refs, list) or any(
+        not isinstance(ref, str) or not ref for ref in additional_refs
     ):
-        fail("Caller workflow ref must be pinned to its approved ref")
+        fail("Additional caller workflow refs must be a list of exact refs")
+    workflow_refs = [entry["caller_workflow_ref"], *additional_refs]
+    if any(not isinstance(ref, str) for ref in workflow_refs) or len(
+        workflow_refs
+    ) != len(set(workflow_refs)):
+        fail("Caller workflow refs must be unique strings")
+    workflow_prefix = f"{repository}/.github/workflows/"
+    for workflow_ref in workflow_refs:
+        if not workflow_ref.startswith(workflow_prefix):
+            fail("Caller workflow ref must identify a workflow in the approved repository")
+        workflow_path, separator, workflow_version = workflow_ref.partition("@")
+        filename = workflow_path[len(workflow_prefix):]
+        if (
+            not separator
+            or "@" in workflow_version
+            or not re.fullmatch(r"[A-Za-z0-9._-]+\.ya?ml", filename)
+            or workflow_version != entry["ref"]
+        ):
+            fail("Caller workflow ref must be pinned to its approved ref")
     if not DECIMAL.fullmatch(str(entry["repository_id"])) or not DECIMAL.fullmatch(
         str(entry["owner_id"])
     ):
@@ -205,7 +216,7 @@ def validate_identity(
         "repository": repository,
         "repository_id": entry["repository_id"],
         "repository_owner_id": entry["owner_id"],
-        "workflow_ref": entry["caller_workflow_ref"],
+        "workflow_ref": context["workflow_ref"],
         "ref": entry["ref"],
         "event_name": entry["event"],
         "sub": entry["oidc_subject"],
@@ -226,7 +237,11 @@ def validate_identity(
         fail("Caller repository ID does not match its allowlist entry")
     if context["repository_owner_id"] != entry["owner_id"]:
         fail("Caller owner ID does not match its allowlist entry")
-    if context["workflow_ref"] != entry["caller_workflow_ref"]:
+    workflow_refs = [
+        entry["caller_workflow_ref"],
+        *entry.get("additional_caller_workflow_refs", []),
+    ]
+    if context["workflow_ref"] not in workflow_refs:
         fail("Caller workflow ref does not match its allowlist entry")
     if context["ref"] != entry["ref"] or context["event_name"] != entry["event"]:
         fail("Caller ref or event does not match its allowlist entry")
