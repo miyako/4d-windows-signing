@@ -1,0 +1,308 @@
+import io
+import json
+import tempfile
+import urllib.error
+import urllib.request
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import signing_service as service
+
+
+WORKFLOW_SHA = "1" * 40
+REPOSITORY = "miyako/shadow"
+CALLER_WORKFLOW = (
+    "miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main"
+)
+
+
+def test_policy():
+    return {
+        "schema_version": 1,
+        "enabled": True,
+        "federation_mode": "flexible-fic-preview",
+        "service_repository": service.SERVICE_REPOSITORY,
+        "service_repository_id": "1492237873",
+        "service_owner_id": "1725068",
+        "limits": {
+            "archive_bytes": 100000,
+            "expanded_bytes": 100000,
+            "file_count": 8,
+            "file_bytes": 100000,
+        },
+        "azure": {},
+        "repositories": [
+            {
+                "repository": REPOSITORY,
+                "repository_id": "1463546635",
+                "owner_id": "1725068",
+                "caller_workflow_ref": CALLER_WORKFLOW,
+                "oidc_subject": (
+                    "repo:miyako@1725068/shadow@1463546635:environment:windows-signing"
+                ),
+                "ref": "refs/heads/main",
+                "event": "workflow_dispatch",
+                "files": ["dist/Plugin.4DX"],
+            }
+        ],
+    }
+
+
+def test_context():
+    return {
+        "repository": REPOSITORY,
+        "repository_id": "1463546635",
+        "repository_owner_id": "1725068",
+        "workflow_ref": CALLER_WORKFLOW,
+        "ref": "refs/heads/main",
+        "event_name": "workflow_dispatch",
+        "run_id": "12345",
+        "run_attempt": "1",
+        "sha": "2" * 40,
+        "service_workflow_sha": WORKFLOW_SHA,
+        "policy_sha": "3" * 40,
+    }
+
+
+def test_claims():
+    return {
+        "iss": "https://token.actions.githubusercontent.com",
+        "repository": REPOSITORY,
+        "repository_id": "1463546635",
+        "repository_owner_id": "1725068",
+        "workflow_ref": CALLER_WORKFLOW,
+        "ref": "refs/heads/main",
+        "event_name": "workflow_dispatch",
+        "sub": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
+        "run_id": "12345",
+        "run_attempt": "1",
+        "aud": "api://AzureADTokenExchange",
+        "job_workflow_ref": service.SERVICE_WORKFLOW + WORKFLOW_SHA,
+        "job_workflow_sha": WORKFLOW_SHA,
+    }
+
+
+def minimal_pe():
+    header = bytearray(68)
+    header[:2] = b"MZ"
+    header[0x3C:0x40] = (64).to_bytes(4, "little")
+    header[64:68] = b"PE\0\0"
+    return bytes(header)
+
+
+class SigningServiceTests(unittest.TestCase):
+    def test_exact_shadow_policy_and_reusable_workflow_are_accepted(self):
+        entry = service.validate_identity(test_policy(), test_claims(), test_context())
+        self.assertEqual(entry["repository_id"], "1463546635")
+
+    def test_disabled_signing_fails_closed(self):
+        policy = test_policy()
+        policy["enabled"] = False
+        with self.assertRaisesRegex(service.SigningError, "disabled"):
+            service.validate_identity(policy, test_claims(), test_context())
+
+    def test_rejects_changed_immutable_repository_id(self):
+        claims = test_claims()
+        claims["repository_id"] = "9"
+        with self.assertRaisesRegex(service.SigningError, "repository_id"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_unapproved_caller_workflow(self):
+        claims = test_claims()
+        claims["workflow_ref"] = "miyako/shadow/.github/workflows/other.yml@refs/heads/main"
+        with self.assertRaisesRegex(service.SigningError, "workflow_ref"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_removing_shadow_from_central_policy_revokes_signing(self):
+        policy = test_policy()
+        policy["repositories"] = []
+        with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+            service.validate_identity(policy, test_claims(), test_context())
+
+    def test_rejects_non_sha_central_workflow_reference(self):
+        claims = test_claims()
+        claims["job_workflow_ref"] = service.SERVICE_WORKFLOW + "refs/heads/main"
+        with self.assertRaisesRegex(service.SigningError, "full commit SHA"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_mismatched_central_workflow_sha(self):
+        claims = test_claims()
+        claims["job_workflow_sha"] = "2" * 40
+        with self.assertRaisesRegex(service.SigningError, "do not match"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_unsafe_and_non_exact_policy_paths(self):
+        for value in (
+            "../Plugin.exe", "/Plugin.exe", "C:/Plugin.exe", ".", "dist/CON.exe",
+            "dist/file:stream.exe", "dist/file,name.exe",
+        ):
+            with self.subTest(value=value), self.assertRaises(service.SigningError):
+                service.safe_relative_path(value)
+
+    def test_extracts_only_exact_pe_file_and_returns_original_hash(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", minimal_pe())
+        with tempfile.TemporaryDirectory() as temporary:
+            hashes = service.extract_exact_files(
+                archive.getvalue(),
+                ["dist/Plugin.4DX"],
+                Path(temporary),
+                test_policy()["limits"],
+            )
+            self.assertEqual(hashes["dist/Plugin.4DX"], service.sha256(minimal_pe()))
+
+    def test_rejects_unapproved_archive_entries(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", minimal_pe())
+            bundle.writestr("payload.ps1", b"untrusted")
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(service.SigningError, "not approved"):
+                service.extract_exact_files(
+                    archive.getvalue(),
+                    ["dist/Plugin.4DX"],
+                    Path(temporary),
+                    test_policy()["limits"],
+                )
+
+    def test_rejects_non_pe_files(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", b"not a PE file")
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(service.SigningError, "valid PE"):
+                service.extract_exact_files(
+                    archive.getvalue(),
+                    ["dist/Plugin.4DX"],
+                    Path(temporary),
+                    test_policy()["limits"],
+                )
+
+    def test_strips_api_bearer_token_on_cross_host_redirect(self):
+        request = urllib.request.Request(
+            "https://api.github.com/artifact",
+            headers={"Authorization": "Bearer do-not-forward"},
+        )
+        redirected = service.StripCrossHostAuthorization().redirect_request(
+            request, None, 302, "Found", {}, "https://artifact-storage.example/file"
+        )
+        self.assertNotIn("Authorization", redirected.headers)
+
+    def test_rejects_http_redirect(self):
+        request = urllib.request.Request("https://api.github.com/artifact")
+        with self.assertRaises(urllib.error.HTTPError):
+            service.StripCrossHostAuthorization().redirect_request(
+                request, None, 302, "Found", {}, "http://example.test/file"
+            )
+
+    def test_checked_in_policy_is_shadow_only_with_verified_certificate_policy(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        self.assertIs(policy["enabled"], True)
+        self.assertEqual(policy["federation_mode"], "flexible-fic-preview")
+        entry = service.policy_repository(policy, REPOSITORY)
+        self.assertEqual(entry["repository_id"], "1463546635")
+        self.assertEqual(entry["owner_id"], "1725068")
+        self.assertEqual(entry["caller_workflow_ref"], CALLER_WORKFLOW)
+        self.assertEqual(entry["oidc_subject"], test_claims()["sub"])
+        self.assertEqual(entry["ref"], "refs/heads/main")
+        self.assertEqual(entry["event"], "workflow_dispatch")
+        self.assertEqual(entry["files"], ["shadow-cli.exe"])
+        self.assertEqual(
+            policy["azure"]["tenant_id"],
+            "6ca416f0-3212-4a05-90a8-6e37f458bd72",
+        )
+        self.assertEqual(
+            policy["azure"]["client_id"],
+            "baeb21d6-c3d2-4f82-a2bc-7bb81e5ce6f4",
+        )
+        self.assertEqual(
+            policy["azure"]["subscription_id"],
+            "137e397b-ee4b-4586-b8f5-9562c2fb55a1",
+        )
+        self.assertEqual(
+            policy["azure"]["profile_eku"],
+            "1.3.6.1.4.1.311.97.463203905.194164305.189419576.777365369",
+        )
+        self.assertEqual(
+            policy["azure"]["expected_subject"],
+            "CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, "
+            "L=渋谷区, S=Tokyo-to, C=JP",
+        )
+        expected_root = "5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270"
+        self.assertEqual(policy["azure"]["signer_root_sha256"], [expected_root])
+        self.assertEqual(policy["azure"]["timestamp_root_sha256"], [expected_root])
+        service.validate_azure_ids(policy["azure"])
+        service.validate_certificate_policy(policy["azure"])
+        policy["azure"]["signer_root_sha256"] = []
+        with self.assertRaisesRegex(service.SigningError, "signer_root_sha256"):
+            service.validate_certificate_policy(policy["azure"])
+        with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+            service.policy_repository(policy, "miyako/unapproved")
+
+    def test_unverified_subject_stops_before_oidc_request(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temporary:
+            policy = service.load_policy(root / "policy" / "signing-policy.json")
+            policy["azure"]["expected_subject"] = None
+            policy["azure"]["signer_root_sha256"] = []
+            policy["azure"]["timestamp_root_sha256"] = []
+            policy_path = Path(temporary) / "policy.json"
+            policy_path.write_text(json.dumps(policy))
+            with patch.object(service, "github_context", return_value=test_context()):
+                with patch.object(service, "request_oidc_token") as request_oidc:
+                    with self.assertRaisesRegex(
+                        service.SigningError, "subject has not been verified"
+                    ):
+                        service.prepare(
+                            policy_path,
+                            Path(temporary) / "work",
+                        )
+                    request_oidc.assert_not_called()
+
+    def test_workflow_uses_central_policy_and_nonempty_checkout_token(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        self.assertNotIn("token: ''", workflow)
+        self.assertEqual(workflow.count("token: ${{ github.token }}"), 2)
+        self.assertIn(
+            "repository: miyako/4d-windows-signing\n          ref: refs/heads/main",
+            workflow,
+        )
+        self.assertIn(
+            "CENTRAL_POLICY_SHA: ${{ steps.policy-revision.outputs.sha }}",
+            workflow,
+        )
+        self.assertIn(
+            "CENTRAL_WORKFLOW_SHA: ${{ steps.source.outputs.sha }}",
+            workflow,
+        )
+        self.assertNotIn("secrets.SIGNING_POLICY_SHA", workflow)
+        self.assertNotIn("secrets.SIGNING_WORKFLOW_SHA", workflow)
+        self.assertNotIn("secrets.AZURE_", workflow)
+        self.assertIn("git -C signing-policy rev-parse HEAD", workflow)
+        self.assertIn(
+            "client-id: ${{ steps.prepare.outputs.client_id }}",
+            workflow,
+        )
+        self.assertIn(
+            "tenant-id: ${{ steps.prepare.outputs.tenant_id }}",
+            workflow,
+        )
+        self.assertIn(
+            "subscription-id: ${{ steps.prepare.outputs.subscription_id }}",
+            workflow,
+        )
+
+    def test_digest_normalization(self):
+        digest = "a" * 64
+        self.assertEqual(service.normalize_digest("sha256:" + digest), digest)
+        with self.assertRaises(service.SigningError):
+            service.normalize_digest("sha1:" + digest)
+
+
+if __name__ == "__main__":
+    unittest.main()
