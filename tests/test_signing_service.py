@@ -1,6 +1,10 @@
+import base64
 import io
 import json
+import os
+import re
 import tempfile
+import textwrap
 import urllib.error
 import urllib.request
 import unittest
@@ -94,6 +98,63 @@ def minimal_pe():
 
 
 class SigningServiceTests(unittest.TestCase):
+    def test_no_oidc_preflight_gates_signing_on_exact_caller(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        preflight = workflow.split("  preflight:\n", 1)[1].split("\n  sign:\n", 1)[0]
+        self.assertNotIn("id-token:", preflight)
+        self.assertNotIn("uses:", preflight)
+        self.assertIn("  sign:\n    needs: preflight\n", workflow)
+        code = preflight.split("          python3 - <<'PY'\n", 1)[1].rsplit("          PY", 1)[0]
+        code = textwrap.dedent(code)
+        environment = {
+            "GITHUB_TOKEN": "test-token",
+            "GITHUB_REPOSITORY": REPOSITORY,
+            "GITHUB_REPOSITORY_ID": "1463546635",
+            "GITHUB_REPOSITORY_OWNER_ID": "1725068",
+            "CALLER_WORKFLOW_REF": CALLER_WORKFLOW,
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+        }
+
+        def run_preflight(policy, caller):
+            payload = json.dumps({
+                "encoding": "base64",
+                "content": base64.b64encode(json.dumps(policy).encode()).decode(),
+            }).encode()
+            with patch.dict(os.environ, caller, clear=True):
+                with patch("urllib.request.urlopen", return_value=io.BytesIO(payload)):
+                    exec(compile(code, "<workflow preflight>", "exec"), {})
+
+        policy = test_policy()
+        policy["repositories"][0]["additional_caller_workflow_refs"] = [BUILD_WORKFLOW]
+        run_preflight(policy, environment)
+        run_preflight(policy, {**environment, "CALLER_WORKFLOW_REF": BUILD_WORKFLOW})
+        for field, value in (
+            ("GITHUB_REPOSITORY", "miyako/other"),
+            ("GITHUB_REPOSITORY_ID", "9"),
+            ("GITHUB_REPOSITORY_OWNER_ID", "9"),
+            ("CALLER_WORKFLOW_REF", "miyako/shadow/.github/workflows/other.yml@refs/heads/main"),
+            ("GITHUB_REF", "refs/heads/other"),
+            ("GITHUB_EVENT_NAME", "push"),
+        ):
+            with self.subTest(field=field), self.assertRaises(SystemExit):
+                run_preflight(policy, {**environment, field: value})
+        policy["repositories"] = []
+        with self.assertRaises(SystemExit):
+            run_preflight(policy, environment)
+
+    def test_oidc_job_actions_use_immutable_pins_and_fixed_source(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        sign = workflow.split("\n  sign:\n", 1)[1]
+        actions = re.findall(r"^\s+- uses: ([^\s#]+)", sign, flags=re.MULTILINE)
+        self.assertTrue(actions)
+        for action in actions:
+            with self.subTest(action=action):
+                self.assertRegex(action, r"^[^@\s]+@[0-9a-f]{40}$")
+        self.assertEqual(sign.count("repository: miyako/4d-windows-signing"), 2)
+
     def test_exact_shadow_policy_and_reusable_workflow_are_accepted(self):
         entry = service.validate_identity(test_policy(), test_claims(), test_context())
         self.assertEqual(entry["repository_id"], "1463546635")
