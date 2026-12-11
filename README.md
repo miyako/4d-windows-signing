@@ -48,7 +48,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@<FULL_40_CHARACTER_SERVICE_COMMIT_SHA>
+    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da
     with:
       unsigned-artifact-id: ${{ needs.build.outputs.artifact-id }}
       unsigned-artifact-digest: ${{ needs.build.outputs.artifact-digest }}
@@ -68,7 +68,7 @@ It does not publish or release anything. Keep the first run a manual, nonpublish
 
 1. Select and explicitly approve one repository and exact caller workflow/file set. Discovery or naming patterns are not authorization. Add only its immutable IDs, exact workflow/ref/event, observed OIDC `sub`, and exact PE paths to `policy/signing-policy.json`.
 2. Decide whether to use Microsoft Entra **flexible federated identity credentials (preview)** for production. The service intentionally requires this mode because Entra must bind `sub`, `repository_id`, `repository_owner_id`, and `job_workflow_ref` together; a legacy exact-subject credential cannot constrain the reusable workflow and is not an acceptable central-service substitute. This repo has not enabled the preview mode.
-3. If approved, create a **separate central signing principal**; do not alter the existing `docling-4d` identity/FIC or its account-scope role. Configure one FIC limited to the pilot's exact `sub`, immutable repository/owner IDs, and exact reusable-workflow ref. Entra's documented GitHub flexible-FIC claims are `sub`, `job_workflow_ref`, `repository_id`, and `repository_owner_id` (with exact issuer/audience fields). For this service, `job_workflow_ref` must be equality against `miyako/4d-windows-signing/.github/workflows/sign-windows.yml@<full-service-SHA>`, never a wildcard. Entra does **not** evaluate caller `workflow_ref`, `ref`, `event_name`, run ID, or artifact data; the central workflow checks these before Azure login. Assign **Artifact Signing Certificate Profile Signer** only at the `fourD-public` certificate-profile scope.
+3. If approved, create a **separate central signing principal**; do not alter the existing `docling-4d` identity/FIC or its account-scope role. Configure one FIC limited to the pilot's exact `sub`, immutable repository/owner IDs, and exact reusable-workflow ref. Entra's documented GitHub flexible-FIC claims are `sub`, `job_workflow_ref`, `repository_id`, and `repository_owner_id` (with exact issuer/audience fields). For this service, `job_workflow_ref` must be equality against `miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da`, never a wildcard. Entra does **not** evaluate caller `workflow_ref`, `ref`, `event_name`, run ID, or artifact data; the central workflow checks these before Azure login. Assign **Artifact Signing Certificate Profile Signer** only at the `fourD-public` certificate-profile scope.
 4. In this repository, create the `windows-signing` environment, add required reviewers, and set its `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `SIGNING_WORKFLOW_SHA`, and `SIGNING_POLICY_SHA` environment secrets. `SIGNING_WORKFLOW_SHA` is the exact code commit trusted by Entra; `SIGNING_POLICY_SHA` is the separately reviewed commit containing the allowlist. Code changes require caller/FIC/workflow-secret pin updates; allowlist changes require only a policy commit and updating `SIGNING_POLICY_SHA`. Use workload identity only; do not create a client secret or upload a signing certificate/private key. Update policy with the same public IDs and verified signer/timestamp root SHA-256 fingerprints and expected signer subject. No secret values were accessed or changed by this setup.
 5. Protect policy and service workflow changes with review. Callers must pin the reusable workflow to its full commit SHA. The service loads its scripts only from that exact workflow SHA and policy only from the independently pinned policy SHA. Keep all GitHub Actions pinned by full commit SHA.
 6. Dispatch the canary only after those approvals and configuration steps. The canary may return a signed artifact but must not publish a release or replace existing release assets.
@@ -78,7 +78,7 @@ GitHub's legacy `sub` is name/ref-based; newer or opted-in repositories may use 
 For the shadow pilot, the flexible FIC expression is:
 
 ```text
-claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@<full service SHA>'
+claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da'
 ```
 
 Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://token.actions.githubusercontent.com`, and audience `api://AzureADTokenExchange`; omit the ordinary `subject` property. Create the separate Entra app registration, then submit this body to `POST https://graph.microsoft.com/beta/applications/<application-object-id>/federatedIdentityCredentials` (or configure it through the Entra portal's **Other issuer** flexible-credential flow):
@@ -89,7 +89,7 @@ Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://
   "issuer": "https://token.actions.githubusercontent.com",
   "audiences": ["api://AzureADTokenExchange"],
   "claimsMatchingExpression": {
-    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@<full service SHA>'",
+    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da'",
     "languageVersion": 1
   }
 }
