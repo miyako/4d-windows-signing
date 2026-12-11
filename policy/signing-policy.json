@@ -36,7 +36,7 @@
       "additional_caller_workflow_refs": [
         "miyako/shadow/.github/workflows/build.yml@refs/heads/main"
       ],
-      "oidc_subject": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
+      "oidc_subject": "repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
