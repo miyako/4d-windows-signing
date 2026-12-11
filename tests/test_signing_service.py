@@ -41,7 +41,7 @@ def test_policy():
                 "owner_id": "1725068",
                 "caller_workflow_ref": CALLER_WORKFLOW,
                 "oidc_subject": (
-                    "repo:miyako@1725068/shadow@1463546635:environment:windows-signing"
+                    "repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main"
                 ),
                 "ref": "refs/heads/main",
                 "event": "workflow_dispatch",
@@ -76,7 +76,7 @@ def test_claims():
         "workflow_ref": CALLER_WORKFLOW,
         "ref": "refs/heads/main",
         "event_name": "workflow_dispatch",
-        "sub": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
+        "sub": "repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main",
         "run_id": "12345",
         "run_attempt": "1",
         "aud": "api://AzureADTokenExchange",
@@ -109,6 +109,17 @@ class SigningServiceTests(unittest.TestCase):
         claims["repository_id"] = "9"
         with self.assertRaisesRegex(service.SigningError, "repository_id"):
             service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_environment_and_wrong_branch_subjects(self):
+        for subject in (
+            "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
+            "repo:miyako@1725068/shadow@1463546635:ref:refs/heads/other",
+        ):
+            with self.subTest(subject=subject):
+                claims = test_claims()
+                claims["sub"] = subject
+                with self.assertRaisesRegex(service.SigningError, "'sub'"):
+                    service.validate_identity(test_policy(), claims, test_context())
 
     def test_rejects_unapproved_caller_workflow(self):
         claims = test_claims()
@@ -307,6 +318,7 @@ class SigningServiceTests(unittest.TestCase):
     def test_workflow_uses_central_policy_and_nonempty_checkout_token(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        self.assertNotIn("    environment:", workflow)
         self.assertNotIn("token: ''", workflow)
         self.assertEqual(workflow.count("token: ${{ github.token }}"), 2)
         self.assertIn(

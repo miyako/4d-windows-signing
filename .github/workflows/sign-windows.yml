@@ -23,7 +23,6 @@ jobs:
   sign:
     runs-on: windows-2022
     timeout-minutes: 30
-    environment: windows-signing
     permissions:
       contents: read
       actions: read
