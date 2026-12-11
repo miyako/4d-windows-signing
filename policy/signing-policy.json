@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "federation_mode": "disabled",
+  "service_repository": "miyako/4d-windows-signing",
+  "service_repository_id": "1492237873",
+  "service_owner_id": "1725068",
+  "azure": {
+    "tenant_id": null,
+    "client_id": null,
+    "subscription_id": null,
+    "endpoint": "https://jpe.codesigning.azure.net/",
+    "account": "fourD-japan",
+    "profile": "fourD-public",
+    "expected_subject": null,
+    "signer_root_sha256": [],
+    "timestamp_root_sha256": []
+  },
+  "limits": {
+    "archive_bytes": 134217728,
+    "expanded_bytes": 268435456,
+    "file_count": 64,
+    "file_bytes": 134217728
+  },
+  "repositories": []
+}

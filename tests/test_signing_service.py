@@ -1,0 +1,208 @@
+import io
+import tempfile
+import urllib.error
+import urllib.request
+import unittest
+import zipfile
+from pathlib import Path
+
+from scripts import signing_service as service
+
+
+WORKFLOW_SHA = "1" * 40
+REPOSITORY = "miyako/shadow"
+CALLER_WORKFLOW = (
+    "miyako/shadow/.github/workflows/windows-release.yml@refs/heads/main"
+)
+
+
+def test_policy():
+    return {
+        "schema_version": 1,
+        "enabled": True,
+        "federation_mode": "flexible-fic-preview",
+        "service_repository": service.SERVICE_REPOSITORY,
+        "service_repository_id": "1492237873",
+        "service_owner_id": "1725068",
+        "limits": {
+            "archive_bytes": 100000,
+            "expanded_bytes": 100000,
+            "file_count": 8,
+            "file_bytes": 100000,
+        },
+        "azure": {},
+        "repositories": [
+            {
+                "repository": REPOSITORY,
+                "repository_id": "1463546635",
+                "owner_id": "1725068",
+                "caller_workflow_ref": CALLER_WORKFLOW,
+                "oidc_subject": (
+                    "repo:miyako/shadow:ref:refs/heads/main"
+                ),
+                "ref": "refs/heads/main",
+                "event": "workflow_dispatch",
+                "files": ["dist/Plugin.4DX"],
+            }
+        ],
+    }
+
+
+def test_context():
+    return {
+        "repository": REPOSITORY,
+        "repository_id": "1463546635",
+        "repository_owner_id": "1725068",
+        "workflow_ref": CALLER_WORKFLOW,
+        "ref": "refs/heads/main",
+        "event_name": "workflow_dispatch",
+        "run_id": "12345",
+        "run_attempt": "1",
+        "sha": "2" * 40,
+        "service_workflow_sha": WORKFLOW_SHA,
+        "policy_sha": "3" * 40,
+    }
+
+
+def test_claims():
+    return {
+        "iss": "https://token.actions.githubusercontent.com",
+        "repository": REPOSITORY,
+        "repository_id": "1463546635",
+        "repository_owner_id": "1725068",
+        "workflow_ref": CALLER_WORKFLOW,
+        "ref": "refs/heads/main",
+        "event_name": "workflow_dispatch",
+        "sub": "repo:miyako/shadow:ref:refs/heads/main",
+        "run_id": "12345",
+        "run_attempt": "1",
+        "aud": "api://AzureADTokenExchange",
+        "job_workflow_ref": service.SERVICE_WORKFLOW + WORKFLOW_SHA,
+        "job_workflow_sha": WORKFLOW_SHA,
+    }
+
+
+def minimal_pe():
+    header = bytearray(68)
+    header[:2] = b"MZ"
+    header[0x3C:0x40] = (64).to_bytes(4, "little")
+    header[64:68] = b"PE\0\0"
+    return bytes(header)
+
+
+class SigningServiceTests(unittest.TestCase):
+    def test_exact_shadow_policy_and_reusable_workflow_are_accepted(self):
+        entry = service.validate_identity(test_policy(), test_claims(), test_context())
+        self.assertEqual(entry["repository_id"], "1463546635")
+
+    def test_disabled_signing_fails_closed(self):
+        policy = test_policy()
+        policy["enabled"] = False
+        with self.assertRaisesRegex(service.SigningError, "disabled"):
+            service.validate_identity(policy, test_claims(), test_context())
+
+    def test_rejects_changed_immutable_repository_id(self):
+        claims = test_claims()
+        claims["repository_id"] = "9"
+        with self.assertRaisesRegex(service.SigningError, "repository_id"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_unapproved_caller_workflow(self):
+        claims = test_claims()
+        claims["workflow_ref"] = "miyako/shadow/.github/workflows/other.yml@refs/heads/main"
+        with self.assertRaisesRegex(service.SigningError, "workflow_ref"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_non_sha_central_workflow_reference(self):
+        claims = test_claims()
+        claims["job_workflow_ref"] = service.SERVICE_WORKFLOW + "refs/heads/main"
+        with self.assertRaisesRegex(service.SigningError, "full commit SHA"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_mismatched_central_workflow_sha(self):
+        claims = test_claims()
+        claims["job_workflow_sha"] = "2" * 40
+        with self.assertRaisesRegex(service.SigningError, "do not match"):
+            service.validate_identity(test_policy(), claims, test_context())
+
+    def test_rejects_unsafe_and_non_exact_policy_paths(self):
+        for value in (
+            "../Plugin.exe", "/Plugin.exe", "C:/Plugin.exe", ".", "dist/CON.exe",
+            "dist/file:stream.exe", "dist/file,name.exe",
+        ):
+            with self.subTest(value=value), self.assertRaises(service.SigningError):
+                service.safe_relative_path(value)
+
+    def test_extracts_only_exact_pe_file_and_returns_original_hash(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", minimal_pe())
+        with tempfile.TemporaryDirectory() as temporary:
+            hashes = service.extract_exact_files(
+                archive.getvalue(),
+                ["dist/Plugin.4DX"],
+                Path(temporary),
+                test_policy()["limits"],
+            )
+            self.assertEqual(hashes["dist/Plugin.4DX"], service.sha256(minimal_pe()))
+
+    def test_rejects_unapproved_archive_entries(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", minimal_pe())
+            bundle.writestr("payload.ps1", b"untrusted")
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(service.SigningError, "not approved"):
+                service.extract_exact_files(
+                    archive.getvalue(),
+                    ["dist/Plugin.4DX"],
+                    Path(temporary),
+                    test_policy()["limits"],
+                )
+
+    def test_rejects_non_pe_files(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("dist/Plugin.4DX", b"not a PE file")
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(service.SigningError, "valid PE"):
+                service.extract_exact_files(
+                    archive.getvalue(),
+                    ["dist/Plugin.4DX"],
+                    Path(temporary),
+                    test_policy()["limits"],
+                )
+
+    def test_strips_api_bearer_token_on_cross_host_redirect(self):
+        request = urllib.request.Request(
+            "https://api.github.com/artifact",
+            headers={"Authorization": "Bearer do-not-forward"},
+        )
+        redirected = service.StripCrossHostAuthorization().redirect_request(
+            request, None, 302, "Found", {}, "https://artifact-storage.example/file"
+        )
+        self.assertNotIn("Authorization", redirected.headers)
+
+    def test_rejects_http_redirect(self):
+        request = urllib.request.Request("https://api.github.com/artifact")
+        with self.assertRaises(urllib.error.HTTPError):
+            service.StripCrossHostAuthorization().redirect_request(
+                request, None, 302, "Found", {}, "http://example.test/file"
+            )
+
+    def test_checked_in_policy_is_disabled_and_has_no_repositories(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        self.assertIs(policy["enabled"], False)
+        self.assertEqual(policy["federation_mode"], "disabled")
+        self.assertEqual(policy["repositories"], [])
+
+    def test_digest_normalization(self):
+        digest = "a" * 64
+        self.assertEqual(service.normalize_digest("sha256:" + digest), digest)
+        with self.assertRaises(service.SigningError):
+            service.normalize_digest("sha1:" + digest)
+
+
+if __name__ == "__main__":
+    unittest.main()
