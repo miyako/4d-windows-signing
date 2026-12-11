@@ -1,4 +1,4 @@
-name: Non-signing runner checkout probe
+name: Non-signing checkout and certificate probe
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - .github/workflows/runner-checkout-probe.yml
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -70,4 +71,70 @@ jobs:
               throw "Checkout SHA verification failed for $($check.Path)"
             }
             Write-Host "$($check.Path): $actual"
+          }
+
+      - name: Inspect existing signed docling artifact without execution
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Command gh -ErrorAction Stop | Out-Null
+          $artifact = Join-Path $env:RUNNER_TEMP 'docling-signed'
+          & gh run download 48682171419 `
+            --repo miyako/docling-4d `
+            --name cli-windows-x64-signed `
+            --dir $artifact
+          if ($LASTEXITCODE -ne 0) {
+            throw 'The central repository token could not download the docling run artifact.'
+          }
+
+          function Get-ChainReport(
+            [System.Security.Cryptography.X509Certificates.X509Certificate2]$Certificate
+          ) {
+            $chain = [System.Security.Cryptography.X509Certificates.X509Chain]::new()
+            try {
+              $chain.ChainPolicy.RevocationMode =
+                [System.Security.Cryptography.X509Certificates.X509RevocationMode]::Online
+              $chain.ChainPolicy.RevocationFlag =
+                [System.Security.Cryptography.X509Certificates.X509RevocationFlag]::ExcludeRoot
+              $chain.ChainPolicy.UrlRetrievalTimeout = [TimeSpan]::FromSeconds(15)
+              $valid = $chain.Build($Certificate)
+              $root = $chain.ChainElements[$chain.ChainElements.Count - 1].Certificate
+              $hash = [System.Security.Cryptography.SHA256]::HashData($root.RawData)
+              [ordered]@{
+                valid = $valid
+                status = @($chain.ChainStatus | ForEach-Object { $_.Status.ToString() })
+                root_subject = $root.Subject
+                root_sha256 = [Convert]::ToHexString($hash).ToLowerInvariant()
+              }
+            }
+            finally {
+              $chain.Dispose()
+            }
+          }
+
+          $files = @(Get-ChildItem -LiteralPath $artifact -Filter '*.exe' -File -Recurse)
+          if ($files.Count -ne 2) {
+            throw "Expected two signed executables; found $($files.Count)"
+          }
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
+            if (-not $signature.SignerCertificate -or -not $signature.TimeStamperCertificate) {
+              throw "Signer or timestamp certificate missing from $($file.Name)"
+            }
+            $signerChain = Get-ChainReport $signature.SignerCertificate
+            $timestampChain = Get-ChainReport $signature.TimeStamperCertificate
+            [ordered]@{
+              path = $file.FullName.Substring($artifact.Length).TrimStart('\')
+              status = $signature.Status.ToString()
+              subject = $signature.SignerCertificate.Subject
+              timestamp_subject = $signature.TimeStamperCertificate.Subject
+              signer_chain = $signerChain
+              timestamp_chain = $timestampChain
+            } | ConvertTo-Json -Depth 6 | Write-Host
+            if ($signature.Status -ne 'Valid' -or
+                -not $signerChain.valid -or -not $timestampChain.valid) {
+              throw "Authenticode or certificate chain validation failed for $($file.Name)"
+            }
           }
