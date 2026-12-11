@@ -1,4 +1,5 @@
 import io
+import json
 import tempfile
 import urllib.error
 import urllib.request
@@ -197,7 +198,7 @@ class SigningServiceTests(unittest.TestCase):
                 request, None, 302, "Found", {}, "http://example.test/file"
             )
 
-    def test_checked_in_policy_is_shadow_only_and_fails_closed_until_configured(self):
+    def test_checked_in_policy_is_shadow_only_with_verified_certificate_policy(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
         self.assertIs(policy["enabled"], True)
@@ -226,13 +227,17 @@ class SigningServiceTests(unittest.TestCase):
             policy["azure"]["profile_eku"],
             "1.3.6.1.4.1.311.97.463203905.194164305.189419576.777365369",
         )
-        self.assertIsNone(policy["azure"]["expected_subject"])
-        self.assertEqual(policy["azure"]["signer_root_sha256"], [])
-        self.assertEqual(policy["azure"]["timestamp_root_sha256"], [])
+        self.assertEqual(
+            policy["azure"]["expected_subject"],
+            "CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, "
+            "L=渋谷区, S=Tokyo-to, C=JP",
+        )
+        expected_root = "5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270"
+        self.assertEqual(policy["azure"]["signer_root_sha256"], [expected_root])
+        self.assertEqual(policy["azure"]["timestamp_root_sha256"], [expected_root])
         service.validate_azure_ids(policy["azure"])
-        with self.assertRaisesRegex(service.SigningError, "subject has not been verified"):
-            service.validate_certificate_policy(policy["azure"])
-        policy["azure"]["expected_subject"] = "CN=verified-on-windows"
+        service.validate_certificate_policy(policy["azure"])
+        policy["azure"]["signer_root_sha256"] = []
         with self.assertRaisesRegex(service.SigningError, "signer_root_sha256"):
             service.validate_certificate_policy(policy["azure"])
         with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
@@ -241,13 +246,19 @@ class SigningServiceTests(unittest.TestCase):
     def test_unverified_subject_stops_before_oidc_request(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:
+            policy = service.load_policy(root / "policy" / "signing-policy.json")
+            policy["azure"]["expected_subject"] = None
+            policy["azure"]["signer_root_sha256"] = []
+            policy["azure"]["timestamp_root_sha256"] = []
+            policy_path = Path(temporary) / "policy.json"
+            policy_path.write_text(json.dumps(policy))
             with patch.object(service, "github_context", return_value=test_context()):
                 with patch.object(service, "request_oidc_token") as request_oidc:
                     with self.assertRaisesRegex(
                         service.SigningError, "subject has not been verified"
                     ):
                         service.prepare(
-                            root / "policy" / "signing-policy.json",
+                            policy_path,
                             Path(temporary) / "work",
                         )
                     request_oidc.assert_not_called()
