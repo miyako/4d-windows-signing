@@ -33,6 +33,9 @@
       "repository_id": "1463546635",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/shadow/.github/workflows/build.yml@refs/heads/main"
+      ],
       "oidc_subject": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",

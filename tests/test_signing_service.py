@@ -16,6 +16,7 @@ REPOSITORY = "miyako/shadow"
 CALLER_WORKFLOW = (
     "miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main"
 )
+BUILD_WORKFLOW = "miyako/shadow/.github/workflows/build.yml@refs/heads/main"
 
 
 def test_policy():
@@ -115,6 +116,45 @@ class SigningServiceTests(unittest.TestCase):
         with self.assertRaisesRegex(service.SigningError, "workflow_ref"):
             service.validate_identity(test_policy(), claims, test_context())
 
+    def test_exact_additional_caller_preserves_existing_caller_restrictions(self):
+        policy = test_policy()
+        policy["repositories"][0]["additional_caller_workflow_refs"] = [BUILD_WORKFLOW]
+        service.validate_identity(policy, test_claims(), test_context())
+        claims, context = test_claims(), test_context()
+        claims["workflow_ref"] = context["workflow_ref"] = BUILD_WORKFLOW
+        service.validate_identity(policy, claims, context)
+        for field, value in (
+            ("workflow_ref", "miyako/shadow/.github/workflows/other.yml@refs/heads/main"),
+            ("ref", "refs/heads/feature"),
+            ("event_name", "push"),
+            ("repository_id", "9"),
+            ("repository_owner_id", "9"),
+        ):
+            with self.subTest(field=field):
+                bad_claims, bad_context = claims.copy(), context.copy()
+                bad_claims[field] = value
+                if field in bad_context:
+                    bad_context[field] = value
+                with self.assertRaises(service.SigningError):
+                    service.validate_identity(policy, bad_claims, bad_context)
+        with self.assertRaisesRegex(service.SigningError, "workflow_ref"):
+            service.validate_identity(policy, claims, test_context())
+
+    def test_rejects_invalid_additional_workflow_refs(self):
+        for refs in (
+            "not-a-list",
+            [CALLER_WORKFLOW],
+            ["miyako/shadow/.github/workflows/*.yml@refs/heads/main"],
+            ["miyako/shadow/.github/workflows/build.yml@refs/heads/other"],
+            ["miyako/other/.github/workflows/build.yml@refs/heads/main"],
+            [BUILD_WORKFLOW, BUILD_WORKFLOW],
+        ):
+            with self.subTest(refs=refs):
+                policy = test_policy()
+                policy["repositories"][0]["additional_caller_workflow_refs"] = refs
+                with self.assertRaises(service.SigningError):
+                    service.policy_repository(policy, REPOSITORY)
+
     def test_removing_shadow_from_central_policy_revokes_signing(self):
         policy = test_policy()
         policy["repositories"] = []
@@ -207,6 +247,7 @@ class SigningServiceTests(unittest.TestCase):
         self.assertEqual(entry["repository_id"], "1463546635")
         self.assertEqual(entry["owner_id"], "1725068")
         self.assertEqual(entry["caller_workflow_ref"], CALLER_WORKFLOW)
+        self.assertEqual(entry["additional_caller_workflow_refs"], [BUILD_WORKFLOW])
         self.assertEqual(entry["oidc_subject"], test_claims()["sub"])
         self.assertEqual(entry["ref"], "refs/heads/main")
         self.assertEqual(entry["event"], "workflow_dispatch")
