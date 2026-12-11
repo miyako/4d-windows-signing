@@ -12,7 +12,7 @@ from scripts import signing_service as service
 WORKFLOW_SHA = "1" * 40
 REPOSITORY = "miyako/shadow"
 CALLER_WORKFLOW = (
-    "miyako/shadow/.github/workflows/windows-release.yml@refs/heads/main"
+    "miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main"
 )
 
 
@@ -38,7 +38,7 @@ def test_policy():
                 "owner_id": "1725068",
                 "caller_workflow_ref": CALLER_WORKFLOW,
                 "oidc_subject": (
-                    "repo:miyako/shadow:ref:refs/heads/main"
+                    "repo:miyako@1725068/shadow@1463546635:environment:windows-signing"
                 ),
                 "ref": "refs/heads/main",
                 "event": "workflow_dispatch",
@@ -73,7 +73,7 @@ def test_claims():
         "workflow_ref": CALLER_WORKFLOW,
         "ref": "refs/heads/main",
         "event_name": "workflow_dispatch",
-        "sub": "repo:miyako/shadow:ref:refs/heads/main",
+        "sub": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
         "run_id": "12345",
         "run_attempt": "1",
         "aud": "api://AzureADTokenExchange",
@@ -190,12 +190,25 @@ class SigningServiceTests(unittest.TestCase):
                 request, None, 302, "Found", {}, "http://example.test/file"
             )
 
-    def test_checked_in_policy_is_disabled_and_has_no_repositories(self):
+    def test_checked_in_policy_is_shadow_only_and_fails_closed_until_configured(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
-        self.assertIs(policy["enabled"], False)
-        self.assertEqual(policy["federation_mode"], "disabled")
-        self.assertEqual(policy["repositories"], [])
+        self.assertIs(policy["enabled"], True)
+        self.assertEqual(policy["federation_mode"], "flexible-fic-preview")
+        entry = service.policy_repository(policy, REPOSITORY)
+        self.assertEqual(entry["repository_id"], "1463546635")
+        self.assertEqual(entry["owner_id"], "1725068")
+        self.assertEqual(entry["caller_workflow_ref"], CALLER_WORKFLOW)
+        self.assertEqual(entry["oidc_subject"], test_claims()["sub"])
+        self.assertEqual(entry["ref"], "refs/heads/main")
+        self.assertEqual(entry["event"], "workflow_dispatch")
+        self.assertEqual(entry["files"], ["shadow-cli.exe"])
+        for field in ("tenant_id", "client_id", "subscription_id", "expected_subject"):
+            self.assertIsNone(policy["azure"][field])
+        self.assertEqual(policy["azure"]["signer_root_sha256"], [])
+        self.assertEqual(policy["azure"]["timestamp_root_sha256"], [])
+        with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+            service.policy_repository(policy, "miyako/unapproved")
 
     def test_digest_normalization(self):
         digest = "a" * 64

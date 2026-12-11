@@ -73,7 +73,6 @@ jobs:
           ref: ${{ steps.source.outputs.sha }}
           path: signing-service
           token: ''
-          token: ''
           persist-credentials: false
           submodules: false
           lfs: false
