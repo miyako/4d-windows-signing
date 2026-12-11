@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "enabled": false,
-  "federation_mode": "disabled",
+  "enabled": true,
+  "federation_mode": "flexible-fic-preview",
   "service_repository": "miyako/4d-windows-signing",
   "service_repository_id": "1492237873",
   "service_owner_id": "1725068",
@@ -22,5 +22,18 @@
     "file_count": 64,
     "file_bytes": 134217728
   },
-  "repositories": []
+  "repositories": [
+    {
+      "repository": "miyako/shadow",
+      "repository_id": "1463546635",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/shadow@1463546635:environment:windows-signing",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "shadow-cli.exe"
+      ]
+    }
+  ]
 }
