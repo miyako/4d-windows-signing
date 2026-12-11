@@ -26,8 +26,14 @@ SERVICE_REPOSITORY = "miyako/4d-windows-signing"
 SERVICE_WORKFLOW = (
     "miyako/4d-windows-signing/.github/workflows/sign-windows.yml@"
 )
+CENTRAL_POLICY_REF = "refs/heads/main"
 DEFAULT_AUDIENCE = "api://AzureADTokenExchange"
 DECIMAL = re.compile(r"^[1-9][0-9]*$")
+GUID = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+OID = re.compile(r"^[0-2](?:\.(?:0|[1-9][0-9]*))+$")
 
 
 class SigningError(Exception):
@@ -105,6 +111,29 @@ def load_policy(path: Path) -> dict[str, Any]:
         if not isinstance(limits.get(key), int) or limits[key] < 1:
             fail(f"Signing policy limit {key!r} is invalid")
     return policy
+
+
+def validate_azure_ids(azure: dict[str, Any]) -> None:
+    for key in ("tenant_id", "client_id", "subscription_id"):
+        value = azure.get(key)
+        if not isinstance(value, str) or not GUID.fullmatch(value):
+            fail(f"Central policy Azure identifier {key!r} is invalid")
+
+
+def validate_certificate_policy(azure: dict[str, Any]) -> None:
+    if not isinstance(azure.get("expected_subject"), str) or not azure["expected_subject"]:
+        fail("Publisher certificate subject has not been verified")
+    if not isinstance(azure.get("profile_eku"), str) or not OID.fullmatch(
+        azure["profile_eku"]
+    ):
+        fail("Publisher profile EKU policy is invalid")
+    for key in ("signer_root_sha256", "timestamp_root_sha256"):
+        values = azure.get(key)
+        if not isinstance(values, list) or not values or any(
+            not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value)
+            for value in values
+        ):
+            fail(f"Publisher certificate verification policy {key!r} is invalid")
 
 
 def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]:
@@ -408,8 +437,8 @@ def github_context() -> dict[str, str]:
         "run_id": os.environ["GITHUB_RUN_ID"],
         "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
         "sha": os.environ["GITHUB_SHA"],
-        "service_workflow_sha": os.environ.get("SIGNING_WORKFLOW_SHA", ""),
-        "policy_sha": os.environ.get("SIGNING_POLICY_SHA", ""),
+        "service_workflow_sha": os.environ.get("CENTRAL_WORKFLOW_SHA", ""),
+        "policy_sha": os.environ.get("CENTRAL_POLICY_SHA", ""),
     }
 
 
@@ -443,31 +472,14 @@ def prepare(policy_path: Path, work: Path) -> None:
     if not policy.get("enabled") or policy.get("federation_mode") != "flexible-fic-preview":
         fail("Central signing is disabled pending explicit pilot and federation approval")
     policy_repository(policy, context["repository"])
+    azure = policy["azure"]
+    validate_azure_ids(azure)
+    validate_certificate_policy(azure)
     token = request_oidc_token()
     claims = decode_jwt_claims(token)
     entry = validate_identity(policy, claims, context)
     if context["repository_id"] != claims.get("repository_id"):
         fail("GitHub repository ID and OIDC claims disagree")
-
-    azure = policy["azure"]
-    configured = {
-        "tenant_id": os.environ.get("AZURE_TENANT_ID"),
-        "client_id": os.environ.get("AZURE_CLIENT_ID"),
-        "subscription_id": os.environ.get("AZURE_SUBSCRIPTION_ID"),
-    }
-    if any(not azure.get(key) or configured[key] != azure[key] for key in configured):
-        fail("Central signing environment variables do not match protected policy")
-    if not azure.get("expected_subject") or not azure.get("signer_root_sha256"):
-        fail("Publisher certificate verification policy is not configured")
-    if not azure.get("timestamp_root_sha256"):
-        fail("Timestamp certificate verification policy is not configured")
-    for key in ("signer_root_sha256", "timestamp_root_sha256"):
-        values = azure[key]
-        if not isinstance(values, list) or not values or any(
-            not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value)
-            for value in values
-        ):
-            fail(f"Publisher certificate verification policy {key!r} is invalid")
 
     repository = context["repository"]
     run_id = context["run_id"]
@@ -548,6 +560,7 @@ def prepare(policy_path: Path, work: Path) -> None:
             "run_attempt": attempt,
             "artifact_id": artifact_id,
             "artifact_sha256": digest_input,
+            "policy_ref": f"{SERVICE_REPOSITORY}@{CENTRAL_POLICY_REF}",
             "policy_sha": context["policy_sha"],
         },
         "files": [
@@ -565,6 +578,9 @@ def prepare(policy_path: Path, work: Path) -> None:
     )
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write(f"tenant_id={azure['tenant_id']}\n")
+            output.write(f"client_id={azure['client_id']}\n")
+            output.write(f"subscription_id={azure['subscription_id']}\n")
             output.write("files<<SIGNING_FILES_EOF\n")
             output.write((work / "policy-files.txt").read_text(encoding="utf-8"))
             output.write("SIGNING_FILES_EOF\n")
@@ -592,6 +608,7 @@ def finalize(work: Path) -> None:
         if (
             check.get("valid") is not True
             or check.get("subject") != policy["azure"]["expected_subject"]
+            or check.get("profile_eku") != policy["azure"]["profile_eku"]
             or check.get("signer_root_sha256", "").lower()
             not in {value.lower() for value in policy["azure"]["signer_root_sha256"]}
             or check.get("timestamp_root_sha256", "").lower()

@@ -5,6 +5,7 @@ import urllib.request
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import signing_service as service
 
@@ -113,6 +114,12 @@ class SigningServiceTests(unittest.TestCase):
         with self.assertRaisesRegex(service.SigningError, "workflow_ref"):
             service.validate_identity(test_policy(), claims, test_context())
 
+    def test_removing_shadow_from_central_policy_revokes_signing(self):
+        policy = test_policy()
+        policy["repositories"] = []
+        with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+            service.validate_identity(policy, test_claims(), test_context())
+
     def test_rejects_non_sha_central_workflow_reference(self):
         claims = test_claims()
         claims["job_workflow_ref"] = service.SERVICE_WORKFLOW + "refs/heads/main"
@@ -203,12 +210,81 @@ class SigningServiceTests(unittest.TestCase):
         self.assertEqual(entry["ref"], "refs/heads/main")
         self.assertEqual(entry["event"], "workflow_dispatch")
         self.assertEqual(entry["files"], ["shadow-cli.exe"])
-        for field in ("tenant_id", "client_id", "subscription_id", "expected_subject"):
-            self.assertIsNone(policy["azure"][field])
+        self.assertEqual(
+            policy["azure"]["tenant_id"],
+            "6ca416f0-3212-4a05-90a8-6e37f458bd72",
+        )
+        self.assertEqual(
+            policy["azure"]["client_id"],
+            "baeb21d6-c3d2-4f82-a2bc-7bb81e5ce6f4",
+        )
+        self.assertEqual(
+            policy["azure"]["subscription_id"],
+            "137e397b-ee4b-4586-b8f5-9562c2fb55a1",
+        )
+        self.assertEqual(
+            policy["azure"]["profile_eku"],
+            "1.3.6.1.4.1.311.97.463203905.194164305.189419576.777365369",
+        )
+        self.assertIsNone(policy["azure"]["expected_subject"])
         self.assertEqual(policy["azure"]["signer_root_sha256"], [])
         self.assertEqual(policy["azure"]["timestamp_root_sha256"], [])
+        service.validate_azure_ids(policy["azure"])
+        with self.assertRaisesRegex(service.SigningError, "subject has not been verified"):
+            service.validate_certificate_policy(policy["azure"])
+        policy["azure"]["expected_subject"] = "CN=verified-on-windows"
+        with self.assertRaisesRegex(service.SigningError, "signer_root_sha256"):
+            service.validate_certificate_policy(policy["azure"])
         with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
             service.policy_repository(policy, "miyako/unapproved")
+
+    def test_unverified_subject_stops_before_oidc_request(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.object(service, "github_context", return_value=test_context()):
+                with patch.object(service, "request_oidc_token") as request_oidc:
+                    with self.assertRaisesRegex(
+                        service.SigningError, "subject has not been verified"
+                    ):
+                        service.prepare(
+                            root / "policy" / "signing-policy.json",
+                            Path(temporary) / "work",
+                        )
+                    request_oidc.assert_not_called()
+
+    def test_workflow_uses_central_policy_and_nonempty_checkout_token(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        self.assertNotIn("token: ''", workflow)
+        self.assertEqual(workflow.count("token: ${{ github.token }}"), 2)
+        self.assertIn(
+            "repository: miyako/4d-windows-signing\n          ref: refs/heads/main",
+            workflow,
+        )
+        self.assertIn(
+            "CENTRAL_POLICY_SHA: ${{ steps.policy-revision.outputs.sha }}",
+            workflow,
+        )
+        self.assertIn(
+            "CENTRAL_WORKFLOW_SHA: ${{ steps.source.outputs.sha }}",
+            workflow,
+        )
+        self.assertNotIn("secrets.SIGNING_POLICY_SHA", workflow)
+        self.assertNotIn("secrets.SIGNING_WORKFLOW_SHA", workflow)
+        self.assertNotIn("secrets.AZURE_", workflow)
+        self.assertIn("git -C signing-policy rev-parse HEAD", workflow)
+        self.assertIn(
+            "client-id: ${{ steps.prepare.outputs.client_id }}",
+            workflow,
+        )
+        self.assertIn(
+            "tenant-id: ${{ steps.prepare.outputs.tenant_id }}",
+            workflow,
+        )
+        self.assertIn(
+            "subscription-id: ${{ steps.prepare.outputs.subscription_id }}",
+            workflow,
+        )
 
     def test_digest_normalization(self):
         digest = "a" * 64

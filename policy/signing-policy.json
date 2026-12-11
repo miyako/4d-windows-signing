@@ -6,12 +6,13 @@
   "service_repository_id": "1492237873",
   "service_owner_id": "1725068",
   "azure": {
-    "tenant_id": null,
-    "client_id": null,
-    "subscription_id": null,
+    "tenant_id": "6ca416f0-3212-4a05-90a8-6e37f458bd72",
+    "client_id": "baeb21d6-c3d2-4f82-a2bc-7bb81e5ce6f4",
+    "subscription_id": "137e397b-ee4b-4586-b8f5-9562c2fb55a1",
     "endpoint": "https://jpe.codesigning.azure.net/",
     "account": "fourD-japan",
     "profile": "fourD-public",
+    "profile_eku": "1.3.6.1.4.1.311.97.463203905.194164305.189419576.777365369",
     "expected_subject": null,
     "signer_root_sha256": [],
     "timestamp_root_sha256": []

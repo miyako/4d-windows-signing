@@ -7,6 +7,7 @@ $policy = Get-Content -Raw (Join-Path $Work 'policy.json') | ConvertFrom-Json
 $evidence = Get-Content -Raw (Join-Path $Work 'evidence.json') | ConvertFrom-Json
 $expectedSignerRoots = @($policy.azure.signer_root_sha256 | ForEach-Object { $_.ToLowerInvariant() })
 $expectedTimestampRoots = @($policy.azure.timestamp_root_sha256 | ForEach-Object { $_.ToLowerInvariant() })
+$expectedProfileEku = $policy.azure.profile_eku
 
 function Get-RootSha256([System.Security.Cryptography.X509Certificates.X509Certificate2]$Certificate) {
     $chain = [System.Security.Cryptography.X509Certificates.X509Chain]::new()
@@ -32,6 +33,20 @@ $results = foreach ($item in $evidence.files) {
     if ($signature.SignerCertificate.Subject -cne $policy.azure.expected_subject) {
         throw "Unexpected signer subject for $($item.path)"
     }
+    $ekuExtension = $signature.SignerCertificate.Extensions |
+        Where-Object { $_.Oid.Value -eq '2.5.29.37' } |
+        Select-Object -First 1
+    if (-not $ekuExtension) {
+        throw "Missing enhanced key usage extension for $($item.path)"
+    }
+    $eku = [System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new(
+        $ekuExtension,
+        $false
+    )
+    $ekuOids = @($eku.EnhancedKeyUsages | ForEach-Object { $_.Value })
+    if ($expectedProfileEku -notin $ekuOids) {
+        throw "Unexpected profile EKU for $($item.path)"
+    }
     if (-not $signature.TimeStamperCertificate) {
         throw "Missing RFC 3161 timestamp for $($item.path)"
     }
@@ -47,6 +62,7 @@ $results = foreach ($item in $evidence.files) {
         path = $item.path
         valid = $true
         subject = $signature.SignerCertificate.Subject
+        profile_eku = $expectedProfileEku
         signer_thumbprint = $signature.SignerCertificate.Thumbprint
         signer_root_sha256 = $signerRoot
         timestamped = $true
