@@ -2,7 +2,7 @@
 
 This repository is the central Windows signing service for explicitly approved 4D plugin/component repositories. The only enrolled repository is `miyako/shadow`, restricted to two exact manual workflows on `main` and `shadow-cli.exe`. The policy contains verified nonsecret Azure IDs, profile EKU, exact Windows signer subject, and signing/timestamp root hash.
 
-The proposed caller and Entra FIC pin the environment-free reusable workflow to the full commit SHA `d0d26de2bcf2d656f98fb0750bbdf5e972daec86`. The workflow loads policy only from fixed central `refs/heads/main`, verifies the checkout result, and records the resolved policy commit SHA in each evidence file. Caller-controlled secrets cannot select or roll back policy. Policy updates/revocations apply to subsequent runs; cancel in-flight runs separately for immediate revocation.
+The proposed caller and Entra FIC pin the environment-free reusable workflow to the full commit SHA `845f6be0e752fafe56e6e869b361bfc028e52ace`. The workflow loads policy only from fixed central `refs/heads/main`, verifies the checkout result, and records the resolved policy commit SHA in each evidence file. Caller-controlled secrets cannot select or roll back policy. Policy updates/revocations apply to subsequent runs; cancel in-flight runs separately for immediate revocation.
 
 ## Caller contract
 
@@ -50,7 +50,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d0d26de2bcf2d656f98fb0750bbdf5e972daec86
+    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@845f6be0e752fafe56e6e869b361bfc028e52ace
     with:
       unsigned-artifact-id: ${{ needs.build.outputs.artifact-id }}
       unsigned-artifact-digest: ${{ needs.build.outputs.artifact-digest }}
@@ -61,7 +61,7 @@ jobs:
 To check that GitHub can resolve the proposed reusable workflow revision:
 
 ```bash
-gh api repos/miyako/4d-windows-signing/commits/d0d26de2bcf2d656f98fb0750bbdf5e972daec86 --jq .sha
+gh api repos/miyako/4d-windows-signing/commits/845f6be0e752fafe56e6e869b361bfc028e52ace --jq .sha
 ```
 
 The reported `gh api` SHA must exactly equal the caller and FIC pin. Do not squash/rewrite the pinned commit.
@@ -89,7 +89,7 @@ GitHub's legacy `sub` is name/ref-based; newer or opted-in repositories may use 
 For the Shadow pilot, the flexible FIC expression is:
 
 ```text
-claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d0d26de2bcf2d656f98fb0750bbdf5e972daec86'
+claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@845f6be0e752fafe56e6e869b361bfc028e52ace'
 ```
 
 Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://token.actions.githubusercontent.com`, and audience `api://AzureADTokenExchange`; omit the ordinary `subject` property. The separate app already exists; if approved, submit this body to `POST https://graph.microsoft.com/beta/applications/428df7a4-f72c-4540-b673-8dc4f1a59148/federatedIdentityCredentials` (or configure it through the Entra portal's **Other issuer** flexible-credential flow):
@@ -100,7 +100,7 @@ Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://
   "issuer": "https://token.actions.githubusercontent.com",
   "audiences": ["api://AzureADTokenExchange"],
   "claimsMatchingExpression": {
-    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d0d26de2bcf2d656f98fb0750bbdf5e972daec86'",
+    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@845f6be0e752fafe56e6e869b361bfc028e52ace'",
     "languageVersion": 1
   }
 }
@@ -110,7 +110,9 @@ Entra's exact `job_workflow_ref` and immutable-ID boundary denies direct/non-cen
 
 For fleet scale, Entra currently limits each app to 20 federated credentials, but a flexible FIC can match multiple repositories: hundreds of repositories need not mean hundreds of FICs. The exact Shadow FIC is a pilot, not the fleet configuration. Future tooling should inventory candidates, resolve immutable IDs and exact caller/artifact contracts, produce a batch policy-and-caller change for the operator to review and merge, and apply approved changes idempotently; templates should supply the same caller contract for new repositories. Discovery alone must not enroll a repository, and this automation is not yet implemented.
 
-A possible shared FIC would match a suitably constrained `sub` wildcard, immutable `repository_owner_id`, and the exact pinned central `job_workflow_ref`. This broadens Entra trust beyond the Shadow-only FIC: Entra would not enforce the individual repository ID or caller workflow, so per-repository authorization would depend on the pinned central workflow and protected central policy. The current preflight checks the allowlisted immutable repository and owner IDs, exact caller workflow/ref/event and OIDC claims, and artifact identity before the Azure login step exchanges a token. It requests a GitHub OIDC token earlier to identify the service revision; the job has OIDC access before preflight, so its actions and scripts must remain trusted and must never execute caller-controlled code. A compromised earlier action, workflow, or central policy could bypass these workflow-enforced checks. Any fleet credential requires explicit approval and security review, including these boundaries and a coordinated immutable-pin update; this pilot does not configure one. Keep the operator's PR-and-merge flow, without team-dependent approvals or per-run environment approvals.
+A possible shared FIC would match a suitably constrained `sub` wildcard, immutable `repository_owner_id`, and the exact pinned central `job_workflow_ref`. This broadens Entra trust beyond the Shadow-only FIC: Entra would not enforce the individual repository ID or caller workflow. Before any OIDC-enabled job starts, a separate job with no `id-token` permission and no actions fetches central policy and checks the exact repository and owner IDs, caller workflow/ref, and event. The signing job then independently rechecks policy, OIDC claims, and artifact identity before Azure login. Only after preflight can its pinned actions and trusted scripts access OIDC; no caller code runs in either job.
+
+This design can support a shared credential only if the workflow, pinned dependencies, GitHub-hosted runners, and central policy are trusted and protected: Entra itself cannot enforce that preflight ran, and a compromised trusted action or runner can bypass it. Policy changes between jobs are revalidated in the signing job; cancel in-flight jobs for immediate revocation. The new two-job workflow has not yet been exercised on a runner. A shared credential is not recommended until it receives security review and live verification, and requires explicit approval and a coordinated immutable-pin update; this pilot does not configure one. Keep the operator's PR-and-merge flow without team-dependent or per-run environment approvals.
 
 The Azure portal setup has already assigned **Artifact Signing Certificate Profile Signer** to service principal `d5ec4e3f-78c2-42bf-9617-e7401279b0bd` at the `fourD-japan/fourD-public` profile scope. Do not assign a broader account- or subscription-level role.
 
