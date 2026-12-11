@@ -1,0 +1,73 @@
+name: Non-signing runner checkout probe
+
+on:
+  push:
+    branches:
+      - miyako-shared-signing-service
+    paths:
+      - .github/workflows/runner-checkout-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  checkout:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out the public Shadow caller repository
+        id: shadow
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: miyako/shadow
+          ref: refs/heads/main
+          path: shadow
+          token: ${{ github.token }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Check out the pinned central workflow revision
+        id: service
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: miyako/4d-windows-signing
+          ref: 889e43400be062e79587c46573eb161d1022b914
+          path: signing-service
+          token: ${{ github.token }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Check out central main policy source
+        id: policy
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: miyako/4d-windows-signing
+          ref: refs/heads/main
+          path: signing-policy
+          token: ${{ github.token }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Verify checked-out revisions
+        shell: pwsh
+        env:
+          SHADOW_ACTION_SHA: ${{ steps.shadow.outputs.commit }}
+          SERVICE_ACTION_SHA: ${{ steps.service.outputs.commit }}
+          POLICY_ACTION_SHA: ${{ steps.policy.outputs.commit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $checks = @(
+            @{ Path = 'shadow'; Expected = $env:SHADOW_ACTION_SHA },
+            @{ Path = 'signing-service'; Expected = '889e43400be062e79587c46573eb161d1022b914' },
+            @{ Path = 'signing-policy'; Expected = $env:POLICY_ACTION_SHA }
+          )
+          foreach ($check in $checks) {
+            $actual = (git -C $check.Path rev-parse HEAD).Trim()
+            if ($actual -cne $check.Expected -or $actual -cnotmatch '^[0-9a-f]{40}$') {
+              throw "Checkout SHA verification failed for $($check.Path)"
+            }
+            Write-Host "$($check.Path): $actual"
+          }
