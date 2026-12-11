@@ -1,12 +1,14 @@
 # Shared Windows signing
 
-This repository is the central, deny-by-default Windows signing service for approved 4D plugin/component repositories. It signs only with the fixed Japan East `fourD-japan` / `fourD-public` profile. The policy currently has **no enrolled repositories**, federation is disabled, and the reusable workflow cannot sign until a pilot is explicitly approved and configured.
+This repository is the central Windows signing service for explicitly approved 4D plugin/component repositories. The only enrolled repository is the Shadow canary (`miyako/shadow`), restricted to its manual `main` workflow and `shadow-cli.exe`. The policy enables the pilot boundary, but signing remains fail-closed: tenant/client/subscription IDs, the verified signer subject, and signer/timestamp root hashes are unset; no Entra FIC or central environment has been configured.
+
+The reusable workflow revision is `d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e`; the independent Shadow policy revision is `1b470e36e09a74e01e9af45a563971d0e8b24486`. This split avoids self-reference: the caller and Entra FIC pin the workflow SHA, while `SIGNING_POLICY_SHA` pins the separate policy commit.
 
 ## Caller contract
 
 The caller builds on a Windows runner **without** `id-token: write`, uploads only the intended unsigned PE files with `actions/upload-artifact` v4, and passes that action's ID and SHA-256 digest to this reusable workflow by a full 40-character commit SHA. The service checks the caller's immutable repository/owner IDs, exact caller workflow path/ref, branch, manual-dispatch event, OIDC claims, current run/attempt, and artifact ID/name/digest. The central policy lists each exact relative file path; wildcards and caller-selected signing profiles are not supported.
 
-Example `miyako/shadow/.github/workflows/windows-signing.yml` after it has been approved and added to policy:
+Example `miyako/shadow/.github/workflows/windows-signing.yml` for the approved canary:
 
 ```yaml
 name: Windows signing canary
@@ -48,13 +50,22 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da
+    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e
     with:
       unsigned-artifact-id: ${{ needs.build.outputs.artifact-id }}
       unsigned-artifact-digest: ${{ needs.build.outputs.artifact-digest }}
 ```
 
-`miyako/shadow` already builds `cli/target/release/shadow-cli.exe` in its Windows job. The canary uses a separate manual workflow so it does not run the existing release/publish path. Because `upload-artifact` stores a single file by its basename, the policy entry is exactly `shadow-cli.exe`. The caller workflow ref is `miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main`; the repo ID is `1463546635` and owner ID is `1725068`. This example is not present in the shadow repository and no signing policy entry has been created.
+`miyako/shadow` already builds `cli/target/release/shadow-cli.exe` in its Windows job. The canary uses a separate manual workflow so it does not run the existing release/publish path. Because `upload-artifact` stores a single file by its basename, the policy entry is exactly `shadow-cli.exe`. The caller workflow ref is `miyako/shadow/.github/workflows/windows-signing.yml@refs/heads/main`; the repo ID is `1463546635` and owner ID is `1725068`. The central policy entry is committed at `1b470e36e09a74e01e9af45a563971d0e8b24486`; the caller workflow is not yet present in the Shadow repository.
+
+To publish the central commits so GitHub can resolve the reusable workflow by SHA:
+
+```bash
+git push -u origin miyako-shared-signing-service
+gh api repos/miyako/4d-windows-signing/commits/d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e --jq .sha
+```
+
+The reported `gh api` SHA must exactly equal the workflow SHA above. No push has been performed by this setup.
 
 The sign job returns a separate artifact named `windows-signed-<run-id>-<attempt>` containing:
 
@@ -66,10 +77,10 @@ It does not publish or release anything. Keep the first run a manual, nonpublish
 
 ## Central setup gates
 
-1. Select and explicitly approve one repository and exact caller workflow/file set. Discovery or naming patterns are not authorization. Add only its immutable IDs, exact workflow/ref/event, observed OIDC `sub`, and exact PE paths to `policy/signing-policy.json`.
-2. Decide whether to use Microsoft Entra **flexible federated identity credentials (preview)** for production. The service intentionally requires this mode because Entra must bind `sub`, `repository_id`, `repository_owner_id`, and `job_workflow_ref` together; a legacy exact-subject credential cannot constrain the reusable workflow and is not an acceptable central-service substitute. This repo has not enabled the preview mode.
-3. If approved, create a **separate central signing principal**; do not alter the existing `docling-4d` identity/FIC or its account-scope role. Configure one FIC limited to the pilot's exact `sub`, immutable repository/owner IDs, and exact reusable-workflow ref. Entra's documented GitHub flexible-FIC claims are `sub`, `job_workflow_ref`, `repository_id`, and `repository_owner_id` (with exact issuer/audience fields). For this service, `job_workflow_ref` must be equality against `miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da`, never a wildcard. Entra does **not** evaluate caller `workflow_ref`, `ref`, `event_name`, run ID, or artifact data; the central workflow checks these before Azure login. Assign **Artifact Signing Certificate Profile Signer** only at the `fourD-public` certificate-profile scope.
-4. In this repository, create the `windows-signing` environment, add required reviewers, and set its `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `SIGNING_WORKFLOW_SHA`, and `SIGNING_POLICY_SHA` environment secrets. `SIGNING_WORKFLOW_SHA` is the exact code commit trusted by Entra; `SIGNING_POLICY_SHA` is the separately reviewed commit containing the allowlist. Code changes require caller/FIC/workflow-secret pin updates; allowlist changes require only a policy commit and updating `SIGNING_POLICY_SHA`. Use workload identity only; do not create a client secret or upload a signing certificate/private key. Update policy with the same public IDs and verified signer/timestamp root SHA-256 fingerprints and expected signer subject. No secret values were accessed or changed by this setup.
+1. The Shadow canary is the only approved enrollment. Its entry binds immutable IDs, exact caller workflow/ref/event, expected immutable OIDC `sub`, and the exact PE path. Do not infer authorization for other repositories from names or discovery.
+2. The selected central trust route requires Microsoft Entra **flexible federated identity credentials (preview)**. Entra must bind `sub`, `repository_id`, `repository_owner_id`, and `job_workflow_ref` together; a legacy exact-subject credential cannot constrain the reusable workflow.
+3. Create a **separate central signing principal**; do not alter the existing `docling-4d` identity/FIC or its account-scope role. Configure one FIC limited to the pilot's exact `sub`, immutable repository/owner IDs, and exact reusable-workflow ref. Entra's documented GitHub flexible-FIC claims are `sub`, `job_workflow_ref`, `repository_id`, and `repository_owner_id` (with exact issuer/audience fields). For this service, `job_workflow_ref` must be equality against `miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e`, never a wildcard. Entra does **not** evaluate caller `workflow_ref`, `ref`, `event_name`, run ID, or artifact data; the central workflow checks these before Azure login. Assign **Artifact Signing Certificate Profile Signer** only at the `fourD-public` certificate-profile scope.
+4. In this repository, create the `windows-signing` environment, add required reviewers, and set its `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_SUBSCRIPTION_ID`, `SIGNING_WORKFLOW_SHA`, and `SIGNING_POLICY_SHA` environment secrets. Set `SIGNING_WORKFLOW_SHA` to `d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e` and `SIGNING_POLICY_SHA` to `1b470e36e09a74e01e9af45a563971d0e8b24486` only after the corresponding commits are published. Before activation, replace the policy's null Azure IDs, set the verified signer subject, and populate independently verified signer/timestamp root SHA-256 hashes in a new policy commit, then update `SIGNING_POLICY_SHA` to that commit. Use workload identity only; do not create a client secret or upload a signing certificate/private key. No secret values were accessed or changed by this setup.
 5. Protect policy and service workflow changes with review. Callers must pin the reusable workflow to its full commit SHA. The service loads its scripts only from that exact workflow SHA and policy only from the independently pinned policy SHA. Keep all GitHub Actions pinned by full commit SHA.
 6. Dispatch the canary only after those approvals and configuration steps. The canary may return a signed artifact but must not publish a release or replace existing release assets.
 
@@ -78,7 +89,7 @@ GitHub's legacy `sub` is name/ref-based; newer or opted-in repositories may use 
 For the shadow pilot, the flexible FIC expression is:
 
 ```text
-claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da'
+claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e'
 ```
 
 Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://token.actions.githubusercontent.com`, and audience `api://AzureADTokenExchange`; omit the ordinary `subject` property. Create the separate Entra app registration, then submit this body to `POST https://graph.microsoft.com/beta/applications/<application-object-id>/federatedIdentityCredentials` (or configure it through the Entra portal's **Other issuer** flexible-credential flow):
@@ -89,7 +100,7 @@ Use it as `claimsMatchingExpression` with `languageVersion: 1`, issuer `https://
   "issuer": "https://token.actions.githubusercontent.com",
   "audiences": ["api://AzureADTokenExchange"],
   "claimsMatchingExpression": {
-    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@62d7acc1774fbcccab2c863097e6afda5aa527da'",
+    "value": "claims['sub'] eq 'repo:miyako@1725068/shadow@1463546635:environment:windows-signing' and claims['repository_id'] eq '1463546635' and claims['repository_owner_id'] eq '1725068' and claims['job_workflow_ref'] eq 'miyako/4d-windows-signing/.github/workflows/sign-windows.yml@d8bdbedaff7101c9d5f3aff17ee8e7c5c4d7ec4e'",
     "languageVersion": 1
   }
 }
@@ -113,8 +124,8 @@ az role assignment create \
 
 The sign job never checks out or executes caller source, artifact scripts, manifests, or build tools. It downloads the current-run artifact by ID, checks the uploaded digest and run attempt, rejects unsafe archives and unapproved entries, and admits only the exact policy-listed PE files. The caller's build still determines the unsigned bytes: this service verifies which repository/workflow/run supplied them and preserves hashes, but **does not claim that a build-produced manifest is a provenance attestation or that the binary is benign**. Protect the caller's default branch and workflow file accordingly.
 
-The service pins its GitHub Actions by commit SHA, disables dependency caching, uses bounded archive/file limits, never uses caller-selected globs or identity settings, signs with SHA-256 and RFC 3161 timestamping, verifies Authenticode status, exact publisher subject, and pinned signing/timestamp roots, and records original-to-signed evidence. Signer roots and timestamp roots must be independently verified against current Microsoft documentation before enabling the policy.
+The service pins its GitHub Actions by commit SHA, disables dependency caching, uses bounded archive/file limits, never uses caller-selected globs or identity settings, signs with SHA-256 and RFC 3161 timestamping, verifies Authenticode status, exact publisher subject, and pinned signing/timestamp roots, and records original-to-signed evidence. Signer roots and timestamp roots must be independently verified against current Microsoft documentation before activating signing.
 
-The current policy and workflow are deliberately nonoperational until the pilot, Entra preview decision, environment configuration, and policy are approved. No cloud/Entra settings, repository secrets, allowlists, other repositories, workflow dispatches, or releases have been changed.
+The Shadow policy entry is enabled, but missing Azure IDs and certificate-verification values make the pre-login check fail closed. No cloud/Entra settings, repository secrets, Shadow workflow, workflow dispatches, or releases have been changed.
 
 Official references: [Microsoft Entra flexible FIC (preview)](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-flexible-federated-identity-credentials), [FIC setup](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-set-up-flexible-federated-identity-credential), [federation limits](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations), [GitHub OIDC claims](https://docs.github.com/en/actions/reference/security/oidc), and the [Azure Artifact Signing action](https://github.com/Azure/artifact-signing-action).
