@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Prepare explicitly approved, nonpublishing Windows signing enrollments."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import copy
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from scripts import signing_service as service
+except ModuleNotFoundError:
+    import signing_service as service
+
+OWNER_ID = "1725068"
+PIN = "64b109de5473650452815bffe045dc2006abfaf4"
+PROFILE = "fourD-japan/fourD-public"
+WORKFLOW = ".github/workflows/windows-signing-verifier.yml"
+BRANCH_PREFIX = "windows-signing-enrollment-"
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = ROOT / "policy/signing-policy.json"
+
+
+def fail(message):
+    raise service.SigningError(message)
+
+
+def canonical(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+
+
+def digest(value):
+    return hashlib.sha256(value).hexdigest()
+
+
+def gh(path, method="GET", body=None):
+    args = ["gh", "api", "--method", method, path]
+    if body is not None:
+        args += ["--input", "-"]
+    result = subprocess.run(
+        args, input=canonical(body) if body is not None else None,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+    )
+    if result.returncode:
+        fail(f"GitHub API {method} {path} failed: {result.stderr.decode(errors='replace').strip()}")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        fail(f"GitHub API returned invalid JSON for {path}")
+
+
+def get_repo(name):
+    if not isinstance(name, str) or not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", name):
+        fail("Repository must be an exact miyako/name")
+    repo = gh(f"repos/{name}")
+    if (repo.get("full_name") != name or str(repo.get("owner", {}).get("id")) != OWNER_ID
+            or repo.get("default_branch") != "main" or repo.get("archived")
+            or repo.get("disabled") or repo.get("fork")):
+        fail(f"{name}: repository identity, owner, default branch or status is unsuitable")
+    return repo
+
+
+def get_content(repo, path, ref):
+    # Git Trees exposes absent files without treating arbitrary API failures as absence.
+    tree = gh(f"repos/{repo}/git/trees/{ref}?recursive=1")
+    if tree.get("truncated") or not isinstance(tree.get("tree"), list):
+        fail("Git tree is truncated or invalid")
+    items = [item for item in tree["tree"] if item.get("path") == path]
+    if not items:
+        return None
+    if (len(items) != 1 or items[0].get("type") != "blob"
+            or items[0].get("mode") not in ("100644", "100755")):
+        fail(f"{repo}: workflow path is not a regular file")
+    blob = gh(f"repos/{repo}/git/blobs/{items[0]['sha']}")
+    if blob.get("encoding") != "base64":
+        fail("Invalid GitHub blob encoding")
+    try:
+        return base64.b64decode(blob["content"], validate=False)
+    except (ValueError, KeyError) as exc:
+        fail(f"Invalid GitHub blob: {exc}")
+
+
+def workflow(script, artifact):
+    # Values are restricted before interpolation, including GitHub expression syntax.
+    return f"""name: Windows signing verifier
+
+on:
+  workflow_dispatch:
+
+permissions: {{}}
+
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{{{ steps.unsigned.outputs.artifact-id }}}}
+      artifact-digest: ${{{{ steps.unsigned.outputs.artifact-digest }}}}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build unsigned binary
+        shell: pwsh
+        run: ./{{script}}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: unsigned
+        with:
+          name: windows-unsigned-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
+          path: {{artifact}}
+          if-no-files-found: error
+          retention-days: 1
+  sign:
+    needs: build
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: {service.SERVICE_WORKFLOW}{PIN}
+    with:
+      unsigned-artifact-id: ${{{{ needs.build.outputs.artifact-id }}}}
+      unsigned-artifact-digest: ${{{{ needs.build.outputs.artifact-digest }}}}
+""".replace("{script}", script).replace("{artifact}", artifact)
+
+
+def approved_path(value, suffix):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", value):
+        fail("Build script and artifact must be literal, shell-safe relative paths")
+    if service.safe_relative_path(value) != value or not value.lower().endswith(suffix):
+        fail(f"Expected a safe literal path ending in {suffix}")
+    return value
+
+
+def build_entry(item, repo):
+    if not isinstance(item, dict):
+        fail("Approval must be an object")
+    keys = {"repository", "repository_id", "owner_id", "oidc_subject", "subject_evidence",
+            "qualification_evidence", "publisher_profile", "build_script", "artifact"}
+    if set(item) != keys:
+        fail(f"Approval must contain exactly: {', '.join(sorted(keys))}")
+    name = item["repository"]
+    if (str(repo.get("id")) != item["repository_id"] or item["owner_id"] != OWNER_ID
+            or not service.DECIMAL.fullmatch(item["repository_id"])):
+        fail(f"{name}: immutable IDs do not match the approved identity")
+    if item["publisher_profile"] != PROFILE:
+        fail("The approved publisher/profile must match the central policy")
+    for key in ("qualification_evidence", "subject_evidence"):
+        if not isinstance(item[key], str) or not item[key].strip():
+            fail(f"{name}: {key} is required")
+    subject = item["oidc_subject"]
+    legacy = f"repo:{name}:ref:refs/heads/main"
+    immutable = f"repo:miyako@{OWNER_ID}/{name.split('/')[1]}@{item['repository_id']}:ref:refs/heads/main"
+    if subject not in (legacy, immutable):
+        fail(f"{name}: subject must be the observed legacy or immutable main-branch subject")
+    script = approved_path(item["build_script"], ".ps1")
+    artifact = approved_path(item["artifact"], (".exe", ".4dx"))
+    entry = {
+        "repository": name, "repository_id": item["repository_id"], "owner_id": OWNER_ID,
+        "caller_workflow_ref": f"{name}/{WORKFLOW}@refs/heads/main",
+        "oidc_subject": subject, "ref": "refs/heads/main", "event": "workflow_dispatch",
+        "files": [Path(artifact).name],
+    }
+    service.policy_repository({"repositories": [entry]}, name)
+    return entry, workflow(script, artifact).encode()
+
+
+def make_plan(approvals, policy, policy_bytes):
+    if not isinstance(approvals, list) or not approvals:
+        fail("Approval file must be a nonempty JSON array")
+    result = []
+    seen = set()
+    existing = {entry["repository"]: entry for entry in policy["repositories"]}
+    ids = {str(entry.get("repository_id")): entry.get("repository")
+           for entry in policy["repositories"]}
+    for item in approvals:
+        name = item.get("repository") if isinstance(item, dict) else None
+        repo = get_repo(name)
+        entry, content = build_entry(item, repo)
+        if name.casefold() in seen:
+            fail("Duplicate repository in approval file")
+        seen.add(name.casefold())
+        if entry["repository_id"] in ids and ids[entry["repository_id"]] != name:
+            fail(f"{name}: repository ID is already associated with another name")
+        ids[entry["repository_id"]] = name
+        if name in existing and existing[name] != entry:
+            fail(f"{name}: existing policy differs; review manual changes instead")
+        branch = gh(f"repos/{name}/branches/main")
+        sha = branch.get("commit", {}).get("sha", "")
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            fail(f"{name}: invalid main commit")
+        if get_content(name, item["build_script"], sha) is None:
+            fail(f"{name}: approved build script is missing from main")
+        current = get_content(name, WORKFLOW, sha)
+        if current is not None and current != content:
+            fail(f"{name}: refusing to overwrite an existing verifier workflow")
+        result.append({"approval": item, "entry": entry, "main_sha": sha,
+                       "workflow_sha256": digest(content), "workflow_exists": current is not None})
+    updated = copy.deepcopy(policy)
+    for item in result:
+        if item["entry"]["repository"] not in existing:
+            updated["repositories"].append(item["entry"])
+    result_bytes = policy_bytes if updated == policy else policy_content(updated)
+    return {"version": 1, "policy_sha256": digest(policy_bytes),
+            "result_policy_sha256": digest(result_bytes),
+            "central_workflow_ref": service.SERVICE_WORKFLOW + PIN,
+            "enrollments": result}
+
+
+def policy_content(policy):
+    return (json.dumps(policy, ensure_ascii=False, indent=2) + "\n").encode()
+
+
+def ensure_caller_branch(item):
+    approval = item["approval"]
+    name = approval["repository"]
+    repo = get_repo(name)
+    if str(repo.get("id")) != approval["repository_id"]:
+        fail(f"{name}: repository identity changed before branch creation")
+    if gh(f"repos/{name}/branches/main").get("commit", {}).get("sha") != item["main_sha"]:
+        fail(f"{name}: main changed before branch creation; replan")
+    content = workflow(approval["build_script"], approval["artifact"]).encode()
+    branch_name = BRANCH_PREFIX + digest((item["main_sha"] + item["workflow_sha256"]).encode())[:16]
+    refs = gh(f"repos/{name}/git/matching-refs/heads/{branch_name}")
+    exact = [ref for ref in refs if ref.get("ref") == f"refs/heads/{branch_name}"]
+    if len(exact) > 1:
+        fail(f"{name}: ambiguous enrollment branch")
+    if not exact:
+        gh(f"repos/{name}/git/refs", "POST",
+           {"ref": f"refs/heads/{branch_name}", "sha": item["main_sha"]})
+        branch_sha = item["main_sha"]
+    else:
+        branch_sha = exact[0].get("object", {}).get("sha")
+    if branch_sha != item["main_sha"]:
+        commit = gh(f"repos/{name}/git/commits/{branch_sha}")
+        if [parent.get("sha") for parent in commit.get("parents", [])] != [item["main_sha"]]:
+            fail(f"{name}: enrollment branch has unexpected history")
+        main_tree = gh(f"repos/{name}/git/trees/{item['main_sha']}?recursive=1")
+        branch_tree = gh(f"repos/{name}/git/trees/{branch_sha}?recursive=1")
+        if main_tree.get("truncated") or branch_tree.get("truncated"):
+            fail(f"{name}: cannot verify truncated trees")
+        def files(tree):
+            return {entry["path"]: (entry["mode"], entry["type"], entry["sha"])
+                    for entry in tree["tree"] if entry["type"] != "tree"}
+        before, after = files(main_tree), files(branch_tree)
+        if (set(after) != set(before) | {WORKFLOW}
+                or any(after[path] != value for path, value in before.items())
+                or get_content(name, WORKFLOW, branch_sha) != content):
+            fail(f"{name}: enrollment branch contains unexpected changes")
+    else:
+        gh(f"repos/{name}/contents/{WORKFLOW}", "PUT", {
+            "message": "Add Windows signing verifier",
+            "branch": branch_name,
+            "content": base64.b64encode(content).decode(),
+        })
+    print(f"{name}: review branch {branch_name}", file=sys.stderr)
+
+
+def apply(plan, approved_digest, policy_path):
+    if digest(canonical(plan)) != approved_digest:
+        fail("Plan digest does not match explicit approval")
+    if plan.get("version") != 1 or plan.get("central_workflow_ref") != service.SERVICE_WORKFLOW + PIN:
+        fail("Plan version or central workflow pin is invalid")
+    policy_bytes = policy_path.read_bytes()
+    policy = service.load_policy(policy_path)
+    current_hash = digest(policy_bytes)
+    if current_hash not in (plan["policy_sha256"], plan["result_policy_sha256"]):
+        fail("Policy changed since approval; replan")
+    # Rebuild from live identity, branch, and workflow state before any write.
+    fresh = make_plan([item["approval"] for item in plan["enrollments"]], policy, policy_bytes)
+    if current_hash == plan["result_policy_sha256"]:
+        fresh["policy_sha256"] = plan["policy_sha256"]
+    if fresh != plan:
+        fail("Plan is stale; regenerate and review it before applying")
+    updated = copy.deepcopy(policy)
+    existing = {entry["repository"] for entry in updated["repositories"]}
+    for item in plan["enrollments"]:
+        entry = item["entry"]
+        if entry["repository"] not in existing:
+            updated["repositories"].append(entry)
+    # Write local policy before remote branches; the same approved plan can resume.
+    if updated != policy:
+        if digest(policy_content(updated)) != plan["result_policy_sha256"]:
+            fail("Resulting policy differs from approved plan")
+        policy_path.write_bytes(policy_content(updated))
+    for item in plan["enrollments"]:
+        if item["workflow_exists"]:
+            continue
+        ensure_caller_branch(item)
+
+
+def fic():
+    return {
+        "name": "fourD-windows-signing-owner",
+        "issuer": "https://token.actions.githubusercontent.com",
+        "audiences": [service.DEFAULT_AUDIENCE],
+        "claimsMatchingExpression": {
+            "languageVersion": 1,
+            "value": ("claims['sub'] matches 'repo:*:ref:refs/heads/main' and "
+                      f"claims['repository_owner_id'] eq '{OWNER_ID}' and "
+                      f"claims['job_workflow_ref'] eq '{service.SERVICE_WORKFLOW}{PIN}'"),
+        },
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    discover = commands.add_parser("discover")
+    discover.add_argument("--include", action="append", default=[], help="Explicit component/CLI repository")
+    plan_cmd = commands.add_parser("plan")
+    plan_cmd.add_argument("approvals", type=Path)
+    plan_cmd.add_argument("--policy", type=Path, default=POLICY)
+    apply_cmd = commands.add_parser("apply")
+    apply_cmd.add_argument("plan", type=Path)
+    apply_cmd.add_argument("--approve-digest", required=True)
+    apply_cmd.add_argument("--policy", type=Path, default=POLICY)
+    commands.add_parser("fic")
+    args = parser.parse_args()
+    try:
+        if args.command == "fic":
+            print(canonical(fic()).decode(), end="")
+        elif args.command == "discover":
+            # gh pagination returns one array per page when --slurp is used.
+            result = subprocess.run(
+                ["gh", "api", "--paginate", "--slurp", "user/repos?affiliation=owner&per_page=100"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+            )
+            if result.returncode:
+                fail(f"Repository discovery failed: {result.stderr.decode(errors='replace').strip()}")
+            pages = json.loads(result.stdout)
+            candidates = {}
+            for page in pages:
+                for repo in page:
+                    name = repo.get("full_name", "")
+                    if (str(repo.get("owner", {}).get("id")) == OWNER_ID
+                            and (name.startswith("miyako/4d-plugin-") or name in args.include)):
+                        candidates[name] = {"repository": name, "repository_id": str(repo["id"]),
+                                            "owner_id": OWNER_ID, "default_branch": repo["default_branch"],
+                                            "archived": repo["archived"], "disabled": repo["disabled"],
+                                            "fork": repo["fork"]}
+            missing = set(args.include) - candidates.keys()
+            if missing:
+                fail(f"Explicit repositories not discovered: {', '.join(sorted(missing))}")
+            print(canonical(list(candidates.values())).decode(), end="")
+        elif args.command == "plan":
+            policy_bytes = args.policy.read_bytes()
+            plan = make_plan(json.loads(args.approvals.read_text()), service.load_policy(args.policy), policy_bytes)
+            print(canonical(plan).decode(), end="")
+            print(f"Approval SHA-256: {digest(canonical(plan))}", file=sys.stderr)
+        else:
+            apply(json.loads(args.plan.read_text()), args.approve_digest, args.policy)
+    except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        print(f"Enrollment failed: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

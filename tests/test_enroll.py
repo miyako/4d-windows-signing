@@ -1,0 +1,175 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import enroll
+from scripts import signing_service as service
+
+
+def approval():
+    return {
+        "repository": "miyako/4d-plugin-example",
+        "repository_id": "123456",
+        "owner_id": enroll.OWNER_ID,
+        "oidc_subject": "repo:miyako/4d-plugin-example:ref:refs/heads/main",
+        "subject_evidence": "Observed from a non-signing OIDC probe",
+        "qualification_evidence": "Maintained Windows plugin",
+        "publisher_profile": enroll.PROFILE,
+        "build_script": "scripts/build-windows.ps1",
+        "artifact": "dist/Example.4DX",
+    }
+
+
+def repo():
+    return {"id": 123456, "full_name": "miyako/4d-plugin-example",
+            "owner": {"id": 1725068}, "default_branch": "main",
+            "archived": False, "disabled": False, "fork": False}
+
+
+class EnrollmentTests(unittest.TestCase):
+    def test_explicit_approval_generates_exact_manual_caller(self):
+        entry, content = enroll.build_entry(approval(), repo())
+        text = content.decode()
+        self.assertEqual(entry["files"], ["Example.4DX"])
+        self.assertEqual(entry["caller_workflow_ref"],
+                         "miyako/4d-plugin-example/" + enroll.WORKFLOW + "@refs/heads/main")
+        self.assertIn("run: ./scripts/build-windows.ps1", text)
+        self.assertIn("path: dist/Example.4DX", text)
+        self.assertIn("workflow_dispatch:", text)
+        self.assertIn(service.SERVICE_WORKFLOW + enroll.PIN, text)
+        self.assertNotIn("secrets:", text)
+        self.assertNotIn("releases:", text)
+
+    def test_rejects_unapproved_identity_profile_subject_and_paths(self):
+        cases = {
+            "repository_id": "999",
+            "owner_id": "999",
+            "oidc_subject": "repo:other/other:ref:refs/heads/main",
+            "subject_evidence": "",
+            "qualification_evidence": "",
+            "publisher_profile": "other/profile",
+            "artifact": "dist/*.exe",
+            "build_script": "scripts/a.ps1;echo bad",
+        }
+        for field, value in cases.items():
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                enroll.build_entry({**approval(), field: value}, repo())
+
+    def test_supports_observed_immutable_subject(self):
+        item = approval()
+        item["oidc_subject"] = (
+            "repo:miyako@1725068/4d-plugin-example@123456:ref:refs/heads/main"
+        )
+        self.assertEqual(enroll.build_entry(item, repo())[0]["oidc_subject"], item["oidc_subject"])
+
+    def test_shared_fic_has_exact_owner_and_workflow_not_repo_name_authorization(self):
+        fic = enroll.fic()
+        expression = fic["claimsMatchingExpression"]["value"]
+        self.assertIn("claims['repository_owner_id'] eq '1725068'", expression)
+        self.assertIn("claims['job_workflow_ref'] eq '" + service.SERVICE_WORKFLOW + enroll.PIN + "'", expression)
+        self.assertIn("claims['sub'] matches 'repo:*:ref:refs/heads/main'", expression)
+        self.assertNotIn("subject", fic)
+
+    def test_plan_refuses_existing_workflow_or_missing_script(self):
+        policy = {"repositories": []}
+        def fake_gh(path, *args):
+            return {"commit": {"sha": "a" * 40}}
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", side_effect=fake_gh):
+            with patch.object(enroll, "get_content", side_effect=[None]):
+                with self.assertRaisesRegex(service.SigningError, "script is missing"):
+                    enroll.make_plan([approval()], policy, b"policy")
+            with patch.object(enroll, "get_content", side_effect=[b"script", b"existing"]):
+                with self.assertRaisesRegex(service.SigningError, "refusing to overwrite"):
+                    enroll.make_plan([approval()], policy, b"policy")
+
+    def test_apply_requires_matching_approval_and_rechecks_live_plan(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "policy.json"
+            original = enroll.POLICY.read_bytes()
+            path.write_bytes(original)
+            policy = service.load_policy(path)
+            entry, content = enroll.build_entry(approval(), repo())
+            updated = copy.deepcopy(policy)
+            updated["repositories"].append(entry)
+            plan = {"version": 1, "policy_sha256": enroll.digest(original),
+                    "result_policy_sha256": enroll.digest(enroll.policy_content(updated)),
+                    "central_workflow_ref": service.SERVICE_WORKFLOW + enroll.PIN,
+                    "enrollments": [{"approval": approval(), "entry": entry, "main_sha": "a" * 40,
+                                     "workflow_sha256": enroll.digest(content), "workflow_exists": False}]}
+            with patch.object(enroll, "make_plan", return_value=plan), \
+                 patch.object(enroll, "ensure_caller_branch") as branch:
+                with self.assertRaisesRegex(service.SigningError, "digest"):
+                    enroll.apply(plan, "0" * 64, path)
+                self.assertEqual(path.read_bytes(), original)
+                enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+                branch.assert_called_once()
+                updated = json.loads(path.read_text())
+                self.assertEqual(updated["repositories"][0], policy["repositories"][0])
+                self.assertEqual(updated["repositories"][1], entry)
+                enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+                self.assertEqual(branch.call_count, 2)
+            stale = copy.deepcopy(plan)
+            stale["enrollments"][0]["main_sha"] = "b" * 40
+            with patch.object(enroll, "make_plan", return_value=stale):
+                with self.assertRaisesRegex(service.SigningError, "stale"):
+                    enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+
+    def test_existing_unmodified_enrollment_branch_is_idempotent(self):
+        entry, content = enroll.build_entry(approval(), repo())
+        item = {"approval": approval(), "entry": entry, "main_sha": "a" * 40,
+                "workflow_sha256": enroll.digest(content), "workflow_exists": False}
+        name = enroll.BRANCH_PREFIX + enroll.digest(("a" * 40 + item["workflow_sha256"]).encode())[:16]
+        tree_before = {"tree": [{"path": "other", "mode": "100644", "type": "blob", "sha": "x"}]}
+        tree_after = {"tree": tree_before["tree"] + [
+            {"path": enroll.WORKFLOW, "mode": "100644", "type": "blob", "sha": "y"}]}
+        def fake_gh(path, method="GET", body=None):
+            if path.endswith("/branches/main"):
+                return {"commit": {"sha": "a" * 40}}
+            if "matching-refs" in path:
+                return [{"ref": "refs/heads/" + name, "object": {"sha": "b" * 40}}]
+            if "git/commits" in path:
+                return {"parents": [{"sha": "a" * 40}]}
+            if "git/trees/" + "a" * 40 in path:
+                return tree_before
+            if "git/trees/" + "b" * 40 in path:
+                return tree_after
+            self.fail(f"Unexpected mutation: {method} {path}")
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", side_effect=fake_gh), \
+             patch.object(enroll, "get_content", return_value=content):
+            enroll.ensure_caller_branch(item)
+            tree_after["tree"].append({"path": "unrelated", "mode": "100644", "type": "blob", "sha": "z"})
+            with self.assertRaisesRegex(service.SigningError, "unexpected changes"):
+                enroll.ensure_caller_branch(item)
+
+    def test_creates_only_expected_branch_and_workflow(self):
+        entry, content = enroll.build_entry(approval(), repo())
+        item = {"approval": approval(), "entry": entry, "main_sha": "a" * 40,
+                "workflow_sha256": enroll.digest(content), "workflow_exists": False}
+        calls = []
+
+        def fake_gh(path, method="GET", body=None):
+            calls.append((path, method, body))
+            if path.endswith("/branches/main"):
+                return {"commit": {"sha": "a" * 40}}
+            if "matching-refs" in path:
+                return []
+            return {}
+
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", side_effect=fake_gh):
+            enroll.ensure_caller_branch(item)
+        writes = [call for call in calls if call[1] != "GET"]
+        self.assertEqual([call[1] for call in writes], ["POST", "PUT"])
+        self.assertTrue(writes[0][2]["ref"].startswith("refs/heads/" + enroll.BRANCH_PREFIX))
+        self.assertEqual(writes[0][2]["sha"], "a" * 40)
+        self.assertTrue(writes[1][0].endswith("/contents/" + enroll.WORKFLOW))
+        self.assertNotEqual(writes[1][2]["branch"], "main")
+
+
+if __name__ == "__main__":
+    unittest.main()
