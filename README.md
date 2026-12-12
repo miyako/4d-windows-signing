@@ -78,6 +78,19 @@ The sign job returns a separate artifact named `windows-signed-<run-id>-<attempt
 
 It does not publish or release anything. Keep the first run a manual, nonpublishing canary and inspect/download the signed artifact and evidence before considering any release integration.
 
+## MSIX packages
+
+A policy `files` entry ending in `.msix` or `.msixbundle` is signed as a whole package instead of as a PE file. Windows only installs a package whose signer subject equals the manifest `Identity/@Publisher`, so before any Azure login the intake requires:
+
+- a ZIP with `AppxBlockMap.xml`, `[Content_Types].xml` and no `AppxSignature.p7x` (unsigned);
+- for `.msix`, `AppxManifest.xml` with a foundation `Package` root; for `.msixbundle`, `AppxMetadata/AppxBundleManifest.xml` with a `Bundle` root and at least one top-level `.msix` member, each of which passes the same checks;
+- exactly one `Identity` whose `Publisher` is byte-for-byte the policy `expected_subject` (`CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, L=渋谷区, S=Tokyo-to, C=JP`);
+- manifests under 1 MiB with no DTD or entity declarations.
+
+Only the package or bundle signature is added: PE files inside the package are not signed by this service. The same `Verify-Signatures.ps1` checks (Authenticode status, subject, profile EKU, pinned signer and timestamp roots) run on the signed package. Because the signing certificate chains to `Microsoft Identity Verification Root Certificate Authority 2020`, users can install the signed package without importing a certificate.
+
+**4d-pdf-printer proposal:** the policy entry for `miyako/4d-pdf-printer` allows exactly `.github/workflows/release.yml` on `main` by `workflow_dispatch`, with the single file `GenericPrintToPDF.msixbundle`. Its `oidc_subject` assumes the immutable default format (`repo:miyako@1725068/4d-pdf-printer@1436676651:ref:refs/heads/main`); confirm it with that repository's non-signing `oidc-subject-probe.yml` before merging this policy. The caller must pin the commit that introduced MSIX support, and the shared FIC's `job_workflow_ref` must name that same SHA. Merge with a merge commit, not a squash, so the pinned SHA stays on `main`.
+
 ## Central setup gates
 
 1. Shadow is the only approved enrollment. Its entry binds immutable IDs, the two exact caller workflows, `main`, `workflow_dispatch`, expected immutable OIDC `sub`, and the exact PE path. Do not infer authorization for other repositories from names or discovery.
