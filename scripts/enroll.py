@@ -93,12 +93,38 @@ def get_content(repo, path, ref, tree=None):
         fail(f"Invalid GitHub blob: {exc}")
 
 
-def inspect_repositories(names):
+def inventory_identities(inventory):
+    if not isinstance(inventory, list):
+        fail("Inventory must be a JSON array")
+    identities = {}
+    seen = set()
+    for item in inventory:
+        if not isinstance(item, dict):
+            fail("Inventory entries must be objects")
+        name, repository_id = item.get("repository"), item.get("repository_id")
+        if (not isinstance(name, str) or not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", name)
+                or not isinstance(repository_id, str) or not service.DECIMAL.fullmatch(repository_id)
+                or item.get("owner_id") != OWNER_ID
+                or any(type(item.get(key)) is not bool for key in ("archived", "disabled", "fork"))
+                or not isinstance(item.get("default_branch"), str)):
+            fail("Inventory contains an invalid repository identity or status")
+        if name.casefold() in seen:
+            fail("Duplicate repository in inventory")
+        seen.add(name.casefold())
+        if (item["default_branch"] == "main"
+                and not any(item[key] for key in ("archived", "disabled", "fork"))):
+            identities[name] = repository_id
+    return identities
+
+
+def inspect_repositories(names, expected_ids=None):
     if len(names) != len({name.casefold() for name in names}):
         fail("Duplicate repository in inspection")
     reports = []
     for name in names:
         repo = get_repo(name)
+        if expected_ids is not None and str(repo["id"]) != expected_ids[name]:
+            fail(f"{name}: immutable repository ID changed since discovery")
         sha = gh(f"repos/{name}/branches/main").get("commit", {}).get("sha", "")
         if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
             fail(f"{name}: invalid main commit")
@@ -421,7 +447,8 @@ def main():
     discover = commands.add_parser("discover")
     discover.add_argument("--include", action="append", default=[], help="Explicit component/CLI repository")
     inspect_cmd = commands.add_parser("inspect", help="Read-only evidence inventory, not authorization")
-    inspect_cmd.add_argument("repositories", nargs="+", help="Exact miyako/name repositories")
+    inspect_cmd.add_argument("repositories", nargs="*", help="Exact miyako/name repositories")
+    inspect_cmd.add_argument("--inventory", type=Path, help="Discovery JSON; inspect active main candidates")
     plan_cmd = commands.add_parser("plan")
     plan_cmd.add_argument("approvals", type=Path)
     plan_cmd.add_argument("--policy", type=Path, default=POLICY)
@@ -435,7 +462,16 @@ def main():
         if args.command == "fic":
             print(canonical(fic()).decode(), end="")
         elif args.command == "inspect":
-            print(canonical(inspect_repositories(args.repositories)).decode(), end="")
+            if args.inventory is not None:
+                if args.repositories:
+                    fail("Specify either exact repositories or --inventory, not both")
+                identities = inventory_identities(json.loads(args.inventory.read_text()))
+                reports = inspect_repositories(sorted(identities), identities)
+            else:
+                if not args.repositories:
+                    fail("Inspection requires repositories or --inventory")
+                reports = inspect_repositories(args.repositories)
+            print(canonical(reports).decode(), end="")
         elif args.command == "discover":
             # gh pagination returns one array per page when --slurp is used.
             result = subprocess.run(
@@ -458,7 +494,7 @@ def main():
             missing = set(args.include) - candidates.keys()
             if missing:
                 fail(f"Explicit repositories not discovered: {', '.join(sorted(missing))}")
-            print(canonical(list(candidates.values())).decode(), end="")
+            print(canonical([candidates[name] for name in sorted(candidates)]).decode(), end="")
         elif args.command == "plan":
             policy_bytes = args.policy.read_bytes()
             plan = make_plan(json.loads(args.approvals.read_text()), service.load_policy(args.policy), policy_bytes)

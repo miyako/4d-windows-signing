@@ -18,6 +18,15 @@ Inspect a selected batch without writing to GitHub or changing policy:
 python3 scripts/enroll.py inspect miyako/4d-plugin-example miyako/CLI > /path/to/inspection.json
 ```
 
+For the full discovered cohort, feed the discovery snapshot directly into inspection:
+
+```bash
+python3 scripts/enroll.py discover > /path/to/inventory.json
+python3 scripts/enroll.py inspect --inventory /path/to/inventory.json > /path/to/inspection.json
+```
+
+Inventory mode selects only recorded active, non-fork, main-default candidates, then rechecks their live status, owner and repository IDs. A changed identity fails inspection; refresh discovery instead of trusting a reused repository name. Malformed inventories and duplicate names are rejected. Selection is still not eligibility or signing approval. Discovery and inventory inspection use sorted repository order for repeatable reports; API reads still reflect each repository's individual main revision, not an atomic fleet snapshot.
+
 The report binds workflow hashes and candidate build-file paths to each repository's immutable ID and current main commit. It fetches one recursive tree per repository and refuses truncated evidence. `contains_signer_pin` is only a literal string check, not validation of executable workflow behavior. Build-file presence is not proof of a qualifying Windows artifact. Every report sets `authorized: false`, even for a currently enrolled repository: this command supplies evidence for review, not live authorization status. It never infers an OIDC subject or dispatches a workflow; obtain the listed missing evidence before creating approvals. API errors fail the batch rather than silently omitting repositories.
 
 Curl's main-only non-signing [subject probe](https://github.com/miyako/4d-plugin-curl-v3/actions/runs/49020718286) observed `repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main` on commit `79371fea1e7cc57bf8052a3d55eda94f61cfa12c`. Its proposed policy entry authorizes only repository ID `353384057`, `release.yml` on main, manual dispatch, and raw `cURL.4DX`. The reviewed nonpublishing path requires `windows-signing-canary=true`; the default is a publishing workflow and must not be dispatched for verification. The hosted Windows [synthetic .4DX test](https://github.com/miyako/4d-plugin-template/actions/runs/48977171093/job/150641240322) verified SignTool, Authenticode and tamper rejection with a self-signed, untimestamped certificate. This is not Artifact Signing or 4D-host evidence: the actual central signing canary remains required after policy merge, without changing the trusted signer pin or existing credentials.
