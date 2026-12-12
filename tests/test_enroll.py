@@ -37,7 +37,7 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(entry["caller_workflow_ref"],
                          "miyako/4d-plugin-example/" + enroll.WORKFLOW + "@refs/heads/main")
         self.assertIn("run: ./scripts/build-windows.ps1", text)
-        self.assertIn("path: dist/Example.4DX", text)
+        self.assertIn("path: |\n            dist/Example.4DX", text)
         self.assertIn("workflow_dispatch:", text)
         self.assertIn(service.SERVICE_WORKFLOW + enroll.PIN, text)
         self.assertNotIn("secrets:", text)
@@ -64,6 +64,21 @@ class EnrollmentTests(unittest.TestCase):
             "repo:miyako@1725068/4d-plugin-example@123456:ref:refs/heads/main"
         )
         self.assertEqual(enroll.build_entry(item, repo())[0]["oidc_subject"], item["oidc_subject"])
+
+    def test_multiple_artifacts_preserve_upload_common_root(self):
+        item = approval()
+        del item["artifact"]
+        item["artifacts"] = ["dist/docling.exe", "dist/engine/docling-rs.exe"]
+        entry, content = enroll.build_entry(item, repo())
+        self.assertEqual(entry["files"], ["docling.exe", "engine/docling-rs.exe"])
+        self.assertIn("            dist/docling.exe\n            dist/engine/docling-rs.exe",
+                      content.decode())
+        item["artifacts"] = ["docling.exe", "engine/docling-rs.exe"]
+        self.assertEqual(enroll.build_entry(item, repo())[0]["files"],
+                         ["docling.exe", "engine/docling-rs.exe"])
+        item["artifacts"] = ["dist/docling.exe", "dist/DOCLING.exe"]
+        with self.assertRaisesRegex(service.SigningError, "unique"):
+            enroll.build_entry(item, repo())
 
     def test_shared_fic_has_exact_owner_and_workflow_not_repo_name_authorization(self):
         fic = enroll.fic()
@@ -108,8 +123,8 @@ class EnrollmentTests(unittest.TestCase):
                 enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
                 branch.assert_called_once()
                 updated = json.loads(path.read_text())
-                self.assertEqual(updated["repositories"][0], policy["repositories"][0])
-                self.assertEqual(updated["repositories"][1], entry)
+                self.assertEqual(updated["repositories"][:-1], policy["repositories"])
+                self.assertEqual(updated["repositories"][-1], entry)
                 enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
                 self.assertEqual(branch.call_count, 2)
             stale = copy.deepcopy(plan)

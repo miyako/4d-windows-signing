@@ -1,6 +1,6 @@
 # Fleet enrollment
 
-The tooling prepares changes; it does not configure Azure, merge branches, dispatch workflows, or publish releases. It currently supports a manual verifier building one `.exe` or `.4DX` from a PowerShell script already on the repository's `main`. Other builds require a separately reviewed integration. No repository is authorized by its name or by discovery.
+The tooling prepares changes; it does not configure Azure, merge branches, dispatch workflows, or publish releases. It supports a manual verifier building exact `.exe` and `.4DX` files from a PowerShell script already on the repository's `main`. Other builds require a separately reviewed integration. No repository is authorized by its name or by discovery.
 
 ## Trust and activation
 
@@ -30,6 +30,8 @@ Create an operator-reviewed JSON array outside the repository. Each object expli
 ]
 ```
 
+For multiple files, replace `artifact` with `"artifacts": ["dist/docling.exe", "dist/engine/docling-rs.exe"]`. Paths are literal, not globs; the generated policy uses upload-artifact's common directory as the archive root, yielding `docling.exe` and `engine/docling-rs.exe` in this example. Review those exact policy paths in the plan.
+
 For immutable default subjects, use the actual observed `repo:miyako@1725068/NAME@REPOSITORY_ID:ref:refs/heads/main`. Evidence text records the operator's review; the tool cannot independently prove a claim from text. Confirm each actual subject using a non-signing probe without logging tokens. Review the build script and everything it invokes: although the generated caller has only read permissions and no injected secrets, arbitrary build code can perform external network operations. Neither this tool nor GitHub permissions alone can prove it is nonpublishing.
 
 ## Plan, review, apply
@@ -43,6 +45,6 @@ python3 scripts/enroll.py apply /path/to/plan.json --approve-digest PLAN_SHA256
 
 `apply` modifies the local central policy and creates a deterministic, create-only branch in each caller repository; it never pushes to `main` or edits an existing unrelated workflow. An unchanged approved plan can be retried after interruption; an existing branch is accepted only if it has exactly the expected parent and file change. If main or policy changes, create and review a new plan. Partial remote failures leave the local policy and any already-created branches in place: inspect and retry rather than merging an incomplete batch. Commit and propose the central policy change through the protected branch process; separately review and merge each generated caller branch using the repository's normal process. No pull requests are automatically opened.
 
-The generated manual workflow is the starter template for both existing and new qualifying repositories. It builds without OIDC, uploads exactly one file, and passes its upload ID and digest to the immutable central workflow. The policy authorizes only the artifact basename produced by `upload-artifact`, exact repository/owner IDs, exact caller workflow on `main`, `workflow_dispatch`, and the observed subject. The service independently checks the run/attempt, SHA, archive digest and exact PE file, then verifies signer and timestamp and returns evidence; it does not publish.
+The generated manual workflow is the starter template for both existing and new qualifying repositories. It builds without OIDC, uploads only the listed files, and passes its upload ID and digest to the immutable central workflow. The policy authorizes only the exact archive paths produced by `upload-artifact`, exact repository/owner IDs, exact caller workflow on `main`, `workflow_dispatch`, and the observed subject. The service independently checks the run/attempt, SHA, archive digest and exact PE files, then verifies signer and timestamp and returns evidence; it does not publish.
 
 After the caller and policy are both on protected `main`, the FIC has been installed and its exact OIDC claim reviewed, and the build is reviewed as nonpublishing, manually dispatch a canary and inspect its signed artifact and evidence. Use an explicitly approved non-Shadow canary to test the shared credential: the existing exact Shadow FIC could otherwise mask a failed shared FIC. Do not remove the Shadow credential to run this test. This tool deliberately has no dispatch command while those activation gates remain unproven.

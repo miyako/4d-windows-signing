@@ -8,6 +8,7 @@ import base64
 import copy
 import hashlib
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -86,8 +87,9 @@ def get_content(repo, path, ref):
         fail(f"Invalid GitHub blob: {exc}")
 
 
-def workflow(script, artifact):
+def workflow(script, artifacts):
     # Values are restricted before interpolation, including GitHub expression syntax.
+    artifact_paths = "\n".join(f"            {path}" for path in artifacts)
     return f"""name: Windows signing verifier
 
 on:
@@ -114,8 +116,10 @@ jobs:
         id: unsigned
         with:
           name: windows-unsigned-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
-          path: {{artifact}}
+          path: |
+{{artifact_paths}}
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 1
   sign:
     needs: build
@@ -127,7 +131,7 @@ jobs:
     with:
       unsigned-artifact-id: ${{{{ needs.build.outputs.artifact-id }}}}
       unsigned-artifact-digest: ${{{{ needs.build.outputs.artifact-digest }}}}
-""".replace("{script}", script).replace("{artifact}", artifact)
+""".replace("{script}", script).replace("{artifact_paths}", artifact_paths)
 
 
 def approved_path(value, suffix):
@@ -138,13 +142,30 @@ def approved_path(value, suffix):
     return value
 
 
+def approved_artifacts(item):
+    if "artifact" in item:
+        paths = [item["artifact"]]
+    else:
+        paths = item["artifacts"]
+    if not isinstance(paths, list) or not paths:
+        fail("Artifacts must be a nonempty list of literal file paths")
+    paths = [approved_path(path, (".exe", ".4dx")) for path in paths]
+    if len(paths) != len({path.casefold() for path in paths}):
+        fail("Artifact paths must be unique, ignoring case")
+    root = posixpath.commonpath([posixpath.dirname(path) or "." for path in paths]) or "."
+    archive_paths = [posixpath.relpath(path, root) for path in paths]
+    if len(archive_paths) != len({path.casefold() for path in archive_paths}):
+        fail("Uploaded artifact paths must be unique, ignoring case")
+    return paths, archive_paths
+
+
 def build_entry(item, repo):
     if not isinstance(item, dict):
         fail("Approval must be an object")
     keys = {"repository", "repository_id", "owner_id", "oidc_subject", "subject_evidence",
-            "qualification_evidence", "publisher_profile", "build_script", "artifact"}
-    if set(item) != keys:
-        fail(f"Approval must contain exactly: {', '.join(sorted(keys))}")
+            "qualification_evidence", "publisher_profile", "build_script"}
+    if set(item) not in (keys | {"artifact"}, keys | {"artifacts"}):
+        fail(f"Approval must contain {', '.join(sorted(keys))} and exactly one of artifact or artifacts")
     name = item["repository"]
     if (str(repo.get("id")) != item["repository_id"] or item["owner_id"] != OWNER_ID
             or not service.DECIMAL.fullmatch(item["repository_id"])):
@@ -160,15 +181,15 @@ def build_entry(item, repo):
     if subject not in (legacy, immutable):
         fail(f"{name}: subject must be the observed legacy or immutable main-branch subject")
     script = approved_path(item["build_script"], ".ps1")
-    artifact = approved_path(item["artifact"], (".exe", ".4dx"))
+    artifacts, archive_paths = approved_artifacts(item)
     entry = {
         "repository": name, "repository_id": item["repository_id"], "owner_id": OWNER_ID,
         "caller_workflow_ref": f"{name}/{WORKFLOW}@refs/heads/main",
         "oidc_subject": subject, "ref": "refs/heads/main", "event": "workflow_dispatch",
-        "files": [Path(artifact).name],
+        "files": archive_paths,
     }
     service.policy_repository({"repositories": [entry]}, name)
-    return entry, workflow(script, artifact).encode()
+    return entry, workflow(script, artifacts).encode()
 
 
 def make_plan(approvals, policy, policy_bytes):
@@ -225,7 +246,7 @@ def ensure_caller_branch(item):
         fail(f"{name}: repository identity changed before branch creation")
     if gh(f"repos/{name}/branches/main").get("commit", {}).get("sha") != item["main_sha"]:
         fail(f"{name}: main changed before branch creation; replan")
-    content = workflow(approval["build_script"], approval["artifact"]).encode()
+    content = workflow(approval["build_script"], approved_artifacts(approval)[0]).encode()
     branch_name = BRANCH_PREFIX + digest((item["main_sha"] + item["workflow_sha256"]).encode())[:16]
     refs = gh(f"repos/{name}/git/matching-refs/heads/{branch_name}")
     exact = [ref for ref in refs if ref.get("ref") == f"refs/heads/{branch_name}"]
