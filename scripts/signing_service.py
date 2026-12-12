@@ -20,6 +20,7 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
+from xml.etree import ElementTree
 
 
 SERVICE_REPOSITORY = "miyako/4d-windows-signing"
@@ -366,11 +367,105 @@ def is_pe(data: bytes) -> bool:
     return pe_offset + 4 <= len(data) and data[pe_offset:pe_offset + 4] == b"PE\0\0"
 
 
+# MSIX packages are signed as a whole: Windows requires the signer subject to
+# equal the manifest Identity Publisher, so the intake checks that up front.
+MSIX_PACKAGE_SUFFIX = ".msix"
+MSIX_BUNDLE_SUFFIX = ".msixbundle"
+MSIX_PACKAGE_MANIFEST = "AppxManifest.xml"
+MSIX_BUNDLE_MANIFEST = "AppxMetadata/AppxBundleManifest.xml"
+MSIX_PACKAGE_ROOT = (
+    "{http://schemas.microsoft.com/appx/manifest/foundation/windows10}Package"
+)
+MSIX_BUNDLE_ROOT = "{http://schemas.microsoft.com/appx/2013/bundle}Bundle"
+MSIX_MANIFEST_BYTES = 1048576
+
+
+def is_msix_name(name: str) -> bool:
+    return name.casefold().endswith((MSIX_PACKAGE_SUFFIX, MSIX_BUNDLE_SUFFIX))
+
+
+def msix_publisher(container: zipfile.ZipFile, manifest: str, root_tag: str) -> str:
+    try:
+        info = container.getinfo(manifest)
+    except KeyError:
+        fail(f"MSIX package lacks {manifest}")
+    if info.file_size > MSIX_MANIFEST_BYTES:
+        fail(f"MSIX {manifest} exceeds the manifest size limit")
+    text = container.read(info)
+    if len(text) != info.file_size:
+        fail(f"MSIX {manifest} is truncated")
+    if b"<!DOCTYPE" in text.upper() or b"<!ENTITY" in text.upper():
+        fail(f"MSIX {manifest} must not declare a DTD or entities")
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError as exc:
+        fail(f"MSIX {manifest} is not well-formed XML: {exc}")
+    if root.tag != root_tag:
+        fail(f"MSIX {manifest} has an unexpected root element")
+    namespace = root_tag[:root_tag.index("}") + 1]
+    identities = root.findall(namespace + "Identity")
+    if len(identities) != 1:
+        fail(f"MSIX {manifest} must contain exactly one Identity")
+    publisher = identities[0].get("Publisher")
+    if not isinstance(publisher, str) or not publisher:
+        fail(f"MSIX {manifest} Identity has no Publisher")
+    return publisher
+
+
+def check_unsigned_msix_container(container: zipfile.ZipFile) -> set[str]:
+    names = set()
+    for info in container.infolist():
+        name = info.filename
+        if name.casefold() in {item.casefold() for item in names}:
+            fail("MSIX package has duplicate entries")
+        names.add(name)
+    if "AppxSignature.p7x" in names:
+        fail("MSIX package is already signed")
+    for required in ("AppxBlockMap.xml", "[Content_Types].xml"):
+        if required not in names:
+            fail(f"MSIX package lacks {required}")
+    return names
+
+
+def validate_unsigned_msix(data: bytes, name: str, expected_publisher: str) -> None:
+    """Admit only an unsigned MSIX package or bundle whose publisher is the signer."""
+    if not expected_publisher:
+        fail("MSIX signing requires the verified publisher subject")
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as container:
+            names = check_unsigned_msix_container(container)
+            if name.casefold().endswith(MSIX_BUNDLE_SUFFIX):
+                publisher = msix_publisher(container, MSIX_BUNDLE_MANIFEST, MSIX_BUNDLE_ROOT)
+                inner = [
+                    item for item in names
+                    if "/" not in item and item.casefold().endswith(MSIX_PACKAGE_SUFFIX)
+                ]
+                if not inner:
+                    fail("MSIX bundle contains no packages")
+                for item in inner:
+                    if container.getinfo(item).file_size > len(data):
+                        fail(f"MSIX bundle member {item} is larger than its bundle")
+                    payload = container.read(item)
+                    with zipfile.ZipFile(io.BytesIO(payload)) as package:
+                        check_unsigned_msix_container(package)
+                        if msix_publisher(
+                            package, MSIX_PACKAGE_MANIFEST, MSIX_PACKAGE_ROOT
+                        ) != expected_publisher:
+                            fail(f"MSIX bundle member {item} has a different publisher")
+            else:
+                publisher = msix_publisher(container, MSIX_PACKAGE_MANIFEST, MSIX_PACKAGE_ROOT)
+    except (zipfile.BadZipFile, RuntimeError, OSError, ValueError) as exc:
+        fail(f"Artifact file is not a valid MSIX package: {name}: {exc}")
+    if publisher != expected_publisher:
+        fail(f"MSIX publisher does not equal the signing certificate subject: {name}")
+
+
 def extract_exact_files(
     archive: bytes,
     expected_files: list[str],
     destination: Path,
     limits: dict[str, int],
+    msix_publisher_subject: str = "",
 ) -> dict[str, str]:
     expected = set(expected_files)
     expected_folded = {name.casefold() for name in expected_files}
@@ -407,7 +502,11 @@ def extract_exact_files(
                 if total > limits["expanded_bytes"]:
                     fail("Expanded artifact exceeds the configured size limit")
                 data = bundle.read(member)
-                if len(data) != member.file_size or not is_pe(data):
+                if len(data) != member.file_size:
+                    fail(f"Artifact file is truncated: {name}")
+                if is_msix_name(name):
+                    validate_unsigned_msix(data, name, msix_publisher_subject)
+                elif not is_pe(data):
                     fail(f"Artifact file is not a valid PE executable: {name}")
                 target = destination.joinpath(*PurePosixPath(name).parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -549,7 +648,11 @@ def prepare(policy_path: Path, work: Path) -> None:
     signing_dir = work / "signing"
     original_dir = work / "output" / "original"
     original_hashes = extract_exact_files(
-        archive, entry["files"], signing_dir, policy["limits"]
+        archive,
+        entry["files"],
+        signing_dir,
+        policy["limits"],
+        azure["expected_subject"],
     )
     for relative in entry["files"]:
         source = signing_dir.joinpath(*PurePosixPath(relative).parts)
