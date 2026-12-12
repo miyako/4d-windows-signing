@@ -44,6 +44,31 @@ def existing_approval():
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_inventory_filters_candidates_without_approving_them(self):
+        active = {
+            "repository": repo()["full_name"], "repository_id": "123456",
+            "owner_id": enroll.OWNER_ID, "default_branch": "main",
+            "archived": False, "disabled": False, "fork": False,
+        }
+        inventory = [active]
+        for key, value in (("archived", True), ("disabled", True), ("fork", True),
+                           ("default_branch", "master")):
+            inventory.append({**active, "repository": f"miyako/{key}", key: value})
+        self.assertEqual(enroll.inventory_identities(inventory), {repo()["full_name"]: "123456"})
+        for invalid in (
+            {**active, "owner_id": "1"}, {**active, "repository_id": "not-an-id"},
+            {**active, "archived": "false"}, {**active, "repository": "../outside"},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(service.SigningError):
+                enroll.inventory_identities([invalid])
+        with self.assertRaisesRegex(service.SigningError, "Duplicate"):
+            enroll.inventory_identities([active, active])
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh") as gh:
+            with self.assertRaisesRegex(service.SigningError, "ID changed"):
+                enroll.inspect_repositories([repo()["full_name"]], {repo()["full_name"]: "999"})
+            gh.assert_not_called()
+
     def test_inspection_binds_evidence_to_main_without_authorizing_or_writing(self):
         sha = "a" * 40
         pin = (service.SERVICE_WORKFLOW + enroll.PIN).encode()
