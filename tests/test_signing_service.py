@@ -97,6 +97,59 @@ def minimal_pe():
     return bytes(header)
 
 
+MSIX_PUBLISHER = (
+    "CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, "
+    "L=渋谷区, S=Tokyo-to, C=JP"
+)
+
+
+def msix_limits():
+    return {**test_policy()["limits"], "file_bytes": 1000000,
+            "expanded_bytes": 1000000, "archive_bytes": 1000000}
+
+
+def msix_package(publisher=MSIX_PUBLISHER, extra=None, omit=None, doctype=False):
+    manifest = (
+        ('<!DOCTYPE Package [<!ENTITY x "y">]>' if doctype else "")
+        + '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
+        + f'<Identity Name="Test.App" Publisher="{publisher}" Version="1.0.0.0" '
+        + 'ProcessorArchitecture="x64"/></Package>'
+    )
+    entries = {
+        "AppxManifest.xml": manifest.encode("utf-8"),
+        "AppxBlockMap.xml": b"<BlockMap/>",
+        "[Content_Types].xml": b"<Types/>",
+        "App.exe": minimal_pe(),
+        **(extra or {}),
+    }
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as package:
+        for name, value in entries.items():
+            if name != omit:
+                package.writestr(name, value)
+    return data.getvalue()
+
+
+_DEFAULT_MEMBER = object()
+
+
+def msix_bundle(publisher=MSIX_PUBLISHER, member=_DEFAULT_MEMBER):
+    manifest = (
+        '<Bundle xmlns="http://schemas.microsoft.com/appx/2013/bundle" SchemaVersion="5.0">'
+        f'<Identity Name="Test.App" Publisher="{publisher}" Version="1.0.0.0"/></Bundle>'
+    )
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as bundle:
+        bundle.writestr("AppxMetadata/AppxBundleManifest.xml", manifest.encode("utf-8"))
+        bundle.writestr("AppxBlockMap.xml", b"<BlockMap/>")
+        bundle.writestr("[Content_Types].xml", b"<Types/>")
+        if member is _DEFAULT_MEMBER:
+            member = msix_package()
+        if member is not None:
+            bundle.writestr("App_1.0.0.0_x64.msix", member)
+    return data.getvalue()
+
+
 class SigningServiceTests(unittest.TestCase):
     def test_no_oidc_preflight_gates_signing_on_exact_caller(self):
         root = Path(__file__).resolve().parents[1]
@@ -156,6 +209,17 @@ class SigningServiceTests(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertRegex(action, r"^[^@\s]+@[0-9a-f]{40}$")
         self.assertEqual(sign.count("repository: miyako/4d-windows-signing"), 2)
+
+    def test_artifact_signing_does_not_pass_an_eku_selector(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        signing = workflow.split("      - name: Sign approved files", 1)[1].split(
+            "\n      - name:", 1
+        )[0]
+        self.assertIn("uses: Azure/artifact-signing-action@", signing)
+        self.assertNotRegex(signing, r"(?m)^\s+enhanced-key-usage:")
+        self.assertNotRegex(signing, r"(?i)(?:^|\s)/u(?:\s|$)")
+        self.assertIn("./signing-service/scripts/Verify-Signatures.ps1", workflow)
 
     def test_exact_shadow_policy_and_reusable_workflow_are_accepted(self):
         entry = service.validate_identity(test_policy(), test_claims(), test_context())
@@ -495,6 +559,125 @@ class SigningServiceTests(unittest.TestCase):
             "subscription-id: ${{ steps.prepare.outputs.subscription_id }}",
             workflow,
         )
+
+    def test_accepts_unsigned_msix_package_and_bundle_with_signer_publisher(self):
+        for name, payload in (
+            ("dist/App.msix", msix_package()),
+            ("GenericPrintToPDF.msixbundle", msix_bundle()),
+        ):
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr(name, payload)
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                hashes = service.extract_exact_files(
+                    archive.getvalue(), [name], Path(temporary),
+                    msix_limits(), MSIX_PUBLISHER,
+                )
+                self.assertEqual(hashes[name], service.sha256(payload))
+                self.assertEqual((Path(temporary) / name).read_bytes(), payload)
+
+    def test_rejects_unsafe_msix_packages(self):
+        cases = {
+            "already signed": ("App.msix", msix_package(extra={"AppxSignature.p7x": b"x"})),
+            "different publisher": ("App.msix", msix_package(publisher="CN=Somebody Else")),
+            "missing block map": ("App.msix", msix_package(omit="AppxBlockMap.xml")),
+            "missing manifest": ("App.msix", msix_package(omit="AppxManifest.xml")),
+            "DTD": ("App.msix", msix_package(doctype=True)),
+            "not a ZIP": ("App.msix", b"MZ not a package"),
+            "bundle publisher": ("App.msixbundle", msix_bundle(publisher="CN=Somebody Else")),
+            "bundle member publisher": (
+                "App.msixbundle", msix_bundle(member=msix_package(publisher="CN=Other"))
+            ),
+            "signed bundle member": (
+                "App.msixbundle",
+                msix_bundle(member=msix_package(extra={"AppxSignature.p7x": b"x"})),
+            ),
+            "empty bundle": ("App.msixbundle", msix_bundle(member=None)),
+            "package named as bundle": ("App.msixbundle", msix_package()),
+        }
+        for label, (name, payload) in cases.items():
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr(name, payload)
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as temporary, \
+                 self.assertRaises(service.SigningError):
+                service.extract_exact_files(
+                    archive.getvalue(), [name], Path(temporary),
+                    msix_limits(), MSIX_PUBLISHER,
+                )
+
+    def test_msix_requires_verified_publisher_subject(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("App.msix", msix_package())
+        with tempfile.TemporaryDirectory() as temporary, \
+             self.assertRaisesRegex(service.SigningError, "publisher subject"):
+            service.extract_exact_files(
+                archive.getvalue(), ["App.msix"], Path(temporary), msix_limits()
+            )
+
+    def test_pe_names_still_require_pe_content(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("App.exe", msix_package())
+        with tempfile.TemporaryDirectory() as temporary, \
+             self.assertRaisesRegex(service.SigningError, "valid PE"):
+            service.extract_exact_files(
+                archive.getvalue(), ["App.exe"], Path(temporary),
+                msix_limits(), MSIX_PUBLISHER,
+            )
+
+    def test_pdf_printer_policy_signs_exact_bundle_from_release_workflow(self):
+        root = Path(__file__).resolve().parents[1]
+        policy_path = root / "policy" / "signing-policy.json"
+        policy = service.load_policy(policy_path)
+        self.assertEqual(policy["azure"]["expected_subject"], MSIX_PUBLISHER)
+        entry = service.policy_repository(policy, "miyako/4d-pdf-printer")
+        ref = "miyako/4d-pdf-printer/.github/workflows/release.yml@refs/heads/main"
+        self.assertEqual(entry["repository_id"], "1436676651")
+        self.assertEqual(entry["caller_workflow_ref"], ref)
+        self.assertNotIn("additional_caller_workflow_refs", entry)
+        self.assertEqual(entry["files"], ["GenericPrintToPDF.msixbundle"])
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(repository="miyako/4d-pdf-printer", repository_id="1436676651",
+                         repository_owner_id="1725068", workflow_ref=ref)
+        claims["sub"] = entry["oidc_subject"]
+        service.validate_identity(policy, claims, context)
+        for field, wrong in (
+            ("workflow_ref", "miyako/4d-pdf-printer/.github/workflows/renderer-windows.yml@refs/heads/main"),
+            ("ref", "refs/heads/miyako-desktop-pdf-integration"),
+            ("event_name", "push"),
+        ):
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                service.validate_identity(policy, {**claims, field: wrong},
+                                          {**context, field: wrong})
+
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("GenericPrintToPDF.msixbundle", msix_bundle())
+        payload = archive.getvalue()
+        digest = service.sha256(payload)
+        run = {"id": 12345, "run_attempt": 1, "head_sha": context["sha"],
+               "repository": {"id": 1436676651}}
+        artifact = {"id": 42, "expired": False, "name": "windows-unsigned-12345-1",
+                    "digest": "sha256:" + digest,
+                    "workflow_run": {"id": 12345, "head_sha": context["sha"]}}
+        env = {"GITHUB_API_URL": "https://api.github.com", "GITHUB_TOKEN": "test",
+               "INPUT_UNSIGNED_ARTIFACT_ID": "42", "INPUT_UNSIGNED_ARTIFACT_DIGEST": digest}
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.dict(os.environ, env, clear=True), \
+             patch.object(service, "github_context", return_value=context), \
+             patch.object(service, "request_oidc_token", return_value="token"), \
+             patch.object(service, "decode_jwt_claims", return_value=claims), \
+             patch.object(service, "api_json", side_effect=[run, artifact]), \
+             patch.object(service, "download_archive", return_value=payload):
+            work = Path(temporary) / "work"
+            service.prepare(policy_path, work)
+            evidence = json.loads((work / "evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual([item["path"] for item in evidence["files"]],
+                             ["GenericPrintToPDF.msixbundle"])
+            self.assertTrue((work / "signing" / "GenericPrintToPDF.msixbundle").is_file())
 
     def test_digest_normalization(self):
         digest = "a" * 64
