@@ -386,6 +386,61 @@ class SigningServiceTests(unittest.TestCase):
                 with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
                     service.validate_identity(policy, invalid, context)
 
+    def test_docling_artifact_must_match_run_attempt_sha_and_digest(self):
+        root = Path(__file__).resolve().parents[1]
+        policy_path = root / "policy" / "signing-policy.json"
+        ref = "miyako/docling-4d/.github/workflows/ci.yml@refs/heads/main"
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(repository="miyako/docling-4d", repository_id="1484596653",
+                         repository_owner_id="1725068", workflow_ref=ref)
+        claims["sub"] = "repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main"
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("docling.exe", minimal_pe())
+            bundle.writestr("engine/docling-rs.exe", minimal_pe())
+        payload = archive.getvalue()
+        digest = service.sha256(payload)
+        run = {"id": 12345, "run_attempt": 1, "head_sha": context["sha"],
+               "repository": {"id": 1484596653}}
+        artifact = {"id": 42, "expired": False, "name": "windows-unsigned-12345-1",
+                    "digest": "sha256:" + digest,
+                    "workflow_run": {"id": 12345, "head_sha": context["sha"]}}
+        env = {"GITHUB_API_URL": "https://api.github.com", "GITHUB_TOKEN": "test",
+               "INPUT_UNSIGNED_ARTIFACT_ID": "42", "INPUT_UNSIGNED_ARTIFACT_DIGEST": digest}
+
+        def execute(work, run_data, artifact_data, reject=False):
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(service, "github_context", return_value=context), \
+                 patch.object(service, "request_oidc_token", return_value="token"), \
+                 patch.object(service, "decode_jwt_claims", return_value=claims), \
+                 patch.object(service, "api_json", side_effect=[run_data, artifact_data]), \
+                 patch.object(service, "download_archive", return_value=payload) as download:
+                if reject:
+                    download.side_effect = AssertionError("Rejected artifact was downloaded")
+                service.prepare(policy_path, work)
+                return download
+
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary) / "work"
+            execute(work, run, artifact).assert_called_once()
+            evidence = json.loads((work / "evidence.json").read_text())
+            self.assertEqual(evidence["source"]["commit"], context["sha"])
+            self.assertEqual([item["path"] for item in evidence["files"]],
+                             ["docling.exe", "engine/docling-rs.exe"])
+            bad_cases = [
+                ({**run, "run_attempt": 2}, artifact),
+                ({**run, "head_sha": "f" * 40}, artifact),
+                (run, {**artifact, "name": "windows-unsigned-12345-2"}),
+                (run, {**artifact, "digest": "sha256:" + "f" * 64}),
+                (run, {**artifact, "workflow_run": {"id": 12345, "head_sha": "f" * 40}}),
+                (run, {**artifact, "workflow_run": {"id": 99999, "head_sha": context["sha"]}}),
+            ]
+            for bad_run, bad_artifact in bad_cases:
+                with self.subTest(run=bad_run, artifact=bad_artifact), \
+                     self.assertRaises(service.SigningError):
+                    execute(work, bad_run, bad_artifact, reject=True)
+
     def test_unverified_subject_stops_before_oidc_request(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:
