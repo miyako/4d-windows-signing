@@ -32,6 +32,19 @@ Create an operator-reviewed JSON array outside the repository. Each object expli
 
 For multiple files, replace `artifact` with `"artifacts": ["dist/docling.exe", "dist/engine/docling-rs.exe"]`. Paths are literal, not globs; the generated policy uses upload-artifact's common directory as the archive root, yielding `docling.exe` and `engine/docling-rs.exe` in this example. Review those exact policy paths in the plan.
 
+For an existing, separately reviewed integration, omit `build_script` and `artifact`/`artifacts`, and instead provide:
+
+```json
+{
+  "caller_workflows": [".github/workflows/ci.yml", ".github/workflows/build.yml"],
+  "nonpublishing_workflow": ".github/workflows/ci.yml",
+  "caller_evidence": "Reference to review of both workflows and the nonpublishing canary",
+  "files": ["docling.exe", "engine/docling-rs.exe"]
+}
+```
+
+Keep all identity, subject, qualification, and publisher fields from the first example in the same object. `files` are the exact paths *inside* the uploaded artifact, not build paths. Each listed workflow must already exist on `main` and contain the exact central signer pin. Plans bind the main commit and each workflow's SHA-256; applying changes only the central policy, never those existing workflows. The string check does not parse or validate workflow behavior: review every caller, permissions, upload contract, build code, and nonpublishing claim before approval. An approved publishing caller can sign when manually dispatched even though the designated canary does not publish.
+
 For immutable default subjects, use the actual observed `repo:miyako@1725068/NAME@REPOSITORY_ID:ref:refs/heads/main`. Evidence text records the operator's review; the tool cannot independently prove a claim from text. Confirm each actual subject using a non-signing probe without logging tokens. Review the build script and everything it invokes: although the generated caller has only read permissions and no injected secrets, arbitrary build code can perform external network operations. Neither this tool nor GitHub permissions alone can prove it is nonpublishing.
 
 ## Plan, review, apply

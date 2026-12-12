@@ -163,9 +163,12 @@ def build_entry(item, repo):
     if not isinstance(item, dict):
         fail("Approval must be an object")
     keys = {"repository", "repository_id", "owner_id", "oidc_subject", "subject_evidence",
-            "qualification_evidence", "publisher_profile", "build_script"}
-    if set(item) not in (keys | {"artifact"}, keys | {"artifacts"}):
-        fail(f"Approval must contain {', '.join(sorted(keys))} and exactly one of artifact or artifacts")
+            "qualification_evidence", "publisher_profile"}
+    generated_keys = keys | {"build_script"}
+    existing_keys = keys | {"caller_workflows", "files", "nonpublishing_workflow", "caller_evidence"}
+    generated = set(item) in (generated_keys | {"artifact"}, generated_keys | {"artifacts"})
+    if not generated and set(item) != existing_keys:
+        fail("Approval must specify either a generated caller or explicitly reviewed existing callers")
     name = item["repository"]
     if (str(repo.get("id")) != item["repository_id"] or item["owner_id"] != OWNER_ID
             or not service.DECIMAL.fullmatch(item["repository_id"])):
@@ -180,16 +183,38 @@ def build_entry(item, repo):
     immutable = f"repo:miyako@{OWNER_ID}/{name.split('/')[1]}@{item['repository_id']}:ref:refs/heads/main"
     if subject not in (legacy, immutable):
         fail(f"{name}: subject must be the observed legacy or immutable main-branch subject")
-    script = approved_path(item["build_script"], ".ps1")
-    artifacts, archive_paths = approved_artifacts(item)
+    if generated:
+        script = approved_path(item["build_script"], ".ps1")
+        artifacts, archive_paths = approved_artifacts(item)
+        paths = [WORKFLOW]
+        content = workflow(script, artifacts).encode()
+    else:
+        paths = item["caller_workflows"]
+        if (not isinstance(paths, list) or not paths
+                or any(not isinstance(path, str) or not re.fullmatch(
+                    r"\.github/workflows/[A-Za-z0-9._-]+\.ya?ml", path) for path in paths)
+                or len(paths) != len(set(paths))
+                or item["nonpublishing_workflow"] not in paths
+                or not isinstance(item["caller_evidence"], str)
+                or not item["caller_evidence"].strip()):
+            fail(f"{name}: existing callers and nonpublishing review evidence are required")
+        archive_paths = item["files"]
+        if not isinstance(archive_paths, list) or not archive_paths:
+            fail(f"{name}: exact uploaded file paths are required")
+        archive_paths = [approved_path(path, (".exe", ".4dx")) for path in archive_paths]
+        content = None
     entry = {
         "repository": name, "repository_id": item["repository_id"], "owner_id": OWNER_ID,
-        "caller_workflow_ref": f"{name}/{WORKFLOW}@refs/heads/main",
+        "caller_workflow_ref": f"{name}/{paths[0]}@refs/heads/main",
         "oidc_subject": subject, "ref": "refs/heads/main", "event": "workflow_dispatch",
         "files": archive_paths,
     }
+    if len(paths) > 1:
+        entry["additional_caller_workflow_refs"] = [
+            f"{name}/{path}@refs/heads/main" for path in paths[1:]
+        ]
     service.policy_repository({"repositories": [entry]}, name)
-    return entry, workflow(script, artifacts).encode()
+    return entry, content
 
 
 def make_plan(approvals, policy, policy_bytes):
@@ -216,13 +241,23 @@ def make_plan(approvals, policy, policy_bytes):
         sha = branch.get("commit", {}).get("sha", "")
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
             fail(f"{name}: invalid main commit")
-        if get_content(name, item["build_script"], sha) is None:
-            fail(f"{name}: approved build script is missing from main")
-        current = get_content(name, WORKFLOW, sha)
-        if current is not None and current != content:
-            fail(f"{name}: refusing to overwrite an existing verifier workflow")
-        result.append({"approval": item, "entry": entry, "main_sha": sha,
-                       "workflow_sha256": digest(content), "workflow_exists": current is not None})
+        if content is not None:
+            if get_content(name, item["build_script"], sha) is None:
+                fail(f"{name}: approved build script is missing from main")
+            current = get_content(name, WORKFLOW, sha)
+            if current is not None and current != content:
+                fail(f"{name}: refusing to overwrite an existing verifier workflow")
+            result.append({"approval": item, "entry": entry, "main_sha": sha,
+                           "workflow_sha256": digest(content), "workflow_exists": current is not None})
+        else:
+            workflow_hashes = {}
+            for path in item["caller_workflows"]:
+                current = get_content(name, path, sha)
+                if current is None or (service.SERVICE_WORKFLOW + PIN).encode() not in current:
+                    fail(f"{name}: {path} is missing or does not contain the exact signer pin")
+                workflow_hashes[path] = digest(current)
+            result.append({"approval": item, "entry": entry, "main_sha": sha,
+                           "existing_workflow_sha256": workflow_hashes, "workflow_exists": True})
     updated = copy.deepcopy(policy)
     for item in result:
         if item["entry"]["repository"] not in existing:

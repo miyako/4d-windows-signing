@@ -29,6 +29,19 @@ def repo():
             "archived": False, "disabled": False, "fork": False}
 
 
+def existing_approval():
+    item = approval()
+    del item["artifact"]
+    del item["build_script"]
+    item.update({
+        "caller_workflows": [".github/workflows/ci.yml", ".github/workflows/build.yml"],
+        "nonpublishing_workflow": ".github/workflows/ci.yml",
+        "caller_evidence": "Reviewed both callers and their exact upload paths",
+        "files": ["docling.exe", "engine/docling-rs.exe"],
+    })
+    return item
+
+
 class EnrollmentTests(unittest.TestCase):
     def test_explicit_approval_generates_exact_manual_caller(self):
         entry, content = enroll.build_entry(approval(), repo())
@@ -79,6 +92,52 @@ class EnrollmentTests(unittest.TestCase):
         item["artifacts"] = ["dist/docling.exe", "dist/DOCLING.exe"]
         with self.assertRaisesRegex(service.SigningError, "unique"):
             enroll.build_entry(item, repo())
+
+    def test_existing_callers_require_exact_refs_and_nonpublishing_review(self):
+        item = existing_approval()
+        entry, content = enroll.build_entry(item, repo())
+        self.assertIsNone(content)
+        self.assertEqual(entry["files"], ["docling.exe", "engine/docling-rs.exe"])
+        self.assertEqual(entry["caller_workflow_ref"],
+                         item["repository"] + "/" + item["caller_workflows"][0] + "@refs/heads/main")
+        self.assertEqual(entry["additional_caller_workflow_refs"],
+                         [item["repository"] + "/" + item["caller_workflows"][1] + "@refs/heads/main"])
+        for field, value in (("caller_evidence", ""), ("nonpublishing_workflow", "other.yml"),
+                             ("caller_workflows", [".github/workflows/*.yml"]),
+                             ("files", ["../escape.exe"])):
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                enroll.build_entry({**item, field: value}, repo())
+
+    def test_existing_callers_are_digest_bound_and_never_create_branches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "policy.json"
+            original = enroll.POLICY.read_bytes()
+            path.write_bytes(original)
+            policy = service.load_policy(path)
+            pin = (service.SERVICE_WORKFLOW + enroll.PIN).encode()
+            contents = {".github/workflows/ci.yml": b"ci " + pin,
+                        ".github/workflows/build.yml": b"build " + pin}
+            def read_content(name, workflow_path, sha):
+                return contents.get(workflow_path)
+            def fake_gh(api_path, *args):
+                return {"commit": {"sha": "a" * 40}}
+            with patch.object(enroll, "get_repo", return_value=repo()), \
+                 patch.object(enroll, "gh", side_effect=fake_gh), \
+                 patch.object(enroll, "get_content", side_effect=read_content), \
+                 patch.object(enroll, "ensure_caller_branch") as branch:
+                plan = enroll.make_plan([existing_approval()], policy, original)
+                hashes = plan["enrollments"][0]["existing_workflow_sha256"]
+                self.assertEqual(hashes[".github/workflows/ci.yml"], enroll.digest(contents[".github/workflows/ci.yml"]))
+                contents[".github/workflows/ci.yml"] += b" changed"
+                with self.assertRaisesRegex(service.SigningError, "stale"):
+                    enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+                self.assertEqual(path.read_bytes(), original)
+                contents[".github/workflows/ci.yml"] = b"ci " + pin
+                enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+                branch.assert_not_called()
+                contents[".github/workflows/build.yml"] = b"wrong pin"
+                with self.assertRaisesRegex(service.SigningError, "exact signer pin"):
+                    enroll.make_plan([existing_approval()], policy, original)
 
     def test_shared_fic_has_exact_owner_and_workflow_not_repo_name_authorization(self):
         fic = enroll.fic()
