@@ -157,6 +157,17 @@ class SigningServiceTests(unittest.TestCase):
                 self.assertRegex(action, r"^[^@\s]+@[0-9a-f]{40}$")
         self.assertEqual(sign.count("repository: miyako/4d-windows-signing"), 2)
 
+    def test_artifact_signing_does_not_pass_an_eku_selector(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        signing = workflow.split("      - name: Sign approved files", 1)[1].split(
+            "\n      - name:", 1
+        )[0]
+        self.assertIn("uses: Azure/artifact-signing-action@", signing)
+        self.assertNotRegex(signing, r"(?m)^\s+enhanced-key-usage:")
+        self.assertNotRegex(signing, r"(?i)(?:^|\s)/u(?:\s|$)")
+        self.assertIn("./signing-service/scripts/Verify-Signatures.ps1", workflow)
+
     def test_exact_shadow_policy_and_reusable_workflow_are_accepted(self):
         entry = service.validate_identity(test_policy(), test_claims(), test_context())
         self.assertEqual(entry["repository_id"], "1463546635")
