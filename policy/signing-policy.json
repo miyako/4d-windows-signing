@@ -70,6 +70,18 @@
         "docling.exe",
         "engine/docling-rs.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-curl-v3",
+      "repository_id": "353384057",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-curl-v3/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "cURL.4DX"
+      ]
     }
   ]
 }

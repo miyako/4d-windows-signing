@@ -44,6 +44,46 @@ def existing_approval():
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_inspection_binds_evidence_to_main_without_authorizing_or_writing(self):
+        sha = "a" * 40
+        pin = (service.SERVICE_WORKFLOW + enroll.PIN).encode()
+        tree = {"tree": [
+            {"path": ".github/workflows/build.yml", "type": "blob"},
+            {"path": "src/plugin.vcxproj", "type": "blob"},
+            {"path": "scripts/build.ps1", "type": "blob"},
+            {"path": "README.md", "type": "blob"},
+            {"path": "nested", "type": "tree"},
+        ]}
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "get_tree", return_value=tree) as get_tree, \
+             patch.object(enroll, "get_content", return_value=pin) as get_content, \
+             patch.object(enroll, "gh", return_value={"commit": {"sha": sha}}) as gh:
+            report = enroll.inspect_repositories([repo()["full_name"]])[0]
+            self.assertFalse(report["authorized"])
+            self.assertEqual(report["repository_id"], "123456")
+            self.assertEqual(report["main_sha"], sha)
+            self.assertEqual(report["build_evidence_paths"],
+                             ["scripts/build.ps1", "src/plugin.vcxproj"])
+            self.assertEqual(report["workflows"], [{
+                "path": ".github/workflows/build.yml", "sha256": enroll.digest(pin),
+                "contains_signer_pin": True,
+            }])
+            gh.assert_called_once_with("repos/miyako/4d-plugin-example/branches/main")
+            get_tree.assert_called_once_with(repo()["full_name"], sha)
+            get_content.assert_called_once_with(
+                repo()["full_name"], ".github/workflows/build.yml", sha, tree)
+
+    def test_inspection_rejects_duplicates_bad_sha_and_truncated_tree(self):
+        with self.assertRaisesRegex(service.SigningError, "Duplicate"):
+            enroll.inspect_repositories(["miyako/example", "miyako/EXAMPLE"])
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", return_value={"commit": {"sha": "main"}}):
+            with self.assertRaisesRegex(service.SigningError, "invalid main commit"):
+                enroll.inspect_repositories([repo()["full_name"]])
+        with patch.object(enroll, "gh", return_value={"tree": [], "truncated": True}):
+            with self.assertRaisesRegex(service.SigningError, "truncated"):
+                enroll.get_tree(repo()["full_name"], "a" * 40)
+
     def test_explicit_approval_generates_exact_manual_caller(self):
         entry, content = enroll.build_entry(approval(), repo())
         text = content.decode()
@@ -127,6 +167,7 @@ class EnrollmentTests(unittest.TestCase):
                  patch.object(enroll, "get_content", side_effect=read_content), \
                  patch.object(enroll, "ensure_caller_branch") as branch:
                 plan = enroll.make_plan([existing_approval()], policy, original)
+                plan = json.loads(enroll.canonical(plan))
                 hashes = plan["enrollments"][0]["existing_workflow_sha256"]
                 self.assertEqual(hashes[".github/workflows/ci.yml"], enroll.digest(contents[".github/workflows/ci.yml"]))
                 contents[".github/workflows/ci.yml"] += b" changed"
@@ -136,6 +177,10 @@ class EnrollmentTests(unittest.TestCase):
                 contents[".github/workflows/ci.yml"] = b"ci " + pin
                 enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
                 branch.assert_not_called()
+                result = path.read_bytes()
+                self.assertEqual(enroll.digest(result), plan["result_policy_sha256"])
+                enroll.apply(plan, enroll.digest(enroll.canonical(plan)), path)
+                self.assertEqual(path.read_bytes(), result)
                 contents[".github/workflows/build.yml"] = b"wrong pin"
                 with self.assertRaisesRegex(service.SigningError, "exact signer pin"):
                     enroll.make_plan([existing_approval()], policy, original)

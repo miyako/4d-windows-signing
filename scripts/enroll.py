@@ -67,11 +67,17 @@ def get_repo(name):
     return repo
 
 
-def get_content(repo, path, ref):
-    # Git Trees exposes absent files without treating arbitrary API failures as absence.
+def get_tree(repo, ref):
     tree = gh(f"repos/{repo}/git/trees/{ref}?recursive=1")
     if tree.get("truncated") or not isinstance(tree.get("tree"), list):
         fail("Git tree is truncated or invalid")
+    return tree
+
+
+def get_content(repo, path, ref, tree=None):
+    # Git Trees exposes absent files without treating arbitrary API failures as absence.
+    if tree is None:
+        tree = get_tree(repo, ref)
     items = [item for item in tree["tree"] if item.get("path") == path]
     if not items:
         return None
@@ -85,6 +91,50 @@ def get_content(repo, path, ref):
         return base64.b64decode(blob["content"], validate=False)
     except (ValueError, KeyError) as exc:
         fail(f"Invalid GitHub blob: {exc}")
+
+
+def inspect_repositories(names):
+    if len(names) != len({name.casefold() for name in names}):
+        fail("Duplicate repository in inspection")
+    reports = []
+    for name in names:
+        repo = get_repo(name)
+        sha = gh(f"repos/{name}/branches/main").get("commit", {}).get("sha", "")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            fail(f"{name}: invalid main commit")
+        tree = get_tree(name, sha)
+        workflows = []
+        build_paths = []
+        for item in sorted(tree["tree"], key=lambda item: item["path"]):
+            path = item["path"]
+            if item.get("type") != "blob":
+                continue
+            if re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", path):
+                content = get_content(name, path, sha, tree)
+                workflows.append({
+                    "path": path,
+                    "sha256": digest(content),
+                    "contains_signer_pin": (service.SERVICE_WORKFLOW + PIN).encode() in content,
+                })
+            elif (path.lower().endswith((".vcxproj", ".sln", ".ps1"))
+                  or posixpath.basename(path) == "CMakeLists.txt"):
+                build_paths.append(path)
+        reports.append({
+            "repository": name,
+            "repository_id": str(repo["id"]),
+            "owner_id": OWNER_ID,
+            "main_sha": sha,
+            "workflows": workflows,
+            "build_evidence_paths": build_paths,
+            "authorized": False,
+            "required_review": [
+                "Windows build and exact uploaded artifact paths",
+                "Nonpublishing main-branch caller and permissions",
+                "Actual main-branch OIDC subject from a non-signing probe",
+                "Explicit publisher/profile and repository-ID policy approval",
+            ],
+        })
+    return reports
 
 
 def workflow(script, artifacts):
@@ -336,7 +386,7 @@ def apply(plan, approved_digest, policy_path):
         fail("Plan is stale; regenerate and review it before applying")
     updated = copy.deepcopy(policy)
     existing = {entry["repository"] for entry in updated["repositories"]}
-    for item in plan["enrollments"]:
+    for item in fresh["enrollments"]:
         entry = item["entry"]
         if entry["repository"] not in existing:
             updated["repositories"].append(entry)
@@ -370,6 +420,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     discover = commands.add_parser("discover")
     discover.add_argument("--include", action="append", default=[], help="Explicit component/CLI repository")
+    inspect_cmd = commands.add_parser("inspect", help="Read-only evidence inventory, not authorization")
+    inspect_cmd.add_argument("repositories", nargs="+", help="Exact miyako/name repositories")
     plan_cmd = commands.add_parser("plan")
     plan_cmd.add_argument("approvals", type=Path)
     plan_cmd.add_argument("--policy", type=Path, default=POLICY)
@@ -382,6 +434,8 @@ def main():
     try:
         if args.command == "fic":
             print(canonical(fic()).decode(), end="")
+        elif args.command == "inspect":
+            print(canonical(inspect_repositories(args.repositories)).decode(), end="")
         elif args.command == "discover":
             # gh pagination returns one array per page when --slurp is used.
             result = subprocess.run(
