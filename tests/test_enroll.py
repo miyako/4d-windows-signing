@@ -1,4 +1,5 @@
 import copy
+import fnmatch
 import json
 import tempfile
 import unittest
@@ -146,6 +147,28 @@ class EnrollmentTests(unittest.TestCase):
         self.assertIn("claims['job_workflow_ref'] eq '" + service.SERVICE_WORKFLOW + enroll.PIN + "'", expression)
         self.assertIn("claims['sub'] matches 'repo:*:ref:refs/heads/main'", expression)
         self.assertNotIn("subject", fic)
+        default_subjects = (
+            "repo:miyako/docling-4d:ref:refs/heads/main",
+            "repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main",
+            "repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main",
+        )
+        def matches(subject, owner_id, workflow_ref):
+            return (
+                fnmatch.fnmatchcase(subject, "repo:*:ref:refs/heads/main")
+                and owner_id == enroll.OWNER_ID
+                and workflow_ref == service.SERVICE_WORKFLOW + enroll.PIN
+            )
+
+        for subject in default_subjects:
+            with self.subTest(subject=subject):
+                self.assertTrue(matches(subject, enroll.OWNER_ID, service.SERVICE_WORKFLOW + enroll.PIN))
+        for subject, owner, workflow_ref in (
+            ("repo:other/docling-4d:ref:refs/heads/main", "999", service.SERVICE_WORKFLOW + enroll.PIN),
+            ("repo:miyako/docling-4d:ref:refs/heads/release", "1725068", service.SERVICE_WORKFLOW + enroll.PIN),
+            ("repo:miyako/docling-4d:ref:refs/heads/main", "1725068", service.SERVICE_WORKFLOW + "0" * 40),
+        ):
+            with self.subTest(subject=subject, owner=owner, workflow_ref=workflow_ref):
+                self.assertFalse(matches(subject, owner, workflow_ref))
 
     def test_plan_refuses_existing_workflow_or_missing_script(self):
         policy = {"repositories": []}
