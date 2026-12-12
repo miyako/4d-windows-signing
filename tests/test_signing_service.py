@@ -312,7 +312,7 @@ class SigningServiceTests(unittest.TestCase):
                 request, None, 302, "Found", {}, "http://example.test/file"
             )
 
-    def test_checked_in_policy_is_shadow_only_with_verified_certificate_policy(self):
+    def test_checked_in_policy_preserves_shadow_and_authorizes_exact_docling_callers(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
         self.assertIs(policy["enabled"], True)
@@ -357,6 +357,34 @@ class SigningServiceTests(unittest.TestCase):
             service.validate_certificate_policy(policy["azure"])
         with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
             service.policy_repository(policy, "miyako/unapproved")
+
+    def test_docling_policy_checks_both_callers_and_immutable_identity(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/docling-4d")
+        self.assertEqual(entry["files"], ["docling.exe", "engine/docling-rs.exe"])
+        self.assertEqual(entry["repository_id"], "1484596653")
+        self.assertEqual(entry["owner_id"], "1725068")
+        self.assertEqual(entry["oidc_subject"],
+                         "repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main")
+        refs = [
+            "miyako/docling-4d/.github/workflows/ci.yml@refs/heads/main",
+            "miyako/docling-4d/.github/workflows/build.yml@refs/heads/main",
+        ]
+        self.assertEqual([entry["caller_workflow_ref"], *entry["additional_caller_workflow_refs"]], refs)
+        for ref in refs:
+            claims, context = test_claims(), test_context()
+            for value in (claims, context):
+                value.update(repository="miyako/docling-4d", repository_id="1484596653",
+                             repository_owner_id="1725068", workflow_ref=ref)
+            claims["sub"] = entry["oidc_subject"]
+            service.validate_identity(policy, claims, context)
+            for field, wrong in (("sub", "repo:miyako/docling-4d:ref:refs/heads/main"),
+                                 ("repository_id", "1"),
+                                 ("workflow_ref", "miyako/docling-4d/.github/workflows/other.yml@refs/heads/main")):
+                invalid = {**claims, field: wrong}
+                with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
+                    service.validate_identity(policy, invalid, context)
 
     def test_unverified_subject_stops_before_oidc_request(self):
         root = Path(__file__).resolve().parents[1]

@@ -2,6 +2,8 @@
 
 **Fleet enrollment:** See [the enrollment runbook](docs/enrollment.md). The approved pilot pin is `64b109de5473650452815bffe045dc2006abfaf4`; the older `845f6be...` examples below document the original Shadow proposal and must not be used for new callers or a new FIC. Do not change the existing Shadow FIC until the shared preview FIC and exact workflow claim are verified.
 
+**Docling proposal:** This branch adds Docling's requested caller and file allowlist, but its immutable-format OIDC subject is not yet independently observed. Do not merge that policy until the subject probe confirms it and a pre-enrollment canary demonstrates denial.
+
 This repository is the central Windows signing service for explicitly approved 4D plugin/component repositories. The only enrolled repository is `miyako/shadow`, restricted to two exact manual workflows on `main` and `shadow-cli.exe`. The policy contains verified nonsecret Azure IDs, profile EKU, exact Windows signer subject, and signing/timestamp root hash.
 
 The proposed caller and Entra FIC pin the environment-free reusable workflow to the full commit SHA `845f6be0e752fafe56e6e869b361bfc028e52ace`. The workflow loads policy only from fixed central `refs/heads/main`, verifies the checkout result, and records the resolved policy commit SHA in each evidence file. Caller-controlled secrets cannot select or roll back policy. Policy updates/revocations apply to subsequent runs; cancel in-flight runs separately for immediate revocation.
