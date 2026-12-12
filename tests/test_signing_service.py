@@ -55,6 +55,22 @@ def test_policy():
     }
 
 
+def docling_entry():
+    return {
+        "repository": "miyako/docling-4d",
+        "repository_id": "1484596653",
+        "owner_id": "1725068",
+        "caller_workflow_ref": "miyako/docling-4d/.github/workflows/ci.yml@refs/heads/main",
+        "additional_caller_workflow_refs": [
+            "miyako/docling-4d/.github/workflows/build.yml@refs/heads/main"
+        ],
+        "oidc_subject": "repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main",
+        "ref": "refs/heads/main",
+        "event": "workflow_dispatch",
+        "files": ["docling.exe", "engine/docling-rs.exe"],
+    }
+
+
 def test_context():
     return {
         "repository": REPOSITORY,
@@ -312,7 +328,7 @@ class SigningServiceTests(unittest.TestCase):
                 request, None, 302, "Found", {}, "http://example.test/file"
             )
 
-    def test_checked_in_policy_preserves_shadow_and_authorizes_exact_docling_callers(self):
+    def test_checked_in_policy_preserves_shadow_and_denies_docling(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
         self.assertIs(policy["enabled"], True)
@@ -357,10 +373,13 @@ class SigningServiceTests(unittest.TestCase):
             service.validate_certificate_policy(policy["azure"])
         with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
             service.policy_repository(policy, "miyako/unapproved")
+        with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+            service.policy_repository(policy, "miyako/docling-4d")
 
     def test_docling_policy_checks_both_callers_and_immutable_identity(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
+        policy["repositories"].append(docling_entry())
         entry = service.policy_repository(policy, "miyako/docling-4d")
         self.assertEqual(entry["files"], ["docling.exe", "engine/docling-rs.exe"])
         self.assertEqual(entry["repository_id"], "1484596653")
@@ -388,7 +407,8 @@ class SigningServiceTests(unittest.TestCase):
 
     def test_docling_artifact_must_match_run_attempt_sha_and_digest(self):
         root = Path(__file__).resolve().parents[1]
-        policy_path = root / "policy" / "signing-policy.json"
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        policy["repositories"].append(docling_entry())
         ref = "miyako/docling-4d/.github/workflows/ci.yml@refs/heads/main"
         claims, context = test_claims(), test_context()
         for value in (claims, context):
@@ -414,11 +434,12 @@ class SigningServiceTests(unittest.TestCase):
                  patch.object(service, "github_context", return_value=context), \
                  patch.object(service, "request_oidc_token", return_value="token"), \
                  patch.object(service, "decode_jwt_claims", return_value=claims), \
+                 patch.object(service, "load_policy", return_value=policy), \
                  patch.object(service, "api_json", side_effect=[run_data, artifact_data]), \
                  patch.object(service, "download_archive", return_value=payload) as download:
                 if reject:
                     download.side_effect = AssertionError("Rejected artifact was downloaded")
-                service.prepare(policy_path, work)
+                service.prepare(Path("test-policy"), work)
                 return download
 
         with tempfile.TemporaryDirectory() as temporary:

@@ -42,22 +42,6 @@
       "files": [
         "shadow-cli.exe"
       ]
-    },
-    {
-      "repository": "miyako/docling-4d",
-      "repository_id": "1484596653",
-      "owner_id": "1725068",
-      "caller_workflow_ref": "miyako/docling-4d/.github/workflows/ci.yml@refs/heads/main",
-      "additional_caller_workflow_refs": [
-        "miyako/docling-4d/.github/workflows/build.yml@refs/heads/main"
-      ],
-      "oidc_subject": "repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main",
-      "ref": "refs/heads/main",
-      "event": "workflow_dispatch",
-      "files": [
-        "docling.exe",
-        "engine/docling-rs.exe"
-      ]
     }
   ]
 }
