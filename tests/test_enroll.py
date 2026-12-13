@@ -49,6 +49,56 @@ def existing_approval():
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_probe_evidence_verifies_exact_run_attempt_and_extracts_only_subject(self):
+        name, rid, run_id, attempt, job_id = repo()["full_name"], "123456", "99", "2", "100"
+        sha = "a" * 40
+        subject = "repo:miyako/4d-plugin-example:ref:refs/heads/main"
+        run = {
+            "id": 99, "run_attempt": 2, "status": "completed", "conclusion": "success",
+            "event": "workflow_dispatch", "head_branch": "main", "head_sha": sha,
+            "path": enroll.PROBE_WORKFLOW, "repository": {"full_name": name, "id": 123456,
+                                                          "owner": {"id": 1725068}},
+            "head_repository": {"full_name": name, "id": 123456}, "html_url": "run-url",
+        }
+        job = {"id": 100, "run_id": 99, "run_attempt": 2, "name": "probe",
+               "status": "completed", "conclusion": "success", "html_url": "job-url"}
+        jobs = {"total_count": 1, "jobs": [job]}
+        log = ("probe\tObserve caller subject only\t2026-01-01T00:00:00Z "
+               "Observed main-branch caller subject: " + subject + "\n")
+        content = enroll.probe_workflow(name, rid).encode()
+        def fake_gh(path):
+            return jobs if "/jobs?" in path else run
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", side_effect=fake_gh), \
+             patch.object(enroll, "get_content", return_value=content), \
+             patch.object(enroll, "probe_log", return_value=log) as get_log:
+            evidence = enroll.collect_probe_evidence(name, rid, run_id, attempt)
+            self.assertEqual(evidence["observed_subject"], subject)
+            self.assertFalse(evidence["signing_authorized_by_probe"])
+            self.assertEqual(evidence["head_sha"], sha)
+            get_log.assert_called_with(name, run_id, attempt, job_id)
+            for field, value in (("head_sha", "wrong"), ("head_branch", "other"),
+                                 ("event", "push"), ("conclusion", "failure"),
+                                 ("run_attempt", 1), ("path", ".github/workflows/release.yml")):
+                original = run[field]
+                run[field] = value
+                with self.subTest(field=field), self.assertRaises(service.SigningError):
+                    enroll.collect_probe_evidence(name, rid, run_id, attempt)
+                run[field] = original
+            job["run_attempt"] = 1
+            with self.assertRaisesRegex(service.SigningError, "job identity"):
+                enroll.collect_probe_evidence(name, rid, run_id, attempt)
+            job["run_attempt"] = 2
+            with patch.object(enroll, "get_content", return_value=b"different"):
+                with self.assertRaisesRegex(service.SigningError, "workflow bytes"):
+                    enroll.collect_probe_evidence(name, rid, run_id, attempt)
+            with patch.object(enroll, "probe_log", return_value=log + log):
+                with self.assertRaisesRegex(service.SigningError, "exactly one"):
+                    enroll.collect_probe_evidence(name, rid, run_id, attempt)
+            with patch.object(enroll, "probe_log", return_value="prefix " + subject):
+                with self.assertRaisesRegex(service.SigningError, "exactly one"):
+                    enroll.collect_probe_evidence(name, rid, run_id, attempt)
+
     def test_subject_probe_only_prints_validated_subject_without_token(self):
         name, repository_id = repo()["full_name"], "123456"
         ref = name + "/" + enroll.PROBE_WORKFLOW + "@refs/heads/main"
