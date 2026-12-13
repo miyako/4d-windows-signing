@@ -15,6 +15,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import textwrap
 from pathlib import Path
 
 try:
@@ -27,6 +28,8 @@ PIN = "64b109de5473650452815bffe045dc2006abfaf4"
 PROFILE = "fourD-japan/fourD-public"
 WORKFLOW = ".github/workflows/windows-signing-verifier.yml"
 BRANCH_PREFIX = "windows-signing-enrollment-"
+PROBE_WORKFLOW = ".github/workflows/windows-signing-subject-probe.yml"
+PROBE_BRANCH_PREFIX = "windows-signing-subject-probe-"
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "policy/signing-policy.json"
 
@@ -213,6 +216,109 @@ jobs:
 """.replace("{script}", script).replace("{artifact_paths}", artifact_paths)
 
 
+def probe_workflow(name, repository_id):
+    script = """\
+import base64
+import binascii
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+try:
+    env = os.environ
+    expected = {
+        "repository": env["EXPECTED_REPOSITORY"],
+        "repository_id": env["EXPECTED_REPOSITORY_ID"],
+        "repository_owner_id": env["EXPECTED_OWNER_ID"],
+        "ref": "refs/heads/main",
+        "event_name": "workflow_dispatch",
+        "sha": env["GITHUB_SHA"],
+        "workflow_ref": env["EXPECTED_WORKFLOW_REF"],
+        "aud": "api://AzureADTokenExchange",
+    }
+    if (env["GITHUB_REPOSITORY"] != expected["repository"]
+            or env["GITHUB_REPOSITORY_ID"] != expected["repository_id"]
+            or env["GITHUB_REPOSITORY_OWNER_ID"] != expected["repository_owner_id"]
+            or env["GITHUB_REF"] != expected["ref"]
+            or env["GITHUB_EVENT_NAME"] != expected["event_name"]
+            or env["GITHUB_WORKFLOW_REF"] != expected["workflow_ref"]):
+        raise ValueError("Unexpected runner context")
+    url = env["ACTIONS_ID_TOKEN_REQUEST_URL"]
+    if urllib.parse.urlsplit(url).scheme != "https":
+        raise ValueError("Expected HTTPS OIDC endpoint")
+    url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience": expected["aud"]})
+    request = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        token = json.load(response)["value"]
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise ValueError("Invalid token")
+    claims = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+    if any(str(claims.get(k)) != v for k, v in expected.items()):
+        raise ValueError("Unexpected token context")
+    subject = claims.get("sub")
+    if (not isinstance(subject, str) or not subject or len(subject) > 1024
+            or any(ord(char) < 32 or ord(char) == 127 for char in subject)):
+        raise ValueError("Invalid subject")
+    print("Observed main-branch caller subject:", subject)
+except (KeyError, ValueError, TypeError, OSError, urllib.error.URLError, binascii.Error):
+    raise SystemExit("OIDC subject probe failed; no token or subject was printed")
+"""
+    body = textwrap.indent(script, "          ")
+    return f"""name: Non-signing Windows signing subject probe
+
+on:
+  workflow_dispatch:
+
+permissions: {{}}
+
+jobs:
+  probe:
+    if: ${{{{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' }}}}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Observe caller subject only
+        env:
+          EXPECTED_REPOSITORY: {name}
+          EXPECTED_REPOSITORY_ID: '{repository_id}'
+          EXPECTED_OWNER_ID: '{OWNER_ID}'
+          EXPECTED_WORKFLOW_REF: {name}/{PROBE_WORKFLOW}@refs/heads/main
+        run: |
+          python3 - <<'PY'
+{body}          PY
+"""
+
+
+def make_probe_plan(approval):
+    if not isinstance(approval, dict) or set(approval) != {
+            "repository", "repository_id", "owner_id", "review_evidence"}:
+        fail("Probe approval requires repository, repository_id, owner_id and review_evidence")
+    name = approval["repository"]
+    repo = get_repo(name)
+    if (not isinstance(approval["repository_id"], str)
+            or not service.DECIMAL.fullmatch(approval["repository_id"])
+            or str(repo.get("id")) != approval["repository_id"]
+            or approval["owner_id"] != OWNER_ID
+            or not isinstance(approval["review_evidence"], str)
+            or not approval["review_evidence"].strip()):
+        fail(f"{name}: approved identity and review evidence are required")
+    sha = gh(f"repos/{name}/branches/main").get("commit", {}).get("sha", "")
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        fail(f"{name}: invalid main commit")
+    content = probe_workflow(name, approval["repository_id"]).encode()
+    existing = get_content(name, PROBE_WORKFLOW, sha)
+    if existing is not None and existing != content:
+        fail(f"{name}: refusing to overwrite an existing subject probe workflow")
+    return {"version": 1, "kind": "subject-probe", "approval": approval,
+            "main_sha": sha, "workflow_path": PROBE_WORKFLOW,
+            "workflow_sha256": digest(content), "workflow_exists": existing is not None}
+
+
 def approved_path(value, suffix):
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", value):
         fail("Build script and artifact must be literal, shell-safe relative paths")
@@ -352,10 +458,9 @@ def policy_content(policy):
     return (json.dumps(policy, ensure_ascii=False, indent=2) + "\n").encode()
 
 
-def save_plan(directory, plan):
+def save_plan(directory, plan, repository_id):
     content = canonical(plan)
     sha = digest(content)
-    repository_id = plan["enrollments"][0]["entry"]["repository_id"]
     path = directory / f"{repository_id}-{sha}.json"
     temporary = None
     try:
@@ -375,7 +480,7 @@ def save_plan(directory, plan):
             temporary.unlink(missing_ok=True)
 
 
-def prepare_batch(approvals, policy, policy_bytes, directory):
+def prepare_reviewed_batch(approvals, directory, make_one):
     if not isinstance(approvals, list) or not approvals:
         fail("Approval file must be a nonempty JSON array")
     if not directory.is_dir():
@@ -397,8 +502,8 @@ def prepare_batch(approvals, policy, policy_bytes, directory):
     for item in approvals:
         name = item["repository"]
         try:
-            plan = make_plan([item], policy, policy_bytes)
-            path, sha = save_plan(directory, plan)
+            plan = make_one(item)
+            path, sha = save_plan(directory, plan, item["repository_id"])
             results.append({"repository": name, "repository_id": item["repository_id"],
                             "status": "prepared", "plan": str(path), "sha256": sha})
         except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
@@ -407,31 +512,32 @@ def prepare_batch(approvals, policy, policy_bytes, directory):
     return results
 
 
-def ensure_caller_branch(item):
-    approval = item["approval"]
-    name = approval["repository"]
+def prepare_batch(approvals, policy, policy_bytes, directory):
+    return prepare_reviewed_batch(
+        approvals, directory, lambda item: make_plan([item], policy, policy_bytes))
+
+
+def ensure_create_only_branch(name, repository_id, main_sha, path, content, branch_name):
     repo = get_repo(name)
-    if str(repo.get("id")) != approval["repository_id"]:
+    if str(repo.get("id")) != repository_id:
         fail(f"{name}: repository identity changed before branch creation")
-    if gh(f"repos/{name}/branches/main").get("commit", {}).get("sha") != item["main_sha"]:
+    if gh(f"repos/{name}/branches/main").get("commit", {}).get("sha") != main_sha:
         fail(f"{name}: main changed before branch creation; replan")
-    content = workflow(approval["build_script"], approved_artifacts(approval)[0]).encode()
-    branch_name = BRANCH_PREFIX + digest((item["main_sha"] + item["workflow_sha256"]).encode())[:16]
     refs = gh(f"repos/{name}/git/matching-refs/heads/{branch_name}")
     exact = [ref for ref in refs if ref.get("ref") == f"refs/heads/{branch_name}"]
     if len(exact) > 1:
         fail(f"{name}: ambiguous enrollment branch")
     if not exact:
         gh(f"repos/{name}/git/refs", "POST",
-           {"ref": f"refs/heads/{branch_name}", "sha": item["main_sha"]})
-        branch_sha = item["main_sha"]
+           {"ref": f"refs/heads/{branch_name}", "sha": main_sha})
+        branch_sha = main_sha
     else:
         branch_sha = exact[0].get("object", {}).get("sha")
-    if branch_sha != item["main_sha"]:
+    if branch_sha != main_sha:
         commit = gh(f"repos/{name}/git/commits/{branch_sha}")
-        if [parent.get("sha") for parent in commit.get("parents", [])] != [item["main_sha"]]:
+        if [parent.get("sha") for parent in commit.get("parents", [])] != [main_sha]:
             fail(f"{name}: enrollment branch has unexpected history")
-        main_tree = gh(f"repos/{name}/git/trees/{item['main_sha']}?recursive=1")
+        main_tree = gh(f"repos/{name}/git/trees/{main_sha}?recursive=1")
         branch_tree = gh(f"repos/{name}/git/trees/{branch_sha}?recursive=1")
         if main_tree.get("truncated") or branch_tree.get("truncated"):
             fail(f"{name}: cannot verify truncated trees")
@@ -439,17 +545,43 @@ def ensure_caller_branch(item):
             return {entry["path"]: (entry["mode"], entry["type"], entry["sha"])
                     for entry in tree["tree"] if entry["type"] != "tree"}
         before, after = files(main_tree), files(branch_tree)
-        if (set(after) != set(before) | {WORKFLOW}
-                or any(after[path] != value for path, value in before.items())
-                or get_content(name, WORKFLOW, branch_sha) != content):
+        if (set(after) != set(before) | {path}
+                or any(after[key] != value for key, value in before.items())
+                or get_content(name, path, branch_sha) != content):
             fail(f"{name}: enrollment branch contains unexpected changes")
     else:
-        gh(f"repos/{name}/contents/{WORKFLOW}", "PUT", {
-            "message": "Add Windows signing verifier",
+        gh(f"repos/{name}/contents/{path}", "PUT", {
+            "message": "Add Windows signing workflow",
             "branch": branch_name,
             "content": base64.b64encode(content).decode(),
         })
     print(f"{name}: review branch {branch_name}", file=sys.stderr)
+
+
+def ensure_caller_branch(item):
+    approval = item["approval"]
+    content = workflow(approval["build_script"], approved_artifacts(approval)[0]).encode()
+    branch_name = BRANCH_PREFIX + digest((item["main_sha"] + item["workflow_sha256"]).encode())[:16]
+    ensure_create_only_branch(approval["repository"], approval["repository_id"], item["main_sha"],
+                              WORKFLOW, content, branch_name)
+
+
+def apply_probe(plan, approved_digest):
+    if digest(canonical(plan)) != approved_digest:
+        fail("Probe plan digest does not match explicit approval")
+    if plan.get("version") != 1 or plan.get("kind") != "subject-probe":
+        fail("Invalid probe plan")
+    fresh = make_probe_plan(plan["approval"])
+    if fresh != plan:
+        fail("Probe plan is stale; regenerate and review it before applying")
+    if plan["workflow_exists"]:
+        print(f"{plan['approval']['repository']}: subject probe already exists on main", file=sys.stderr)
+        return
+    approval = plan["approval"]
+    content = probe_workflow(approval["repository"], approval["repository_id"]).encode()
+    branch = PROBE_BRANCH_PREFIX + digest((plan["main_sha"] + plan["workflow_sha256"]).encode())[:16]
+    ensure_create_only_branch(approval["repository"], approval["repository_id"], plan["main_sha"],
+                              PROBE_WORKFLOW, content, branch)
 
 
 def apply(plan, approved_digest, policy_path):
@@ -514,6 +646,14 @@ def main():
     batch_cmd.add_argument("approvals", type=Path)
     batch_cmd.add_argument("--output-dir", required=True, type=Path)
     batch_cmd.add_argument("--policy", type=Path, default=POLICY)
+    probe_plan = commands.add_parser("probe-plan", help="Plan a non-signing main-only subject probe")
+    probe_plan.add_argument("approval", type=Path)
+    probe_batch = commands.add_parser("probe-prepare-batch", help="Prepare independent probe plans")
+    probe_batch.add_argument("approvals", type=Path)
+    probe_batch.add_argument("--output-dir", required=True, type=Path)
+    probe_apply = commands.add_parser("probe-apply", help="Create only the reviewed probe branch")
+    probe_apply.add_argument("plan", type=Path)
+    probe_apply.add_argument("--approve-digest", required=True)
     apply_cmd = commands.add_parser("apply")
     apply_cmd.add_argument("plan", type=Path)
     apply_cmd.add_argument("--approve-digest", required=True)
@@ -569,6 +709,18 @@ def main():
             print(canonical(results).decode(), end="")
             if any(item["status"] == "failed" for item in results):
                 return 1
+        elif args.command == "probe-plan":
+            plan = make_probe_plan(json.loads(args.approval.read_text()))
+            print(canonical(plan).decode(), end="")
+            print(f"Approval SHA-256: {digest(canonical(plan))}", file=sys.stderr)
+        elif args.command == "probe-prepare-batch":
+            results = prepare_reviewed_batch(json.loads(args.approvals.read_text()),
+                                             args.output_dir, make_probe_plan)
+            print(canonical(results).decode(), end="")
+            if any(item["status"] == "failed" for item in results):
+                return 1
+        elif args.command == "probe-apply":
+            apply_probe(json.loads(args.plan.read_text()), args.approve_digest)
         else:
             apply(json.loads(args.plan.read_text()), args.approve_digest, args.policy)
     except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
