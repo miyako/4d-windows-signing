@@ -1,8 +1,13 @@
+import base64
 import copy
 import fnmatch
+import io
 import json
+import os
 import tempfile
+import textwrap
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -44,6 +49,99 @@ def existing_approval():
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_subject_probe_only_prints_validated_subject_without_token(self):
+        name, repository_id = repo()["full_name"], "123456"
+        ref = name + "/" + enroll.PROBE_WORKFLOW + "@refs/heads/main"
+        rendered = enroll.probe_workflow(name, repository_id)
+        self.assertIn("github.ref == 'refs/heads/main'", rendered)
+        self.assertIn("permissions: {}", rendered)
+        self.assertNotIn("actions/checkout", rendered)
+        self.assertNotIn(service.SERVICE_WORKFLOW, rendered)
+        script = textwrap.dedent(rendered.split("          python3 - <<'PY'\n", 1)[1]
+                                 .rsplit("          PY\n", 1)[0])
+        compile(script, "<probe>", "exec")
+        env = {
+            "EXPECTED_REPOSITORY": name, "EXPECTED_REPOSITORY_ID": repository_id,
+            "EXPECTED_OWNER_ID": enroll.OWNER_ID, "EXPECTED_WORKFLOW_REF": ref,
+            "GITHUB_REPOSITORY": name, "GITHUB_REPOSITORY_ID": repository_id,
+            "GITHUB_REPOSITORY_OWNER_ID": enroll.OWNER_ID, "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_SHA": "a" * 40,
+            "GITHUB_WORKFLOW_REF": ref, "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.test/oidc",
+            "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "private-request-token",
+        }
+        claims = {
+            "repository": name, "repository_id": repository_id,
+            "repository_owner_id": enroll.OWNER_ID, "ref": "refs/heads/main",
+            "event_name": "workflow_dispatch", "sha": "a" * 40, "workflow_ref": ref,
+            "aud": "api://AzureADTokenExchange",
+            "sub": "repo:miyako/4d-plugin-example:ref:refs/heads/main",
+        }
+        def response(payload):
+            part = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+            return io.BytesIO(json.dumps({"value": "header." + part + ".signature"}).encode())
+        with patch.dict(os.environ, env, clear=True), \
+             patch("urllib.request.urlopen", side_effect=lambda *a, **k: response(claims)), \
+             redirect_stdout(io.StringIO()) as output:
+            exec(compile(script, "<probe>", "exec"), {})
+        self.assertEqual(output.getvalue(), "Observed main-branch caller subject: " + claims["sub"] + "\n")
+        for field in ("repository_id", "repository_owner_id", "workflow_ref", "sha", "aud", "sub"):
+            invalid = {**claims, field: "wrong\nsubject" if field == "sub" else "wrong"}
+            with self.subTest(field=field), patch.dict(os.environ, env, clear=True), \
+                 patch("urllib.request.urlopen", side_effect=lambda *a, **k: response(invalid)), \
+                 redirect_stdout(io.StringIO()) as output:
+                with self.assertRaises(SystemExit) as error:
+                    exec(compile(script, "<probe>", "exec"), {})
+                self.assertEqual(output.getvalue(), "")
+                self.assertNotIn("private-request-token", str(error.exception))
+
+    def test_probe_plan_and_apply_enforce_identity_digest_and_live_main(self):
+        item = {"repository": repo()["full_name"], "repository_id": "123456",
+                "owner_id": enroll.OWNER_ID, "review_evidence": "Reviewed probe-only branch"}
+        sha = "a" * 40
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "get_content", return_value=None), \
+             patch.object(enroll, "gh", return_value={"commit": {"sha": sha}}), \
+             patch.object(enroll, "ensure_create_only_branch") as branch:
+            plan = json.loads(enroll.canonical(enroll.make_probe_plan(item)))
+            with self.assertRaisesRegex(service.SigningError, "digest"):
+                enroll.apply_probe(plan, "0" * 64)
+            enroll.apply_probe(plan, enroll.digest(enroll.canonical(plan)))
+            self.assertEqual(branch.call_args.args[3], enroll.PROBE_WORKFLOW)
+            self.assertTrue(branch.call_args.args[-1].startswith(enroll.PROBE_BRANCH_PREFIX))
+            enroll.apply_probe(plan, enroll.digest(enroll.canonical(plan)))
+            self.assertEqual(branch.call_count, 2)
+            changed = copy.deepcopy(plan)
+            changed["main_sha"] = "b" * 40
+            with self.assertRaisesRegex(service.SigningError, "stale"):
+                enroll.apply_probe(changed, enroll.digest(enroll.canonical(changed)))
+            self.assertEqual(branch.call_count, 2)
+            with self.assertRaisesRegex(service.SigningError, "identity"):
+                enroll.make_probe_plan({**item, "repository_id": "2"})
+
+    def test_probe_refuses_to_replace_existing_workflow(self):
+        item = {"repository": repo()["full_name"], "repository_id": "123456",
+                "owner_id": enroll.OWNER_ID, "review_evidence": "Reviewed"}
+        with patch.object(enroll, "get_repo", return_value=repo()), \
+             patch.object(enroll, "gh", return_value={"commit": {"sha": "a" * 40}}), \
+             patch.object(enroll, "get_content", return_value=b"unrelated"):
+            with self.assertRaisesRegex(service.SigningError, "refusing to overwrite"):
+                enroll.make_probe_plan(item)
+
+    def test_probe_batch_resumes_successes_when_one_repo_fails(self):
+        first = {"repository": repo()["full_name"], "repository_id": "123456",
+                 "owner_id": enroll.OWNER_ID, "review_evidence": "Reviewed"}
+        second = {**first, "repository": "miyako/4d-plugin-other", "repository_id": "234567"}
+        def make_one(item):
+            if item == second:
+                raise service.SigningError("existing workflow differs")
+            return {"kind": "subject-probe", "approval": item}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            results = enroll.prepare_reviewed_batch([first, second], path, make_one)
+            self.assertEqual([r["status"] for r in results], ["prepared", "failed"])
+            self.assertEqual(enroll.prepare_reviewed_batch([first, second], path, make_one), results)
+            self.assertEqual(len(list(path.iterdir())), 1)
+
     def test_batch_prepares_independently_and_resumes_without_overwriting(self):
         first = approval()
         second = {**approval(), "repository": "miyako/4d-plugin-second", "repository_id": "234567"}

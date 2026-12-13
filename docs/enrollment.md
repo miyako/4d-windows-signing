@@ -31,6 +31,33 @@ In the recorded 92-repository snapshot, 72 contain a `release.yml`; 51 also cont
 
 The report binds workflow hashes and candidate build-file paths to each repository's immutable ID and current main commit. It fetches one recursive tree per repository and refuses truncated evidence. `contains_signer_pin` is only a literal string check, not validation of executable workflow behavior. Build-file presence is not proof of a qualifying Windows artifact. Every report sets `authorized: false`, even for a currently enrolled repository: this command supplies evidence for review, not live authorization status. It never infers an OIDC subject or dispatches a workflow; obtain the listed missing evidence before creating approvals. API errors fail the batch rather than silently omitting repositories.
 
+## Prepare a subject probe
+
+For explicitly selected repositories, prepare a standalone non-signing probe without touching their existing release workflow. The input is a reviewed JSON array with objects shaped as follows (these are **probe-branch** approvals, not signing approvals):
+
+```json
+[
+  {
+    "repository": "miyako/4d-plugin-example",
+    "repository_id": "123456",
+    "owner_id": "1725068",
+    "review_evidence": "Reviewed the exact repository and proposed non-signing probe"
+  }
+]
+```
+
+```bash
+mkdir -p /path/to/durable-probe-plans
+python3 scripts/enroll.py probe-prepare-batch /path/to/probe-approvals.json --output-dir /path/to/durable-probe-plans > /path/to/probe-results.json
+python3 scripts/enroll.py probe-apply /path/to/durable-probe-plans/REPOSITORY_ID-PLAN_SHA256.json --approve-digest PLAN_SHA256
+```
+
+The batch command performs only reads, saves independent digest-named plans, reports per-repository errors and can be retried. It checks each live owner and repository ID, current main SHA and existing workflow. `probe-apply` rechecks the full plan and creates only a deterministic review branch containing the probe workflow; it refuses conflicts, unrelated branch changes and changed main. It never merges, edits policy or dispatches. Review and merge the probe branch through the repository's normal process, then dispatch **only this probe** on main and retain its observed subject and run URL. The standalone job checks repository and owner IDs, main ref, workflow/event, SHA and audience before printing the subject; it does not print the token, check out code, access release secrets or call the signer. No subject is inferred from repository names. A standalone probe does not establish the reusable signer's `job_workflow_ref` or prove Azure authentication. If an existing probe file differs, inspect and use the repository's established probe instead of overwriting it.
+
+After observing the actual subject, separately review the Windows build, exact artifact and nonpublishing caller, and create a signing approval. Neither a probe plan nor its successful run authorizes signing.
+
+## Signing approval
+
 Curl's main-only non-signing [subject probe](https://github.com/miyako/4d-plugin-curl-v3/actions/runs/49020718286) observed `repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main` on commit `79371fea1e7cc57bf8052a3d55eda94f61cfa12c`. Its proposed policy entry authorizes only repository ID `353384057`, `release.yml` on main, manual dispatch, and raw `cURL.4DX`. The reviewed nonpublishing path requires `windows-signing-canary=true`; the default is a publishing workflow and must not be dispatched for verification. The hosted Windows [synthetic .4DX test](https://github.com/miyako/4d-plugin-template/actions/runs/48977171093/job/150641240322) verified SignTool, Authenticode and tamper rejection with a self-signed, untimestamped certificate. This is not Artifact Signing or 4D-host evidence: the actual central signing canary remains required after policy merge, without changing the trusted signer pin or existing credentials.
 
 Create an operator-reviewed JSON array outside the repository. Each object explicitly approves the exact owner/repository IDs, publisher, observed OIDC subject, evidence of qualification and subject, build script, and source artifact:
