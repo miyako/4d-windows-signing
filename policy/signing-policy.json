@@ -82,6 +82,18 @@
       "files": [
         "cURL.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-CLD2",
+      "repository_id": "1341110594",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-CLD2/.github/workflows/windows-signing-canary.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-CLD2@1341110594:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "CLD2.4DX"
+      ]
     }
   ]
 }

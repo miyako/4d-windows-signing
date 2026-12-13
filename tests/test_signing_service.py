@@ -494,6 +494,31 @@ class SigningServiceTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(service.SigningError):
                 service.validate_identity(policy, {**claims, field: wrong}, context)
 
+    def test_cld2_policy_accepts_only_observed_subject_and_exact_canary(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/4d-plugin-CLD2")
+        self.assertEqual(entry["files"], ["CLD2.4DX"])
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(
+                repository="miyako/4d-plugin-CLD2", repository_id="1341110594",
+                repository_owner_id="1725068",
+                workflow_ref="miyako/4d-plugin-CLD2/.github/workflows/windows-signing-canary.yml@refs/heads/main",
+            )
+        claims["sub"] = "repo:miyako@1725068/4d-plugin-CLD2@1341110594:ref:refs/heads/main"
+        service.validate_identity(policy, claims, context)
+        for field, wrong in (
+            ("sub", "repo:miyako/4d-plugin-CLD2:ref:refs/heads/main"),
+            ("repository_id", "1"),
+            ("repository_owner_id", "1"),
+            ("workflow_ref", "miyako/4d-plugin-CLD2/.github/workflows/release.yml@refs/heads/main"),
+            ("ref", "refs/heads/other"),
+            ("event_name", "push"),
+        ):
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                service.validate_identity(policy, {**claims, field: wrong}, context)
+
     def test_docling_artifact_must_match_run_attempt_sha_and_digest(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
