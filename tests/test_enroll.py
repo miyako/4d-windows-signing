@@ -44,6 +44,43 @@ def existing_approval():
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_batch_prepares_independently_and_resumes_without_overwriting(self):
+        first = approval()
+        second = {**approval(), "repository": "miyako/4d-plugin-second", "repository_id": "234567"}
+        plan = {"enrollments": [{"entry": {"repository_id": "123456"}}], "version": 1}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            def prepare(items, policy, policy_bytes):
+                if items[0] == second:
+                    raise service.SigningError("missing reviewed caller")
+                return plan
+            with patch.object(enroll, "make_plan", side_effect=prepare):
+                results = enroll.prepare_batch([first, second], {}, b"policy", path)
+                self.assertEqual([r["status"] for r in results], ["prepared", "failed"])
+                self.assertIn("missing reviewed caller", results[1]["error"])
+                saved = Path(results[0]["plan"])
+                self.assertEqual(saved.read_bytes(), enroll.canonical(plan))
+                self.assertEqual(results[0]["sha256"], enroll.digest(saved.read_bytes()))
+                self.assertEqual(enroll.prepare_batch([first, second], {}, b"policy", path), results)
+                self.assertEqual(len(list(path.iterdir())), 1)
+                saved.write_text("unexpected content")
+                retried = enroll.prepare_batch([first], {}, b"policy", path)
+                self.assertEqual(retried[0]["status"], "failed")
+                self.assertIn("Existing plan differs", retried[0]["error"])
+                self.assertEqual(saved.read_text(), "unexpected content")
+
+    def test_batch_rejects_duplicate_identities_before_any_api_calls(self):
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(enroll, "make_plan") as plan:
+            for other in (
+                approval(),
+                {**approval(), "repository": "miyako/4d-plugin-other"},
+                {**approval(), "repository_id": "2"},
+            ):
+                with self.subTest(other=other), self.assertRaisesRegex(service.SigningError, "Duplicate"):
+                    enroll.prepare_batch([approval(), other], {}, b"policy", Path(directory))
+            plan.assert_not_called()
+
     def test_inventory_filters_candidates_without_approving_them(self):
         active = {
             "repository": repo()["full_name"], "repository_id": "123456",

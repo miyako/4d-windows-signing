@@ -8,10 +8,13 @@ import base64
 import copy
 import hashlib
 import json
+import os
 import posixpath
 import re
+import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 try:
@@ -349,6 +352,61 @@ def policy_content(policy):
     return (json.dumps(policy, ensure_ascii=False, indent=2) + "\n").encode()
 
 
+def save_plan(directory, plan):
+    content = canonical(plan)
+    sha = digest(content)
+    repository_id = plan["enrollments"][0]["entry"]["repository_id"]
+    path = directory / f"{repository_id}-{sha}.json"
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=directory, prefix=".plan-", delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError:
+            if not stat.S_ISREG(path.lstat().st_mode) or path.read_bytes() != content:
+                fail(f"Existing plan differs or is not a regular file: {path}")
+        return path, sha
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def prepare_batch(approvals, policy, policy_bytes, directory):
+    if not isinstance(approvals, list) or not approvals:
+        fail("Approval file must be a nonempty JSON array")
+    if not directory.is_dir():
+        fail("Plan output directory must already exist")
+    names = set()
+    ids = set()
+    for item in approvals:
+        if not isinstance(item, dict):
+            fail("Approval must be an object")
+        name, repository_id = item.get("repository"), item.get("repository_id")
+        if (not isinstance(name, str) or not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", name)
+                or not isinstance(repository_id, str) or not service.DECIMAL.fullmatch(repository_id)):
+            fail("Every approval must specify an exact repository and immutable ID")
+        if name.casefold() in names or repository_id in ids:
+            fail("Duplicate repository name or ID in approval file")
+        names.add(name.casefold())
+        ids.add(repository_id)
+    results = []
+    for item in approvals:
+        name = item["repository"]
+        try:
+            plan = make_plan([item], policy, policy_bytes)
+            path, sha = save_plan(directory, plan)
+            results.append({"repository": name, "repository_id": item["repository_id"],
+                            "status": "prepared", "plan": str(path), "sha256": sha})
+        except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+            results.append({"repository": name, "repository_id": item["repository_id"],
+                            "status": "failed", "error": str(exc)})
+    return results
+
+
 def ensure_caller_branch(item):
     approval = item["approval"]
     name = approval["repository"]
@@ -452,6 +510,10 @@ def main():
     plan_cmd = commands.add_parser("plan")
     plan_cmd.add_argument("approvals", type=Path)
     plan_cmd.add_argument("--policy", type=Path, default=POLICY)
+    batch_cmd = commands.add_parser("prepare-batch", help="Prepare independent reviewed-approval plans")
+    batch_cmd.add_argument("approvals", type=Path)
+    batch_cmd.add_argument("--output-dir", required=True, type=Path)
+    batch_cmd.add_argument("--policy", type=Path, default=POLICY)
     apply_cmd = commands.add_parser("apply")
     apply_cmd.add_argument("plan", type=Path)
     apply_cmd.add_argument("--approve-digest", required=True)
@@ -500,6 +562,13 @@ def main():
             plan = make_plan(json.loads(args.approvals.read_text()), service.load_policy(args.policy), policy_bytes)
             print(canonical(plan).decode(), end="")
             print(f"Approval SHA-256: {digest(canonical(plan))}", file=sys.stderr)
+        elif args.command == "prepare-batch":
+            policy_bytes = args.policy.read_bytes()
+            results = prepare_batch(json.loads(args.approvals.read_text()),
+                                    service.load_policy(args.policy), policy_bytes, args.output_dir)
+            print(canonical(results).decode(), end="")
+            if any(item["status"] == "failed" for item in results):
+                return 1
         else:
             apply(json.loads(args.plan.read_text()), args.approve_digest, args.policy)
     except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
