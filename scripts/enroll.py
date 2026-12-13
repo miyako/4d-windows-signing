@@ -319,6 +319,73 @@ def make_probe_plan(approval):
             "workflow_sha256": digest(content), "workflow_exists": existing is not None}
 
 
+def probe_log(name, run_id, attempt, job_id):
+    result = subprocess.run(
+        ["gh", "run", "view", run_id, "--repo", name, "--attempt", attempt,
+         "--job", job_id, "--log"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+    )
+    if result.returncode:
+        fail(f"{name}: unable to retrieve probe job log for run {run_id}, attempt {attempt}")
+    try:
+        return result.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        fail(f"{name}: probe job log is not valid UTF-8")
+
+
+def collect_probe_evidence(name, repository_id, run_id, attempt):
+    for label, value in (("repository ID", repository_id), ("run ID", run_id), ("attempt", attempt)):
+        if not isinstance(value, str) or not service.DECIMAL.fullmatch(value) or int(value) == 0:
+            fail(f"Probe {label} must be a positive decimal integer")
+    repo = get_repo(name)
+    if str(repo.get("id")) != repository_id:
+        fail(f"{name}: repository ID does not match the reviewed identity")
+    path = f"repos/{name}/actions/runs/{run_id}/attempts/{attempt}"
+    run = gh(path)
+    head = run.get("head_repository") or {}
+    source = run.get("repository") or {}
+    sha = run.get("head_sha")
+    if (str(run.get("id")) != run_id or str(run.get("run_attempt")) != attempt
+            or run.get("status") != "completed" or run.get("conclusion") != "success"
+            or run.get("event") != "workflow_dispatch" or run.get("head_branch") != "main"
+            or run.get("path") != PROBE_WORKFLOW
+            or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
+            or source.get("full_name") != name or str(source.get("id")) != repository_id
+            or str((source.get("owner") or {}).get("id")) != OWNER_ID
+            or head.get("full_name") != name or str(head.get("id")) != repository_id):
+        fail(f"{name}: probe run identity, workflow, ref, attempt or conclusion does not match")
+    content = get_content(name, PROBE_WORKFLOW, sha)
+    if content != probe_workflow(name, repository_id).encode():
+        fail(f"{name}: probe workflow bytes at the run SHA do not match the reviewed generator")
+    jobs = gh(path + "/jobs?per_page=100")
+    entries = jobs.get("jobs")
+    if (jobs.get("total_count") != 1 or not isinstance(entries, list) or len(entries) != 1):
+        fail(f"{name}: probe run must contain exactly one job")
+    job = entries[0]
+    job_id = str(job.get("id"))
+    if (not service.DECIMAL.fullmatch(job_id) or int(job_id) == 0
+            or str(job.get("run_id")) != run_id or str(job.get("run_attempt")) != attempt
+            or job.get("name") != "probe" or job.get("status") != "completed"
+            or job.get("conclusion") != "success"):
+        fail(f"{name}: probe job identity or conclusion does not match")
+    log = probe_log(name, run_id, attempt, job_id)
+    pattern = re.compile(
+        r"^probe\tObserve caller subject only\t\S+ Observed main-branch caller subject: ([^\r\n]+)$"
+    )
+    subjects = [match.group(1) for line in log.splitlines() if (match := pattern.fullmatch(line))]
+    if (len(subjects) != 1 or len(subjects[0]) > 1024
+            or any(ord(char) < 32 or ord(char) == 127 for char in subjects[0])):
+        fail(f"{name}: probe log does not contain exactly one valid observed subject")
+    return {
+        "version": 1, "repository": name, "repository_id": repository_id, "owner_id": OWNER_ID,
+        "run_id": run_id, "run_attempt": attempt, "job_id": job_id,
+        "run_url": run["html_url"], "job_url": job["html_url"],
+        "event": "workflow_dispatch", "ref": "refs/heads/main", "head_sha": sha,
+        "workflow_path": PROBE_WORKFLOW, "workflow_sha256": digest(content),
+        "observed_subject": subjects[0], "signing_authorized_by_probe": False,
+    }
+
+
 def approved_path(value, suffix):
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", value):
         fail("Build script and artifact must be literal, shell-safe relative paths")
@@ -654,6 +721,11 @@ def main():
     probe_apply = commands.add_parser("probe-apply", help="Create only the reviewed probe branch")
     probe_apply.add_argument("plan", type=Path)
     probe_apply.add_argument("--approve-digest", required=True)
+    probe_evidence = commands.add_parser("probe-evidence", help="Verify and extract a probe subject")
+    probe_evidence.add_argument("repository")
+    probe_evidence.add_argument("repository_id")
+    probe_evidence.add_argument("run_id")
+    probe_evidence.add_argument("--attempt", required=True)
     apply_cmd = commands.add_parser("apply")
     apply_cmd.add_argument("plan", type=Path)
     apply_cmd.add_argument("--approve-digest", required=True)
@@ -721,6 +793,10 @@ def main():
                 return 1
         elif args.command == "probe-apply":
             apply_probe(json.loads(args.plan.read_text()), args.approve_digest)
+        elif args.command == "probe-evidence":
+            evidence = collect_probe_evidence(
+                args.repository, args.repository_id, args.run_id, args.attempt)
+            print(canonical(evidence).decode(), end="")
         else:
             apply(json.loads(args.plan.read_text()), args.approve_digest, args.policy)
     except (service.SigningError, OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
