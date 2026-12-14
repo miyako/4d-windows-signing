@@ -2286,6 +2286,18 @@
       "additional_caller_workflow_refs": [
         "miyako/Text-to-SVG/.github/workflows/publish.yml@refs/heads/main"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-zbar",
+      "repository_id": "56920805",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-zbar/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-zbar:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ZBAR.4DX"
+      ]
     }
   ]
 }

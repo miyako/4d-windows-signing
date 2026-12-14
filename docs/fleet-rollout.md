@@ -681,3 +681,8 @@ repositories do.
   image 20261207) cannot compile poppler at the pinned vcpkg baseline
   (`can't delete an incomplete type 'Array'`). The 2026-11-10 release had
   built from cache on MSVC 14.51. Needs a build fix in the repository.
+* 2026-12-14 – zbar: signs only `ZBAR.4DX`. Its `licenses/` folder (not PE)
+  now travels in a separate `windows-licenses` artifact and is copied into
+  `Resources/licenses` as before. The ownership preservation test now allows
+  `release.yml` to change. Pushed to main (`095baf9`) and probed; policy plan
+  digest `be113948…a3f40`.
