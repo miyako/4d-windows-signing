@@ -2118,6 +2118,21 @@
         "oraociei.dll",
         "orasql.dll"
       ]
+    },
+    {
+      "repository": "miyako/DisplayScale",
+      "repository_id": "1446682181",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/DisplayScale/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/DisplayScale/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/DisplayScale@1446682181:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "display-scale.exe"
+      ]
     }
   ]
 }
