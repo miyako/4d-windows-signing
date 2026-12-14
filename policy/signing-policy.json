@@ -2575,6 +2575,25 @@
       "files": [
         "caldav.exe"
       ]
+    },
+    {
+      "repository": "miyako/hash",
+      "repository_id": "1444347368",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/hash/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/hash/.github/workflows/release.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/hash@1444347368:ref:refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/hash:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "hash-amd64.exe",
+        "hash-arm64.exe"
+      ]
     }
   ]
 }
