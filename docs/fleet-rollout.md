@@ -14,7 +14,7 @@ Last updated: 2026-12-14.
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
-| Next step | Owner runs `scripts/rename_default_branches.sh --apply`; Wave 1 pilot once D2–D3 are answered |
+| Next step | Wave 1 pilot, once D2 (canaries) and D3 (third-party DLLs) are answered |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -128,10 +128,8 @@ Validation done on 2026-12-14:
   `/master/` stop working; web links redirect. No repository had a `main` branch
   before the rename (checked 2026-12-14). 52 of these repositories have CI
   workflows with `branches: [master]` filters, which stop triggering after the
-  rename until the filter says `main`. `scripts/fix_ci_branch_filters.sh --apply
-  --inventory` commits the fix straight to `main` for every repo whose
-  inventory note still flags it (9 done on 2026-12-14; the rest are left for the
-  owner to run). Then delete that note from those rows.
+  rename until the filter says `main`. All 52 were fixed on 2026-12-14 by direct
+  commits to `main` (`scripts/fix_ci_branch_filters.sh`).
 * **D2 – canaries.** Should every repository get a nonpublishing canary
   (≈ 1 Windows build plus 2 short jobs), or only the pilots, with later
   repositories validated by their next real release? The release is fail-closed:
@@ -187,11 +185,11 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
 
 | Wave | Scope | Runner cost | Gate to start |
 |---|---|---|---|
-| 0 | D1 rename (decided; owner runs the script). Answer D2–D3. Freeze the pin. Merge this tooling. | none | — |
+| 0 | ~~D1 rename~~ done. Answer D2–D3. Freeze the pin. Merge this tooling. | none | — |
 | 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes + 3 canaries | Wave 0 |
 | 2 | remaining 34 T1 repositories on main, in 2 batches of ~17 | probes; canary for first of each batch | pilot green |
-| 3 | 113 former-master T1 repositories, after the D1 rename, in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | D1 done |
-| 4 | 3 T1 on `pdftoxml`/`v2` branches (same as wave 3 once default is main) | same | D1 |
+| 3 | 113 former-master T1 repositories (renamed), in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | — |
+| 4 | 3 former outliers (`PDF2TEXT-v2`, `svg-converter`, `-light`), now on main | same | — |
 | 5 | 15 T2 repositories, each individually (`files` list, split non-PE content) | 1 canary each | D3 |
 | 6 | 8 T3 and 17 private repositories: decide whether they are still shipped | — | owner review |
 
@@ -241,3 +239,7 @@ repositories do.
   it used `mapfile`, which macOS's bash 3.2 lacks. It is now bash 3.2
   compatible and prints a pushed count. 43 repositories still need
   `scripts/fix_ci_branch_filters.sh --apply --inventory`.
+* 2026-12-14 – Owner ran the fixed CI script: pushed 43 of 43. Verified from a
+  fresh fetch: all 52 repositories are on `main` and no workflow mentions
+  `master`. D1 is complete: 120 repositories on `main`, with no `master` left
+  in the three outliers.
