@@ -561,6 +561,10 @@ repositories do.
   ([49246914573](https://github.com/miyako/4d-plugin-speech-synthesizer/actions/runs/49246914573))
   signed Windows but stopped at the Developer ID import: the repository has
   no Apple signing/notarization secrets. Nothing was published.
+  After the owner added them, the re-run published `v1.0.1`: the zip's
+  `Speech Synthesizer.4DX` verified with `osslsigncode` (digest match,
+  4D Japan signer, RFC 3161 timestamp); the zip carries no 32-bit
+  `Contents/Windows`. Listed on miyako.github.io.
 - Vosk-like T1 plugins. A listing of the latest release zip of all 150 T1
   plugins found committed, unsigned Windows executables next to the
   `.4DX` in 7 of them. T1's test (one `.4DX` uploaded by build-windows)
