@@ -1910,6 +1910,18 @@
       "files": [
         "System Beep.4DX"
       ]
+    },
+    {
+      "repository": "miyako/UUID",
+      "repository_id": "874032296",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/UUID/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/UUID:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "uuid.exe"
+      ]
     }
   ]
 }
