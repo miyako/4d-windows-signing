@@ -674,8 +674,9 @@ repositories do.
   now downloads it to `$RUNNER_TEMP/signed-windows`. Already-patched callers
   need the same two-line change: compact-enc-det, pngcrush,
   get-localized-name and input-scope (fixed on main), and seven T1 callers
-  (shell-execute-v2, screen-capture, etpan, com4d-v3, udp, tz, stomp; not
-  yet changed). None of them has released since being patched.
+  (shell-execute-v2 `5917d4d`, screen-capture `06e2614`, etpan `a72fe07`,
+  com4d-v3 `6ac5fda`, udp `221b11f`, tz `ae1730e`, stomp `52806f6`; fixed
+  on main the same day). None of them had released since being patched.
 * 2026-12-14 – poppler canary (run 49277990584) failed in build-windows,
   before signing: the vcpkg binary cache had expired, and MSVC 14.52 (runner
   image 20261207) cannot compile poppler at the pinned vcpkg baseline
@@ -686,3 +687,6 @@ repositories do.
   `Resources/licenses` as before. The ownership preservation test now allows
   `release.yml` to change. Pushed to main (`095baf9`) and probed; policy plan
   digest `be113948…a3f40`.
+* 2026-12-14 – zbar canary (run 49284639566, v2.2.9) passed: signed and
+  verified `ZBAR.4DX` (`470d3c3a…` -> `814a7963…`, valid and timestamped);
+  `windows-licenses` uploaded separately; macOS and publication skipped.
