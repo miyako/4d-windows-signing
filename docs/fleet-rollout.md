@@ -481,3 +481,28 @@ repositories do.
   pin present on main). `enroll.py` now accepts `.dll` for existing callers;
   the pinned signer already accepted any listed PE file. Canary after the
   policy PR merges.
+- splitter (T3, but it does release): its own CMake **Build** pipeline
+  (`build.yml` → `native.yml` → `sign-macos.yml` → release) already merged
+  an unsigned Windows x64 `Splitter.4DX` into the cross-platform bundle.
+  splitter `4d9786a`: `windows-unsigned` extracts the tested binary from the
+  verified `windows-x64` package and uploads it; `sign-windows` calls the
+  pinned signer; `verify-signed-windows` binds the evidence to the run and
+  requires `original_sha256` to equal the tested binary; `sign-macos.yml`
+  merges only that signed copy and records `unsignedBinarySha256`,
+  `binarySha256` and `authenticode` in `windowsInput`; `release.py` refuses
+  provenance without them; release notes and READMEs updated. The
+  repository's 27 Python tests pass (new negative cases for missing or false
+  Authenticode provenance). Probe: immutable subject
+  `repo:miyako@1725068/4d-plugin-splitter@1446790900:ref:refs/heads/main`.
+  Policy entry (`build.yml@refs/heads/main`, `Splitter.4DX`) applied with
+  plan digest `0f92200c…c99d`, resulting policy `447b9a0f…` (replanned on top of the quickdraw entry from #36). The other 7 T3
+  repositories: `template` is not a plugin; `document-converter`, `mdb`
+  and `ultralight` are macOS-only; `speech-synthesizer`, `pdf-metadata` and
+  `source-highlight` have no build or release workflow.
+- vosk: 5-file canary ([run 49233566939](https://github.com/miyako/4d-plugin-vosk/actions/runs/49233566939))
+  signed `vosk.4DX` and the four DLLs; pre-signing hashes equal the pins.
+  v2.0.2 released ([run 49234714295](https://github.com/miyako/4d-plugin-vosk/actions/runs/49234714295)):
+  all five Windows files in the released zip verified with `osslsigncode`
+  (digest match, 4D Japan signer, RFC 3161 timestamp) and listed on
+  miyako.github.io. The zip also carries `vosk.exp`, a linker export file
+  (not PE, unsigned), as earlier releases did.
