@@ -14,8 +14,8 @@ Last updated: 2026-12-14.
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
-| Pilots | `OTP`, `HTML2MD`, `unicode-normalize`: patched on main, subjects observed, policy entries in this branch's PR. Merge it, then run the OTP canary and the two pilots' next releases |
-| Next step | Merge the PR (owner), confirm the pilots, then Wave 2 |
+| Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
+| Next step | Batch 1 with `fleet_rollout.py` (140 of 147 prepare `ready`) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -253,10 +253,16 @@ repositories do.
   and so does `enroll.py` for existing callers. The pinned
   `Azure/artifact-signing-action` v2.0.0 joins the list with commas and passes
   it to Microsoft's signing module, whose quoting could not be inspected here.
-  Not yet signed for real: the pilot `unicode-normalize` (`Unicode
-  Normalize.4DX`) proves it on its next release. If that fails, it fails closed
-  (no tag, no publication), and the fix belongs in the central service, for
-  example signing a space-free staged copy.
+  Proven: `Unicode Normalize.4DX` signed in unicode-normalize v1.0.5 and
+  v1.0.6 (signtool quotes each path).
+* **Spaces in release asset names.** GitHub stores `A B-1.0.zip` as
+  `A.B-1.0.zip`. The fleet's `release.py` (50 repositories) rejects that as a
+  "malformed upload response", after the tag and the first asset already exist.
+  This is not signing-related, but the first release of any spaced-name plugin
+  hits it. Fixed in unicode-normalize `79c5e48`, and `fleet_rollout.py prepare`
+  applies the same fix to the 9 affected T1 repositories (common-string-algorithm,
+  file-information, get-folder-size, help-menu, media-key,
+  native-encoding-detection, raw-keydown, system-beep, virtual-key).
 * **Repository contract tests pin workflow text.** Many plugins have
   `.github/tests/test_lifecycle.py` (or ownership tests) that assert on the
   literal `release.yml`. For example, they forbid `inputs.`, `branches:` and
@@ -328,3 +334,21 @@ repositories do.
   step lists, forbid `refs/heads/main` (the main-only guard needs it), or
   assert on the original workflow from git history, which must not be
   rewritten. No repository was refused by the patcher.
+* 2026-12-14 – Policy PR #15 merged (`5b3489a`). Pilot results:
+  * OTP canary ([run 49203151273](https://github.com/miyako/4d-plugin-OTP/actions/runs/49203151273)):
+    built, signed (signtool `Succeeded`), evidence bound to the run, macOS and
+    publication skipped.
+  * HTML2MD [v1.0.7](https://github.com/miyako/4d-plugin-HTML2MD/releases/tag/v1.0.7):
+    released. The released `.4DX` passes `osslsigncode verify` (digest match,
+    4D Japan signer, Microsoft RFC3161 timestamp).
+  * unicode-normalize: v1.0.5 signed correctly, but publication stopped after
+    the zip because of the `release.py` asset-name bug above. The tag, release
+    and zip are kept as the repository's recovery policy requires, and the
+    owner decides whether to delete it. After the fix,
+    [v1.0.6](https://github.com/miyako/4d-plugin-unicode-normalize/releases/tag/v1.0.6)
+    released completely and is verified signed.
+  * miyako.github.io: the Signed badge was dropped because listing implies
+    signed. HTML2MD and unicode-normalize were added; OTP will be added after
+    its next real release.
+  * Artifacts cannot be downloaded from the cloud session (blob host blocked),
+    so verify published release assets instead.

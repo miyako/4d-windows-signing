@@ -31,7 +31,7 @@ miyako/4d-plugin-capture-v2	692947857	main	public	2026-11-18	T1-single-4dx	tag-i
 miyako/4d-plugin-capture-with-preview	8578797	main	public	2026-11-19	T1-single-4dx	tag-input	Capture.4DX	todo			
 miyako/4d-plugin-carbon-window-manager	26035649	master	public	2020-04-05	X-archived			n/a			
 miyako/4d-plugin-CFBF	134929345	main	public	2026-10-02	T1-single-4dx	tag-input	CFBF.4DX	todo			
-miyako/4d-plugin-CLD2	1341110594	main	public	2026-12-13	T0-signed		CLD2.4DX	done	repo:miyako@1725068/4d-plugin-CLD2@1341110594:ref:refs/heads/main	release v1.0.6 CLD2.4DX verified signed 2026-12-14	
+miyako/4d-plugin-CLD2	1341110594	main	public	2026-12-13	T0-signed		CLD2.4DX	done	repo:miyako@1725068/4d-plugin-CLD2@1341110594:ref:refs/heads/main	release v1.0.6 CLD2.4DX verified signed 2026-12-14	listed on miyako.github.io
 miyako/4d-plugin-cmark-gfm	1452955268	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-cocoa-font	20984221	master	public	2017-05-18	X-archived			n/a			
 miyako/4d-plugin-codec	237848708	main	public	2026-11-10	T1-single-4dx	preflight	codec.4DX	todo			
@@ -54,7 +54,7 @@ miyako/4d-plugin-curl	96082394	master	public	2020-04-28	X-archived			n/a
 miyako/4d-plugin-curl-ftp	113933017	master	public	2026-03-12	X-archived			n/a			
 miyako/4d-plugin-curl-http	116767522	master	public	2021-04-04	X-archived			n/a			
 miyako/4d-plugin-curl-v2	158620429	master	public	2022-05-12	X-archived			n/a			
-miyako/4d-plugin-curl-v3	353384057	main	public	2026-12-13	T0-signed		cURL.4DX	done	repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main	release v4.9.14 cURL.4DX verified signed 2026-12-14	
+miyako/4d-plugin-curl-v3	353384057	main	public	2026-12-13	T0-signed		cURL.4DX	done	repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main	release v4.9.14 cURL.4DX verified signed 2026-12-14	listed on miyako.github.io
 miyako/4d-plugin-custom-url-scheme	483813551	main	public	2026-11-12	T2-multi-or-dir			review			upload: ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/${{ env.PRODUCT_NAME }}.4DX ; ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/url-redirect.exe
 miyako/4d-plugin-custom-window	80205922	master	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-data-matrix	46367365	main	public	2026-11-12	T1-single-4dx	tag-input	DMTX.4DX	todo			
@@ -119,7 +119,7 @@ miyako/4d-plugin-hidapi	243536370	main	public	2026-11-10	T1-single-4dx	dispatch	
 miyako/4d-plugin-HL7	500142059	main	public	2026-11-10	T1-single-4dx	preflight	HL7.4DX	todo			hand-fix: tests: forbids refs/heads/main; asserts original (git history) keeps name: windows-binaries; rewrite current only
 miyako/4d-plugin-houdini	9510347	master	public	2023-08-31	X-fork			n/a			
 miyako/4d-plugin-html-converter	5571976	master	public	2018-10-29	X-archived			n/a			
-miyako/4d-plugin-HTML2MD	1337955288	main	public	2026-11-09	T1-single-4dx	preflight	HTML2MD.4DX	pilot-enrolling	repo:miyako@1725068/4d-plugin-HTML2MD@1337955288:ref:refs/heads/main	https://github.com/miyako/4d-plugin-HTML2MD/actions/runs/49200382346	patched 588fbae; policy in PR; zero-input: verify on next release
+miyako/4d-plugin-HTML2MD	1337955288	main	public	2026-11-09	T1-single-4dx	preflight	HTML2MD.4DX	done	repo:miyako@1725068/4d-plugin-HTML2MD@1337955288:ref:refs/heads/main	https://github.com/miyako/4d-plugin-HTML2MD/releases/tag/v1.0.7	signed release v1.0.7 (run 49203154080); listed on miyako.github.io
 miyako/4d-plugin-HTML2PDF	1338315704	main	public	2026-11-10	T1-single-4dx	preflight	HTML2PDF.4DX	todo			
 miyako/4d-plugin-HTML2PDF-WebKit	1338385920	main	public	2026-11-09	T1-single-4dx	dispatch	HTML2PDF.4DX	todo			
 miyako/4d-plugin-HTMLTOX	46476552	master	public	2018-10-29	X-archived			n/a			
@@ -193,7 +193,7 @@ miyako/4d-plugin-oof	432040219	main	private	2021-11-26	P-private			review
 miyako/4d-plugin-opc	13203420	main	public	2026-10-02	T1-single-4dx	tag-input	OPC.4DX	todo			
 miyako/4d-plugin-open-external-dialog	31946998	master	public	2015-09-14	X-archived			n/a			
 miyako/4d-plugin-opencv-qr	499722100	main	public	2026-11-12	T1-single-4dx	tag-input	opencv-qr.4DX	todo			
-miyako/4d-plugin-OTP	761055922	main	public	2026-10-02	T1-single-4dx	tag-input	OTP.4DX	pilot-enrolling	repo:miyako/4d-plugin-OTP:ref:refs/heads/main	https://github.com/miyako/4d-plugin-OTP/actions/runs/49200380050	patched 22d72a9; policy in PR; canary pending policy merge
+miyako/4d-plugin-OTP	761055922	main	public	2026-10-02	T1-single-4dx	tag-input	OTP.4DX	canary-signed	repo:miyako/4d-plugin-OTP:ref:refs/heads/main	https://github.com/miyako/4d-plugin-OTP/actions/runs/49203151273	canary signed OTP.4DX (no publication); list on the site after the next real release
 miyako/4d-plugin-outlook-applescript	131777222	master	public	2018-05-14	X-archived			n/a			
 miyako/4d-plugin-packages	36448432	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-pacparser	116802983	main	public	2026-11-09	T2-multi-or-dir			review			upload: ${{ runner.temp }}/winbin/
@@ -313,7 +313,7 @@ miyako/4d-plugin-tz	138459664	main	public	2026-11-10	T1-single-4dx	preflight	TZ.
 miyako/4d-plugin-udp	21172753	main	public	2026-11-27	T1-single-4dx	preflight	UDP.4DX	todo			
 miyako/4d-plugin-ULID	1035241708	main	public	2026-11-04	NA-no-windows-release			n/a			
 miyako/4d-plugin-ultralight	211342621	master	public	2026-11-12	T3-no-release-workflow			review			workflows: ownership-regressions.yml
-miyako/4d-plugin-unicode-normalize	763221836	main	public	2026-11-11	T1-single-4dx	dispatch	Unicode Normalize.4DX	pilot-enrolling	repo:miyako/4d-plugin-unicode-normalize:ref:refs/heads/main	https://github.com/miyako/4d-plugin-unicode-normalize/actions/runs/49200384554	patched c1d0337; policy in PR; zero-input: verify on next release; first product name with a space
+miyako/4d-plugin-unicode-normalize	763221836	main	public	2026-11-11	T1-single-4dx	dispatch	Unicode Normalize.4DX	done	repo:miyako/4d-plugin-unicode-normalize:ref:refs/heads/main	https://github.com/miyako/4d-plugin-unicode-normalize/releases/tag/v1.0.6	signed release v1.0.6 (run 49204264126); v1.0.5 is partial (zip only, release.py name bug fixed in 79c5e48), owner to decide; listed on miyako.github.io
 miyako/4d-plugin-unrtf	159182534	main	public	2026-10-02	T1-single-4dx	tag-input	UnRTF.4DX	todo			
 miyako/4d-plugin-usb	32653330	master	public	2026-11-12	NA-no-windows-release			n/a			
 miyako/4d-plugin-usb-scanner-emulator	52929597	main	public	2026-10-09	T1-single-4dx	tag-input	usb-scanner-emulator.4DX	todo			

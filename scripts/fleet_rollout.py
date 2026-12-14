@@ -80,6 +80,41 @@ def select(args):
     return todo[start:start + args.size]
 
 
+UPLOAD_OLD = (
+    '        result = api(\n'
+    '            f"https://uploads.github.com/repos/{repo}/releases/{release_id}/assets?name={quote(asset.name)}",\n'
+)
+UPLOAD_NEW = (
+    '        # GitHub stores spaces in asset names as dots; request that name so the\n'
+    '        # exact response check below holds.\n'
+    '        name = asset.name.replace(" ", ".")\n'
+    '        result = api(\n'
+    '            f"https://uploads.github.com/repos/{repo}/releases/{release_id}/assets?name={quote(name)}",\n'
+)
+FAKE_OLD = re.compile(r'(\{"id": 456, "name": )asset\.name(,)')
+
+
+def fix_spaced_asset_names(clone: Path) -> list[str]:
+    """Port the unicode-normalize fix (79c5e48) to a release.py with the strict check."""
+    script = clone / ".github/scripts/release.py"
+    if not script.is_file():
+        return []
+    text = script.read_text(encoding="utf-8")
+    if 'result.get("name") != asset.name' not in text:
+        return []
+    if text.count(UPLOAD_OLD) != 1:
+        return ["release.py: strict asset-name check in an unrecognised shape; fix by hand"]
+    text = text.replace(UPLOAD_OLD, UPLOAD_NEW).replace(
+        'result.get("name") != asset.name', 'result.get("name") != name', 1)
+    script.write_text(text, encoding="utf-8")
+    for test in (clone / ".github/tests").glob("*.py"):
+        body = test.read_text(encoding="utf-8")
+        new = FAKE_OLD.sub(r'\1asset.name.replace(" ", ".")\2', body)
+        if new != body:
+            test.write_text(new, encoding="utf-8")
+    return []
+
+
 def failures(repo_dir: Path) -> list[str] | None:
     tests = repo_dir / ".github/tests"
     if not tests.is_dir():
@@ -141,6 +176,11 @@ def prepare_one(row: dict, workdir: Path, lint: str | None) -> dict:
         item["review"].append(f"file {info['file']!r} != inventory {row['policy_file']!r}")
     item["canary"] = info["canary"]
     release.write_text(text, encoding="utf-8")
+    if " " in row["policy_file"]:
+        item["review"] += fix_spaced_asset_names(clone)
+        item["release_py_fixed"] = 'result.get("name") != name' in (
+            (clone / ".github/scripts/release.py").read_text(encoding="utf-8")
+            if (clone / ".github/scripts/release.py").is_file() else "")
     if before is not None:
         for path in sorted((clone / ".github/tests").glob("*.py")):
             new, _ = fleet_contract_tests.rewrite(path.read_text(encoding="utf-8"))
@@ -200,7 +240,10 @@ def cmd_push(args):
         try:
             run(["git", "add", "-A", ".github"], cwd=clone)
             message = COMMIT_MESSAGE + ("\nContract tests updated for the new job wiring.\n"
-                                        if item.get("tests") else "")
+                                        if item.get("tests") else "") + (
+                "\nrelease.py uploads assets under GitHub's dotted name (spaces become\n"
+                "dots), so publish() no longer rejects its own successful upload.\n"
+                if item.get("release_py_fixed") else "")
             run(["git", "commit", "-q", "-m", message + (f"\n{trailer}\n" if trailer else "")], cwd=clone)
             if not args.apply:
                 print(f"dry-run  {name}: committed locally, not pushed")
