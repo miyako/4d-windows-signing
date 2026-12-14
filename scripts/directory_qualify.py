@@ -61,7 +61,7 @@ MACHO_MAGICS = {
 DEFAULT_LIMITS = {
     "asset_bytes": 268435456,
     "expanded_bytes": 536870912,
-    "file_count": 256,
+    "file_count": 2048,
     "member_bytes": 134217728,
 }
 DEFAULT_MACOS_IDENTITY = {
