@@ -2204,6 +2204,18 @@
       "files": [
         "Poppler.4DX"
       ]
+    },
+    {
+      "repository": "miyako/webp",
+      "repository_id": "1466013670",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/webp/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/webp@1466013670:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "webp-convert.exe"
+      ]
     }
   ]
 }
