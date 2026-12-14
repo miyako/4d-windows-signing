@@ -540,7 +540,16 @@ def policy_plan(repository: str) -> dict[str, Any]:
     repository = info["repository"]
     policy_data = service.load_policy(ROOT / POLICY_PATH)
     if any(entry.get("repository") == repository for entry in policy_data["repositories"]):
-        fail(f"{repository} is already enrolled in the central signing policy")
+        # Idempotent: re-running an enrollment after the policy PR merged is
+        # expected, so report status instead of failing the workflow run.
+        return {
+            "repository": repository,
+            "status": "already-enrolled",
+            "next": (
+                "Dispatch stage=sign to run the signing canary, then publish "
+                "a release through the component's publish workflow."
+            ),
+        }
 
     if cli_built_callers_present(repository):
         return cli_component_plan(repository, info)
@@ -648,8 +657,16 @@ def open_policy_pr(repository: str, plan: dict[str, Any]) -> str:
 
 def policy(repository: str, apply: bool) -> dict[str, Any]:
     result = policy_plan(repository)
+    if result.get("status") == "already-enrolled":
+        return result
     if apply:
-        result["policy_pull_request"] = open_policy_pr(result["repository"], result)
+        try:
+            result["policy_pull_request"] = open_policy_pr(result["repository"], result)
+        except service.SigningError as error:
+            if "is already enrolled" not in str(error):
+                raise
+            # Lost a race with another enrollment PR for the same repository.
+            result["status"] = "already-enrolled"
     return result
 
 
@@ -660,9 +677,18 @@ def sign(repository: str) -> dict[str, Any]:
         ["gh", "workflow", "run", "windows-signing.yml", "--repo", repository, "--ref", "main"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
+    if result.returncode != 0:
+        # Fail loudly: a 404 here usually means the component has no
+        # windows-signing.yml caller workflow on main.
+        raise service.SigningError(
+            "could not dispatch windows-signing.yml on "
+            + repository
+            + " (missing caller workflow?): "
+            + (result.stdout + result.stderr).strip()
+        )
     return {
         "repository": repository,
-        "dispatched": result.returncode == 0,
+        "dispatched": True,
         "output": (result.stdout + result.stderr).strip(),
         "next": (
             "Dispatch https://github.com/" + repository
