@@ -3,16 +3,26 @@ name: Qualify signed releases for the 4D directory
 on:
   workflow_dispatch:
     inputs:
-      repository:
-        description: "Candidate repository (owner/name); empty verifies every configured candidate"
+      project:
+        description: "Project name (shadow) or owner/repository; empty verifies every configured candidate"
         required: false
         type: string
-        default: ""
+        default: "shadow"
+      all:
+        description: "Verify every configured candidate instead of one project"
+        required: false
+        type: boolean
+        default: false
+      discover:
+        description: "Only inspect the release and draft a candidate entry; do not verify or open a pull request"
+        required: false
+        type: boolean
+        default: false
       apply:
         description: "Open a pull request in the 4D directory for qualified candidates"
         required: false
         type: boolean
-        default: false
+        default: true
   schedule:
     - cron: "17 5 * * *"
 
@@ -38,20 +48,37 @@ jobs:
           persist-credentials: false
 
       - name: Install osslsigncode
+        if: ${{ github.event.inputs.discover != 'true' }}
         run: brew install osslsigncode
 
-      - name: Verify latest release signatures
+      - name: Verify or discover release signatures
         env:
           GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.event.inputs.repository }}
+          PROJECT: ${{ github.event.inputs.project }}
+          ALL: ${{ github.event.inputs.all }}
+          DISCOVER: ${{ github.event.inputs.discover }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -n "${REPOSITORY}" ]; then
-            python3 scripts/directory_qualify.py verify --repository "${REPOSITORY}" \
+          REPOSITORY=""
+          if [ -n "${PROJECT}" ]; then
+            case "${PROJECT}" in
+              */*) REPOSITORY="${PROJECT}" ;;
+              *) REPOSITORY="miyako/${PROJECT}" ;;
+            esac
+          fi
+          if [ "${DISCOVER}" = "true" ]; then
+            if [ "${ALL}" = "true" ] || [ -z "${REPOSITORY}" ]; then
+              echo "::error::Discovery inspects one project; uncheck 'all' and enter a project."
+              exit 1
+            fi
+            python3 scripts/directory_qualify.py discover --repository "${REPOSITORY}" \
+              --output "${RUNNER_TEMP}/directory-candidate-draft.json"
+          elif [ "${ALL}" = "true" ] || [ -z "${REPOSITORY}" ]; then
+            python3 scripts/directory_qualify.py verify \
               --output "${RUNNER_TEMP}/directory-report.json"
           else
-            python3 scripts/directory_qualify.py verify \
+            python3 scripts/directory_qualify.py verify --repository "${REPOSITORY}" \
               --output "${RUNNER_TEMP}/directory-report.json"
           fi
 
@@ -64,9 +91,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Upload candidate draft
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: directory-candidate-draft
+          path: ${{ runner.temp }}/directory-candidate-draft.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   open-directory-pr:
     needs: verify
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.apply == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.apply == 'true' && github.event.inputs.discover != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

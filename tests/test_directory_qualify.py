@@ -557,5 +557,122 @@ class ProjectsUpdateTest(unittest.TestCase):
                 qualify.update_projects(path, self.candidates(), {"miyako/shadow"})
 
 
+class CodesignParsingTest(unittest.TestCase):
+    def test_parses_authorities_team_flags_and_timestamp(self):
+        parsed = qualify.parse_codesign_details(codesign_details())
+        self.assertEqual(
+            parsed["authorities"][0],
+            "Developer ID Application: Example (ABCDE12345)",
+        )
+        self.assertEqual(parsed["team_id"], "ABCDE12345")
+        self.assertEqual(parsed["flags"], "0x10000(runtime)")
+        self.assertEqual(parsed["timestamp"], "Dec 12, 2026 at 12:26:52")
+
+
+class DiscoveryZipTest(unittest.TestCase):
+    def test_inspect_zip_classifies_binary_members(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "release.zip"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("plugin.exe", pe_bytes())
+                bundle.writestr("plugin", macho_bytes())
+                bundle.writestr("plugin.exe.signing-evidence.json", "{}")
+            inspection = qualify.inspect_zip(archive, qualify.DEFAULT_LIMITS)
+        self.assertEqual(inspection["windows"], ["plugin.exe"])
+        self.assertEqual(inspection["macos"], ["plugin"])
+        self.assertEqual(
+            inspection["evidence"], ["plugin.exe.signing-evidence.json"]
+        )
+        self.assertIsNone(inspection["error"])
+
+
+class DiscoverySelectionTest(unittest.TestCase):
+    def inspections(self):
+        return {
+            "windows.zip": {
+                "windows": ["cli.exe"],
+                "macos": [],
+                "evidence": ["cli.exe.signing-evidence.json"],
+                "warnings": [],
+                "error": None,
+            },
+            "macos.zip": {
+                "windows": [],
+                "macos": ["cli"],
+                "evidence": [],
+                "warnings": [],
+                "error": None,
+            },
+            "package.zip": {
+                "windows": ["package/bin/cli.exe"],
+                "macos": ["package/bin/cli"],
+                "evidence": [],
+                "warnings": [],
+                "error": None,
+            },
+        }
+
+    def test_selects_unique_members_and_package(self):
+        selection = qualify.select_discovery(self.inspections())
+        self.assertEqual(selection["windows"], ("windows.zip", "cli.exe"))
+        self.assertEqual(selection["macos"], ("macos.zip", "cli"))
+        self.assertEqual(
+            selection["evidence_member"], "cli.exe.signing-evidence.json"
+        )
+        self.assertEqual(
+            selection["package"],
+            ("package.zip", "package/bin/cli.exe", "package/bin/cli"),
+        )
+        self.assertEqual(selection["warnings"], [])
+
+    def test_multiple_windows_members_are_not_guessed(self):
+        inspections = self.inspections()
+        inspections["windows.zip"]["windows"].append("helper.dll")
+        selection = qualify.select_discovery(inspections)
+        self.assertIsNone(selection["windows"])
+        self.assertTrue(
+            any("multiple Windows" in warning for warning in selection["warnings"])
+        )
+
+    def test_multiple_mixed_archives_are_not_a_package(self):
+        inspections = self.inspections()
+        inspections["other.zip"] = {
+            "windows": ["other.exe"],
+            "macos": ["other"],
+            "evidence": [],
+            "warnings": [],
+            "error": None,
+        }
+        selection = qualify.select_discovery(inspections)
+        self.assertIsNone(selection["package"])
+        self.assertTrue(
+            any("multiple ZIPs" in warning for warning in selection["warnings"])
+        )
+
+
+class DiscoveryProjectTest(unittest.TestCase):
+    def test_topics_supply_category_and_tags(self):
+        info = {
+            "name": "4d-plugin-example",
+            "description": "Example plugin.",
+            "language": "Rust",
+            "topics": ["4d-plugin", "image", "graphics"],
+        }
+        project, warnings = qualify.default_project("miyako/4d-plugin-example", info)
+        self.assertEqual(project["name"], "4D Plugin Example")
+        self.assertEqual(project["category"], "Plugin")
+        self.assertEqual(project["tags"], ["image", "graphics"])
+        self.assertEqual(project["language"], "Rust")
+        self.assertIn("review the generated name, description and tags", warnings)
+
+    def test_missing_metadata_gets_reviewable_defaults(self):
+        info = {"name": "shadow", "description": "", "topics": []}
+        project, warnings = qualify.default_project("miyako/shadow", info)
+        self.assertEqual(project["category"], "Component")
+        self.assertEqual(project["tags"], ["component"])
+        self.assertTrue(project["description"].startswith("TODO: describe Shadow"))
+        self.assertTrue(any("category defaulted" in warning for warning in warnings))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -74,6 +74,14 @@ python3 scripts/directory_qualify.py verify \
   --output /path/to/report.json
 ```
 
+Inspect a release and draft a candidate entry:
+
+```bash
+python3 scripts/directory_qualify.py discover \
+  --repository miyako/shadow \
+  --output /path/to/draft.json
+```
+
 Append qualified projects to a checkout of the site:
 
 ```bash
@@ -97,18 +105,57 @@ on Linux or Windows.
 ## Automation
 
 `.github/workflows/directory-qualify.yml` runs on demand and daily at 05:17 UTC
-on a macOS runner. It installs `osslsigncode`, verifies every candidate and
-uploads the JSON report. A scheduled failure means a configured candidate's
-latest release no longer passes the gate, which must be reviewed; the workflow
-never removes an existing site entry by itself.
+on a macOS runner. It installs `osslsigncode`, verifies the configured
+candidate(s) and uploads the JSON report. A scheduled failure means a
+configured candidate's latest release no longer passes the gate, which must be
+reviewed; the workflow never removes an existing site entry by itself.
 
-Manual `apply=true` additionally clones `miyako/miyako.github.io`, inserts
-missing qualified projects, runs `npm ci` and `npm run build` to validate the
-Astro site, pushes a `qualify-signed-projects-<run-id>` branch and opens a pull
-request. That step needs a `DIRECTORY_TOKEN` secret with **contents** and
+For the normal one-click path, run the workflow from the Actions tab:
+
+| Input | Default | Meaning |
+|---|---|---|
+| `project` | `shadow` | Project name (`shadow` means `miyako/shadow`) or `owner/repository`; empty verifies every configured candidate |
+| `all` | unchecked | Verify every configured candidate |
+| `discover` | unchecked | Inspect the release and draft a candidate entry only; no verification or pull request |
+| `apply` | checked | Open a pull request in the directory site |
+
+The run verifies the named project, clones `miyako/miyako.github.io`, inserts
+any missing qualified project, runs `npm ci` and `npm run build` to validate
+the Astro site, pushes a `qualify-signed-projects-<run-id>` branch and opens a
+pull request. It needs a `DIRECTORY_TOKEN` secret with **contents** and
 **pull requests: write** on the site repository. Without the secret the
 verification still runs; the apply step fails with an explicit message. The
 site's branch protection and review process remain the merge gate.
+
+A project must already be configured in `policy/directory-candidates.json`;
+the workflow deliberately does not guess asset names, archive members or the
+macOS identity. An unconfigured project fails verification before any site
+change, with the exact paths still required as a reviewed data change.
+
+### Discovering a new candidate
+
+Check `discover` with a project name to inspect a release without verification
+or a pull request:
+
+1. Dispatch the workflow with the project name and `discover` checked. The
+   `apply` input is ignored.
+2. Download the `directory-candidate-draft` artifact. It lists every ZIP member
+   classified as a PE or Mach-O, the detected package, the macOS authority and
+   Team ID, and warnings for anything ambiguous.
+3. Review the draft. Ambiguous members are left unselected, and a repository
+   that is not enrolled in `policy/signing-policy.json` is flagged.
+4. Copy the `candidate` object into `policy/directory-candidates.json` and
+   review the generated name, description, category and tags.
+5. Run the workflow again without `discover` to verify and open the directory
+   pull request.
+
+Discovery downloads and reads the release's ZIP assets but never executes them,
+verifies signatures, or enrolls the repository. The local equivalent is:
+
+```bash
+python3 scripts/directory_qualify.py discover --repository miyako/shadow \
+  --workdir /path/to/workdir --output /path/to/draft.json
+```
 
 Because `open-directory-pr` needs the verification job, any unqualified
 candidate blocks the apply job for that run. Inspect the report instead of
