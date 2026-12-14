@@ -2555,6 +2555,24 @@
       "files": [
         "mllp.exe"
       ]
+    },
+    {
+      "repository": "miyako/CalDAV",
+      "repository_id": "1447544127",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/CalDAV/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/CalDAV/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/CalDAV:ref:refs/heads/main",
+        "repo:miyako@1725068/CalDAV@1447544127:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "caldav.exe"
+      ]
     }
   ]
 }
