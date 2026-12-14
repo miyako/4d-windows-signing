@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Qualify a release for the 4D project directory by verifying both platform signatures.
+"""Qualify a release for the 4D project directory by verifying platform signatures.
 
-Windows Authenticode is verified offline with osslsigncode against the pinned
-Microsoft root from policy/signing-policy.json, including the timestamp that makes
-the short-lived signer leaf valid. macOS Developer ID signatures are verified with
-codesign. The installable package must contain byte-identical copies of the
-verified binaries when a package is configured. Signing is never inferred from
-release notes or evidence files; those files are only cross-checked after the
-independent verification succeeds. Qualified projects are inserted into the target
-site's TypeScript project list without touching existing entries. The discover
-subcommand inspects a release and prints a draft candidate entry; it does not
-verify or enroll anything.
+The check subcommand verifies one repository's latest ``{repo}.zip`` release
+asset. Windows Authenticode is verified offline with osslsigncode against the
+pinned Microsoft root from policy/signing-policy.json, including the timestamp
+that makes the short-lived signer leaf valid. macOS Developer ID signatures are
+verified with codesign when requested. Signing is never inferred from release
+notes or evidence files; evidence files are only cross-checked after the
+independent verification succeeds. Qualified projects are inserted into the
+target site's TypeScript project list without touching existing entries. The
+discover subcommand inspects a release and prints a draft candidate entry; it
+does not verify or enroll anything.
 """
 
 from __future__ import annotations
@@ -63,6 +63,10 @@ DEFAULT_LIMITS = {
     "expanded_bytes": 536870912,
     "file_count": 256,
     "member_bytes": 134217728,
+}
+DEFAULT_MACOS_IDENTITY = {
+    "authority": "Developer ID Application: keisuke miyako (Y69CWUC25B)",
+    "team_id": "Y69CWUC25B",
 }
 
 
@@ -281,7 +285,7 @@ def load_candidates(policy: dict[str, Any]) -> dict[str, Any]:
         fail("windows.root_ca_url must use HTTPS")
 
     candidates = config.get("candidates")
-    if not isinstance(candidates, list) or not candidates:
+    if not isinstance(candidates, list):
         fail("Directory candidate configuration has no candidates")
     seen: set[str] = set()
     normalized: list[dict[str, Any]] = []
@@ -401,6 +405,56 @@ def load_candidates(policy: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def load_directory_config() -> dict[str, Any]:
+    try:
+        config = json.loads(CANDIDATES_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        fail(f"Could not read {CANDIDATES_FILE}: {error}")
+    if not isinstance(config, dict) or config.get("schema_version") != 2:
+        fail("Directory candidate configuration has an unsupported schema")
+    directory = config.get("directory")
+    if not isinstance(directory, dict):
+        fail("Directory candidate configuration has no directory target")
+    directory_repository = require_text(
+        directory.get("repository"), "directory.repository"
+    )
+    if not REPOSITORY.fullmatch(directory_repository):
+        fail("directory.repository must be owner/name")
+    branch = single_line(directory.get("branch"), "directory.branch")
+    file_name = single_line(directory.get("file"), "directory.file")
+    file_path = PurePosixPath(file_name)
+    if (
+        file_path.is_absolute()
+        or ".." in file_path.parts
+        or "." in file_path.parts
+        or not file_name.endswith(".ts")
+    ):
+        fail("directory.file must be a relative TypeScript file")
+    windows = config.get("windows")
+    if not isinstance(windows, dict) or not isinstance(windows.get("root_ca_url"), str):
+        fail("Directory candidate configuration is missing windows.root_ca_url")
+    if not windows["root_ca_url"].startswith("https://"):
+        fail("windows.root_ca_url must use HTTPS")
+    identity = config.get("macos_identity", DEFAULT_MACOS_IDENTITY)
+    if not isinstance(identity, dict):
+        fail("macos_identity must be an object")
+    authority = require_text(identity.get("authority"), "macos_identity.authority")
+    team_id = require_text(identity.get("team_id"), "macos_identity.team_id")
+    if not authority.startswith("Developer ID Application: "):
+        fail("macos_identity.authority must name a Developer ID Application")
+    if not authority.endswith(f"({team_id})"):
+        fail("macos_identity.authority must end with the team ID")
+    return {
+        "directory": {
+            "repository": directory_repository,
+            "branch": branch,
+            "file": file_name,
+        },
+        "windows": windows,
+        "macos_identity": {"authority": authority, "team_id": team_id},
+    }
+
+
 def run_command(command: list[str], timeout: int = 120) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
@@ -425,6 +479,56 @@ def gh_json(endpoint: str) -> Any:
         return json.loads(result.stdout)
     except json.JSONDecodeError as error:
         fail(f"GitHub API {endpoint} returned invalid JSON: {error}")
+
+
+def gh_raw(endpoint: str) -> str:
+    result = run_command(
+        ["gh", "api", "-H", "Accept: application/vnd.github.raw", endpoint],
+        timeout=60,
+    )
+    if result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip() or "no output"
+        fail(f"GitHub API {endpoint} failed: {detail}")
+    return result.stdout
+
+
+def normalize_repository_input(value: Any) -> str:
+    repository = require_text(value, "repository")
+    if "://" in repository or repository.startswith("git@"):
+        fail("repository must be a name or owner/name, not a URL")
+    if "/" not in repository:
+        repository = f"miyako/{repository}"
+    if not REPOSITORY.fullmatch(repository):
+        fail("repository must be a project name or owner/name")
+    return repository
+
+
+def directory_projects_text(config: dict[str, Any]) -> str:
+    directory = config["directory"]
+    return gh_raw(
+        f"repos/{directory['repository']}/contents/{directory['file']}"
+        f"?ref={directory['branch']}"
+    )
+
+
+def repository_readiness(
+    repository: str, info: dict[str, Any]
+) -> dict[str, Any]:
+    if info.get("private") is True:
+        fail(f"{repository} is private")
+    if info.get("archived") is True:
+        fail(f"{repository} is archived")
+    if info.get("disabled") is True:
+        fail(f"{repository} is disabled")
+    return {"ready": True, "url": f"https://github.com/{repository}"}
+
+
+def site_readiness(candidate: dict[str, Any]) -> dict[str, Any]:
+    repository = candidate["repository"]
+    info = gh_json(f"repos/{repository}")
+    if not isinstance(info, dict):
+        fail(f"{repository} metadata is malformed")
+    return repository_readiness(repository, info)
 
 
 def fetch_release(repository: str) -> dict[str, Any]:
@@ -592,6 +696,78 @@ def is_macho(data: bytes) -> bool:
     return len(data) >= 4 and data[:4] in MACHO_MAGICS
 
 
+def policy_member_matches(member: str, policy_path: str) -> bool:
+    if "/" in policy_path:
+        return member == policy_path or member.endswith(f"/{policy_path}")
+    return PurePosixPath(member).name == policy_path
+
+
+def evidence_member_for(member: str, evidence_members: list[str]) -> str | None:
+    expected_suffix = ".signing-evidence.json"
+    basename = PurePosixPath(member).name
+    directory = str(PurePosixPath(member).parent)
+    matches = []
+    for candidate in evidence_members:
+        candidate_path = PurePosixPath(candidate)
+        if candidate == f"{member}{expected_suffix}":
+            matches.append(candidate)
+            continue
+        if (
+            candidate_path.name == f"{basename}{expected_suffix}"
+            and str(candidate_path.parent) == directory
+        ):
+            matches.append(candidate)
+    if len(matches) > 1:
+        fail(f"multiple signing-evidence members match {member}: {', '.join(matches)}")
+    return matches[0] if matches else None
+
+
+def select_windows_members(
+    inspection: dict[str, Any], policy_entry: dict[str, Any]
+) -> list[dict[str, str | None]]:
+    files = policy_entry.get("files")
+    if not isinstance(files, list) or not files:
+        fail("central signing policy has no authorized files for this repository")
+    selected = []
+    for policy_path in files:
+        if not isinstance(policy_path, str):
+            fail("central signing policy has a malformed file entry")
+        safe_member(policy_path, "central signing policy file")
+        matches = [
+            member
+            for member in inspection["windows"]
+            if policy_member_matches(member, policy_path)
+        ]
+        if len(matches) != 1:
+            detail = ", ".join(matches) if matches else "none"
+            fail(
+                f"policy file {policy_path} matches {len(matches)} PE members "
+                f"({detail}) in the repository ZIP"
+            )
+        member = matches[0]
+        selected.append(
+            {
+                "policy_path": policy_path,
+                "member": member,
+                "evidence_member": evidence_member_for(
+                    member, inspection["evidence"]
+                ),
+            }
+        )
+    return selected
+
+
+def select_macos_members(inspection: dict[str, Any]) -> list[str]:
+    members = [
+        member
+        for member in inspection["macos"]
+        if "/bin/macOS/" in f"/{member}/"
+    ]
+    if not members:
+        fail("no macOS Mach-O member found under bin/macOS in the repository ZIP")
+    return members
+
+
 def select_discovery(inspections: dict[str, dict[str, Any]]) -> dict[str, Any]:
     warnings: list[str] = []
     mixed = [
@@ -696,8 +872,21 @@ def default_project(
     if tags:
         tags = tags[:5]
     else:
-        tags = [category.lower()]
-        warnings.append("tags defaulted from the category; add descriptive tags")
+        slug = repo_name.lower()
+        for prefix in ("4d-plugin-", "4d-component-", "4d-", "plugin-", "component-"):
+            if slug.startswith(prefix):
+                slug = slug[len(prefix) :]
+                break
+        derived = []
+        for part in re.split(r"[-_\s]+", slug):
+            tag = re.sub(r"[^a-z0-9-]+", "-", part).strip("-")
+            if tag and tag not in {"4d", "plugin", "component"} and tag not in derived:
+                derived.append(tag)
+        tags = derived[:3] or [category.lower()]
+        if tags == [category.lower()]:
+            warnings.append("tags defaulted from the category; add descriptive tags")
+        else:
+            warnings.append("tags derived from the repository name; review them")
     description = info.get("description")
     if isinstance(description, str) and description.strip():
         description = re.sub(r"\s+", " ", description).strip()
@@ -1025,20 +1214,6 @@ def probe_notarization(member: Path) -> dict[str, str]:
     return result
 
 
-def site_readiness(candidate: dict[str, Any]) -> dict[str, Any]:
-    repository = candidate["repository"]
-    info = gh_json(f"repos/{repository}")
-    if not isinstance(info, dict):
-        fail(f"{repository} metadata is malformed")
-    if info.get("private") is True:
-        fail(f"{repository} is private")
-    if info.get("archived") is True:
-        fail(f"{repository} is archived")
-    if info.get("disabled") is True:
-        fail(f"{repository} is disabled")
-    return {"ready": True, "url": f"https://github.com/{repository}"}
-
-
 def verify_candidate(
     candidate: dict[str, Any],
     config: dict[str, Any],
@@ -1212,6 +1387,249 @@ def verify_candidate(
     return result
 
 
+def check_repository(
+    repository_input: str,
+    check_windows: bool,
+    check_macos: bool,
+    config: dict[str, Any],
+    policy: dict[str, Any] | None,
+    workdir: Path,
+) -> dict[str, Any]:
+    repository = normalize_repository_input(repository_input)
+    result: dict[str, Any] = {
+        "repository": repository,
+        "name": None,
+        "project": None,
+        "release": None,
+        "checks": {"windows": check_windows, "macos": check_macos},
+        "windows": {
+            "ok": not check_windows,
+            "skipped": not check_windows,
+            "errors": [],
+        },
+        "macos": {
+            "ok": not check_macos,
+            "skipped": not check_macos,
+            "errors": [],
+        },
+        "package": {"ok": True, "skipped": True, "errors": []},
+        "directory": {"ready": False, "already_listed": False, "errors": []},
+        "warnings": [],
+        "qualified": False,
+        "errors": [],
+    }
+    try:
+        info = gh_json(f"repos/{repository}")
+        if not isinstance(info, dict):
+            fail(f"{repository} metadata is malformed")
+        project, project_warnings = default_project(repository, info)
+        result["project"] = normalize_project(
+            {"project": project}, f"{repository}.project"
+        )
+        result["name"] = result["project"]["name"]
+        result["warnings"].extend(project_warnings)
+    except QualifyError as error:
+        result["errors"].append(str(error))
+        return result
+
+    try:
+        result["directory"].update(repository_readiness(repository, info))
+    except QualifyError as error:
+        result["directory"]["errors"].append(str(error))
+
+    try:
+        projects_text = directory_projects_text(config)
+    except QualifyError as error:
+        result["directory"]["errors"].append(str(error))
+        result["directory"]["ready"] = False
+    else:
+        if project_present(projects_text, repository):
+            result["windows"] = {"ok": True, "skipped": True, "errors": []}
+            result["macos"] = {"ok": True, "skipped": True, "errors": []}
+            result["package"] = {
+                "ok": True,
+                "skipped": True,
+                "errors": [],
+                "reason": "repository is already listed",
+            }
+            result["directory"].update(
+                {"ready": True, "already_listed": True, "errors": []}
+            )
+            result["qualified"] = True
+            return result
+
+    if check_windows:
+        if policy is None or repository not in policy["entries"]:
+            result["windows"]["errors"].append(
+                f"{repository} is not authorized by the central signing policy"
+            )
+            if not check_macos:
+                for role in ("windows", "macos", "package", "directory"):
+                    result["errors"].extend(result[role]["errors"])
+                return result
+
+    try:
+        release = fetch_release(repository)
+    except QualifyError as error:
+        result["errors"].append(str(error))
+        for role in ("windows", "macos", "package", "directory"):
+            result["errors"].extend(result[role]["errors"])
+        return result
+    result["release"] = {
+        "tag": release["tag"],
+        "published_at": release["published_at"],
+        "html_url": release["html_url"],
+    }
+
+    repo_name = repository.split("/", 1)[1]
+    asset_name = f"{repo_name}.zip"
+    asset = release["assets"].get(asset_name)
+    if asset is None:
+        result["package"].update({"ok": False, "skipped": False})
+        result["package"]["errors"].append(f"latest release has no {asset_name}")
+        for role in ("windows", "macos", "package", "directory"):
+            result["errors"].extend(result[role]["errors"])
+        return result
+    if asset["size"] > DEFAULT_LIMITS["asset_bytes"]:
+        result["package"].update({"ok": False, "skipped": False})
+        result["package"]["errors"].append(
+            f"{asset_name} exceeds the {DEFAULT_LIMITS['asset_bytes']}-byte download limit"
+        )
+        for role in ("windows", "macos", "package", "directory"):
+            result["errors"].extend(result[role]["errors"])
+        return result
+
+    try:
+        archive, archive_sha, archive_size = download_asset(
+            repository,
+            release["tag"],
+            asset_name,
+            workdir,
+            DEFAULT_LIMITS["asset_bytes"],
+        )
+        inspection = inspect_zip(archive, DEFAULT_LIMITS)
+        if inspection["error"]:
+            fail(inspection["error"])
+        result["warnings"].extend(inspection["warnings"])
+    except QualifyError as error:
+        result["package"].update({"ok": False, "skipped": False})
+        result["package"]["errors"].append(str(error))
+        for role in ("windows", "macos", "package", "directory"):
+            result["errors"].extend(result[role]["errors"])
+        return result
+
+    if check_windows and not result["windows"]["errors"]:
+        try:
+            if policy is None or repository not in policy["entries"]:
+                fail(f"{repository} is not authorized by the central signing policy")
+            policy_entry = policy["entries"][repository]
+            members = select_windows_members(inspection, policy_entry)
+            root_pem = prepare_root_ca(
+                config["windows"]["root_ca_url"],
+                sorted(policy["signer_roots"])[0],
+                workdir,
+            )
+            verified_members = []
+            member_errors = []
+            for spec in members:
+                member = spec["member"]
+                try:
+                    data = read_zip_member(archive, member, DEFAULT_LIMITS)
+                    member_path = workdir / "windows" / member
+                    member_path.parent.mkdir(parents=True, exist_ok=True)
+                    member_path.write_bytes(data)
+                    evidence = None
+                    if spec.get("evidence_member"):
+                        evidence = read_zip_member(
+                            archive, spec["evidence_member"], DEFAULT_LIMITS
+                        )
+                    verified = verify_windows(
+                        member_path,
+                        root_pem,
+                        policy["expected_subject"],
+                        policy,
+                        evidence,
+                        policy_entry,
+                    )
+                    verified.update(
+                        {
+                            "member": member,
+                            "policy_path": spec["policy_path"],
+                            "evidence_member": spec.get("evidence_member"),
+                        }
+                    )
+                    verified_members.append(verified)
+                except QualifyError as error:
+                    member_errors.append(f"{member}: {error}")
+            if member_errors:
+                result["windows"]["errors"].extend(member_errors)
+            else:
+                result["windows"].update(
+                    {
+                        "ok": True,
+                        "skipped": False,
+                        "errors": [],
+                        "asset": asset_name,
+                        "asset_sha256": archive_sha,
+                        "asset_size": archive_size,
+                        "members": verified_members,
+                    }
+                )
+        except QualifyError as error:
+            result["windows"]["errors"].append(str(error))
+
+    if check_macos:
+        try:
+            members = select_macos_members(inspection)
+            verified_members = []
+            member_errors = []
+            for member in members:
+                try:
+                    data = read_zip_member(archive, member, DEFAULT_LIMITS)
+                    member_path = workdir / "macos" / member
+                    member_path.parent.mkdir(parents=True, exist_ok=True)
+                    member_path.write_bytes(data)
+                    verified = verify_macos(member_path, config["macos_identity"])
+                    verified["member"] = member
+                    verified_members.append(verified)
+                except QualifyError as error:
+                    member_errors.append(f"{member}: {error}")
+            if member_errors:
+                result["macos"]["errors"].extend(member_errors)
+            else:
+                result["macos"].update(
+                    {
+                        "ok": True,
+                        "skipped": False,
+                        "errors": [],
+                        "asset": asset_name,
+                        "asset_sha256": archive_sha,
+                        "asset_size": archive_size,
+                        "members": verified_members,
+                    }
+                )
+        except QualifyError as error:
+            result["macos"]["errors"].append(str(error))
+
+    result["package"] = {
+        "ok": True,
+        "skipped": True,
+        "errors": [],
+        "asset": asset_name,
+        "asset_sha256": archive_sha,
+        "asset_size": archive_size,
+        "reason": "repository ZIP is the installable package",
+    }
+    result["qualified"] = (
+        result["windows"].get("ok") is True
+        and result["macos"].get("ok") is True
+        and result["directory"].get("ready") is True
+    )
+    for role in ("windows", "macos", "package", "directory"):
+        result["errors"].extend(result[role]["errors"])
+    return result
+
+
 def ts_string(value: str) -> str:
     escaped = (
         value.replace("\\", "\\\\")
@@ -1339,19 +1757,22 @@ def report_summary(report: dict[str, Any]) -> str:
     lines = []
     for candidate in report["candidates"]:
         result = candidate
-        status = "qualified" if result["qualified"] else "NOT QUALIFIED"
-        package = result["package"]
-        if package.get("skipped"):
-            package_state = "skip"
-        elif package.get("ok"):
-            package_state = "ok"
+        if result["directory"].get("already_listed"):
+            status = "ALREADY LISTED"
         else:
-            package_state = "fail"
+            status = "qualified" if result["qualified"] else "NOT QUALIFIED"
+
+        def state(role: str) -> str:
+            value = result[role]
+            if value.get("skipped"):
+                return "skip"
+            return "ok" if value.get("ok") else "fail"
+
         lines.append(
             f"{result['repository']} {result['release']['tag'] if result['release'] else '(no release)'}: "
-            f"windows={'ok' if result['windows']['ok'] else 'fail'} "
-            f"macos={'ok' if result['macos']['ok'] else 'fail'} "
-            f"package={package_state} "
+            f"windows={state('windows')} "
+            f"macos={state('macos')} "
+            f"package={state('package')} "
             f"directory={'ready' if result['directory'].get('ready') else 'fail'} "
             f"-> {status}"
         )
@@ -1621,6 +2042,73 @@ def command_verify(args: argparse.Namespace) -> int:
     return 0 if all(item["qualified"] for item in report["candidates"]) else 1
 
 
+def command_check(args: argparse.Namespace) -> int:
+    if not args.check_windows and not args.check_macos:
+        fail("check requires at least one of --windows or --macos")
+    config = load_directory_config()
+    policy = load_policy() if args.check_windows else None
+    report = {
+        "schema_version": 2,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "directory": config["directory"],
+        "checks": {"windows": args.check_windows, "macos": args.check_macos},
+        "candidates": [],
+    }
+    if args.workdir:
+        workdir = Path(args.workdir)
+        workdir.mkdir(parents=True, exist_ok=True)
+        temporary = None
+    else:
+        temporary = tempfile.TemporaryDirectory(prefix="directory-check-")
+        workdir = Path(temporary.name)
+    try:
+        report["candidates"].append(
+            check_repository(
+                args.repository,
+                args.check_windows,
+                args.check_macos,
+                config,
+                policy,
+                workdir,
+            )
+        )
+    finally:
+        if temporary is not None:
+            temporary.cleanup()
+    write_report(report, args.output)
+    sys.stderr.write(report_summary(report) + "\n")
+    return 0 if all(item["qualified"] for item in report["candidates"]) else 1
+
+
+def report_update_candidates(
+    results: list[dict[str, Any]], config: dict[str, Any]
+) -> list[dict[str, Any]]:
+    candidates = []
+    configured = {
+        candidate["repository"]: candidate for candidate in config["candidates"]
+    }
+    for index, result in enumerate(results):
+        if result.get("qualified") is not True:
+            continue
+        repository = result["repository"]
+        project = result.get("project")
+        if isinstance(project, dict):
+            candidates.append(
+                {
+                    "repository": repository,
+                    "project": normalize_project(
+                        result, f"report.candidates[{index}]"
+                    ),
+                }
+            )
+            continue
+        candidate = configured.get(repository)
+        if candidate is None:
+            fail(f"Report qualifies unconfigured repository without project metadata: {repository}")
+        candidates.append(candidate)
+    return candidates
+
+
 def command_update(args: argparse.Namespace) -> int:
     try:
         if args.report == "-":
@@ -1645,11 +2133,9 @@ def command_update(args: argparse.Namespace) -> int:
 
     policy = load_policy()
     config = load_candidates(policy)
-    known = {candidate["repository"] for candidate in config["candidates"]}
-    if not qualified <= known:
-        fail(f"Report qualifies unconfigured repositories: {sorted(qualified - known)}")
+    update_candidates = report_update_candidates(results, config)
     projects_path = Path(args.directory) / config["directory"]["file"]
-    updated = update_projects(projects_path, config["candidates"], qualified)
+    updated = update_projects(projects_path, update_candidates, qualified)
     added = [item for item in updated["changes"] if item["action"] == "added"]
     summary = {
         "directory": str(projects_path),
@@ -1674,6 +2160,38 @@ def build_parser() -> argparse.ArgumentParser:
         description="Verify release signatures and draft directory candidates."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    check = subparsers.add_parser(
+        "check", help="check one repository for directory readiness"
+    )
+    check.add_argument(
+        "--repository",
+        required=True,
+        help="project name (shadow) or owner/name",
+    )
+    check.add_argument(
+        "--windows",
+        dest="check_windows",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="verify Windows Authenticode signatures (default: enabled)",
+    )
+    check.add_argument(
+        "--macos",
+        dest="check_macos",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="verify macOS Developer ID signatures (default: disabled)",
+    )
+    check.add_argument(
+        "--output",
+        help="write the JSON report here instead of stdout",
+    )
+    check.add_argument(
+        "--workdir",
+        help="keep downloads and converted certificates in this directory",
+    )
+    check.set_defaults(handler=command_check)
 
     verify = subparsers.add_parser(
         "verify", help="verify latest-release signatures for configured candidates"
