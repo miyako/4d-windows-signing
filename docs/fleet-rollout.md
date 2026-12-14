@@ -499,3 +499,10 @@ repositories do.
   repositories: `template` is not a plugin; `document-converter`, `mdb`
   and `ultralight` are macOS-only; `speech-synthesizer`, `pdf-metadata` and
   `source-highlight` have no build or release workflow.
+- vosk: 5-file canary ([run 49233566939](https://github.com/miyako/4d-plugin-vosk/actions/runs/49233566939))
+  signed `vosk.4DX` and the four DLLs; pre-signing hashes equal the pins.
+  v2.0.2 released ([run 49234714295](https://github.com/miyako/4d-plugin-vosk/actions/runs/49234714295)):
+  all five Windows files in the released zip verified with `osslsigncode`
+  (digest match, 4D Japan signer, RFC 3161 timestamp) and listed on
+  miyako.github.io. The zip also carries `vosk.exp`, a linker export file
+  (not PE, unsigned), as earlier releases did.

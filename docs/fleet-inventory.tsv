@@ -322,7 +322,7 @@ miyako/4d-plugin-UTI	40539128	master	public	2026-11-10	NA-no-windows-release			n
 miyako/4d-plugin-vbs-outlook	134226465	master	public	2018-07-14	X-archived			n/a			
 miyako/4d-plugin-virtual-key	37064340	main	public	2026-11-11	T1-single-4dx	preflight	Virtual Key.4DX	enrolled	repo:miyako/4d-plugin-virtual-key:ref:refs/heads/main	https://github.com/miyako/4d-plugin-virtual-key/actions/runs/49215551178	batch 7: patched ceb558c; policy merged (#24)
 miyako/4d-plugin-vision	325858595	main	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-vosk	1001527263	main	public	2026-11-12	T1-single-4dx	tag-input	vosk.4DX	enrolled	repo:miyako/4d-plugin-vosk:ref:refs/heads/main	https://github.com/miyako/4d-plugin-vosk/actions/runs/49215554338	batch 7: patched c25ac77; policy merged (#24); runtime DLLs: patched 4d494b7 to sign vosk.4DX + 4 Vosk 0.3.45 DLLs (byte-identical to PyPI vosk-0.3.45 win_amd64 wheel); 5-file policy in PR; canary pending
+miyako/4d-plugin-vosk	1001527263	main	public	2026-11-12	T1-single-4dx	tag-input	vosk.4DX	done	repo:miyako/4d-plugin-vosk:ref:refs/heads/main	https://github.com/miyako/4d-plugin-vosk/releases/tag/v2.0.2	signed release v2.0.2 (run 49234714295): vosk.4DX + 4 Vosk 0.3.45 runtime DLLs, all verified signed; 5-file policy (#33), DLLs byte-identical to PyPI vosk-0.3.45 win_amd64 wheel and pinned in release.yml; canary run 49233566939; listed on miyako.github.io
 miyako/4d-plugin-window-button	93695498	master	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-window-control	51307397	master	public	2023-07-27	X-archived			n/a			
 miyako/4d-plugin-window-control-v2	211867254	master	public	2026-11-11	NA-no-windows-release			n/a			
