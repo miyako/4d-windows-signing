@@ -133,6 +133,19 @@
       "files": [
         "Unicode Normalize.4DX"
       ]
+    },
+    {
+      "repository": "miyako/llama-cpp",
+      "repository_id": "1083125274",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/llama-cpp/.github/workflows/build-cli.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/llama-cpp:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Windows/llama-server.exe",
+        "WindowsARM/llama-server.exe"
+      ]
     }
   ]
 }
