@@ -2525,6 +2525,24 @@
       "files": [
         "tabularis-4d.exe"
       ]
+    },
+    {
+      "repository": "miyako/Overlay",
+      "repository_id": "1447580760",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Overlay/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/Overlay/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/Overlay:ref:refs/heads/main",
+        "repo:miyako@1725068/Overlay@1447580760:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "overlay-cli.exe"
+      ]
     }
   ]
 }
