@@ -2600,6 +2600,7 @@
       "repository_id": "1445137052",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/spooler-monitor/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/spooler-monitor@1445137052:ref:refs/heads/main",
       "additional_caller_workflow_refs": [
         "miyako/spooler-monitor/.github/workflows/publish.yml@refs/heads/main"
       ],
