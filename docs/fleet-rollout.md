@@ -22,8 +22,9 @@ Last updated: 2026-12-14.
 | Batch 5 | 20 (picture-to-ico … script) enrolled (#22 merged) |
 | Batch 6 | 20 (set-application-icon … text-convert) enrolled (#23 merged) |
 | Batch 7 | 20 (tidy-html5 … xmlsec) enrolled (#24 merged) |
-| Batch 8 | 4 (xpdf, zint-v2, zip, zxing) patched, probed, policy entries in the batch 8 PR |
-| Next step | Merge the batch 8 PR (owner). That ends the regular T1 rollout; what remains is the 6 hand-fix repos (hidapi, HL7, kiosk-v2, log-event, maddy, system-beep). No more canaries (D2) |
+| Batch 8 | 4 (xpdf, zint-v2, zip, zxing) enrolled (#26 merged) |
+| Hand-fix | 6 (hidapi, HL7, kiosk-v2, log-event, maddy, system-beep): contract tests edited by hand, patched, probed, policy entries in the hand-fix PR |
+| Next step | Merge the hand-fix PR (owner). That completes the T1 rollout. No more canaries (D2): each plugin's first real release is its check |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -426,3 +427,25 @@ repositories do.
   `action-gh-release`. Policy plan digest `dcf07e57…4f5f`, resulting policy
   `be2c6d52…`. This is the last regular T1 batch; remaining `todo`: the 6
   hand-fix repos.
+- Batch 8 policy merged (#26). Hand-fix (hidapi, HL7, kiosk-v2,
+  log-event, maddy, system-beep): each repository's own contract tests were
+  edited by hand where the automatic rewrite could not be used, then the
+  before/after test runs were compared (pwsh installed so the native tests
+  run). hidapi: the probe workflow is excluded from the workflow glob, and
+  the original-history `needs` line is no longer rewritten. HL7: the
+  `refs/heads/main` ban allows the two guard lines in release.yml only;
+  original and current step names are asserted separately. kiosk-v2: the
+  upload-step regex ends at the `sign-windows` job. log-event: steps read
+  with `.get("steps", [])`, new `needs`, staging step and `artifact-ids`
+  asserted. maddy: release.yml adds `shell: bash` to the staging step (the
+  repository requires `shell:` on every step); its tests allow `shasum` in
+  the closed PATH and add a digest-mismatch test for the staging step.
+  system-beep: the two new Windows steps are dropped from the step-by-step
+  baseline comparison and asserted directly; the upload test expects
+  `System.Beep-` (release.py has the asset-name fix). No new test failures
+  in any of the six; kiosk-v2 (12 failures, 1 error) and maddy (28
+  failures) have the same macOS-only failures before and after. All six
+  pushed and probed, all legacy subjects. Spaced policy files: Log Event
+  publishes with `gh release upload`; System Beep has the asset-name fix.
+  Policy plan digest `67ee8689…03d9`, resulting policy `766c8b69…`.
+  Remaining `todo`: none.

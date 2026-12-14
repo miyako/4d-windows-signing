@@ -1838,6 +1838,78 @@
       "files": [
         "zxing.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-hidapi",
+      "repository_id": "243536370",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-hidapi/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-hidapi:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "HIDAPI.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-HL7",
+      "repository_id": "500142059",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-HL7/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-HL7:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "HL7.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-kiosk-v2",
+      "repository_id": "510984078",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-kiosk-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-kiosk-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "kiosk.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-log-event",
+      "repository_id": "51494600",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-log-event/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-log-event:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Log Event.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-maddy",
+      "repository_id": "1003256011",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-maddy/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-maddy:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "maddy.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-system-beep",
+      "repository_id": "468181061",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-system-beep/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-system-beep:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "System Beep.4DX"
+      ]
     }
   ]
 }
