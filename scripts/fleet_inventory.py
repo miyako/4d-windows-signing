@@ -160,6 +160,8 @@ def main():
         row["status"] = old.get("status") or default_status(row)
         for key in ("oidc_subject", "evidence"):
             row[key] = old.get(key, "")
+        if not row["policy_file"] and old.get("policy_file"):
+            row["policy_file"] = old["policy_file"]
         if old.get("notes"):
             row["notes"] = old["notes"]
         if old and old.get("tier") != row["tier"]:
