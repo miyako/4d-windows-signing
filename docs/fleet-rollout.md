@@ -21,8 +21,9 @@ Last updated: 2026-12-14.
 | Batch 4 | 20 (lha … phonenumber) enrolled (#20 merged) |
 | Batch 5 | 20 (picture-to-ico … script) enrolled (#22 merged) |
 | Batch 6 | 20 (set-application-icon … text-convert) enrolled (#23 merged) |
-| Batch 7 | 20 (tidy-html5 … xmlsec) patched, probed, policy entries in the batch 7 PR |
-| Next step | Merge the batch 7 PR (owner), then batch 8 (the last 4). No more canaries (D2) |
+| Batch 7 | 20 (tidy-html5 … xmlsec) enrolled (#24 merged) |
+| Batch 8 | 4 (xpdf, zint-v2, zip, zxing) patched, probed, policy entries in the batch 8 PR |
+| Next step | Merge the batch 8 PR (owner). That ends the regular T1 rollout; what remains is the 6 hand-fix repos (hidapi, HL7, kiosk-v2, log-event, maddy, system-beep). No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -419,3 +420,9 @@ repositories do.
   Windows64 DLLs unsigned; only the `.4DX` is signed (D3). Policy plan
   digest `13da1ab6…012c`, resulting policy `7f055a47…`. Remaining `todo`:
   4 regular (xpdf, zint-v2, zip, zxing) plus 6 hand-fix.
+- Batch 7 policy merged (#24). Batch 8 (xpdf, zint-v2, zip, zxing): all 4
+  prepared `ready` (actionlint clean), pushed and probed, all legacy
+  subjects. No policy file has a space; all four publish with
+  `action-gh-release`. Policy plan digest `dcf07e57…4f5f`, resulting policy
+  `be2c6d52…`. This is the last regular T1 batch; remaining `todo`: the 6
+  hand-fix repos.

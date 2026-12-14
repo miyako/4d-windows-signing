@@ -1790,6 +1790,54 @@
       "files": [
         "xmlsec.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xpdf",
+      "repository_id": "256879270",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xpdf/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xpdf:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "xpdf.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-zint-v2",
+      "repository_id": "224227474",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-zint-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-zint-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "zint.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-zip",
+      "repository_id": "30231907",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-zip/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-zip:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Zip.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-zxing",
+      "repository_id": "500351403",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-zxing/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-zxing:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "zxing.4DX"
+      ]
     }
   ]
 }
