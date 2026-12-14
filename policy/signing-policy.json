@@ -2271,6 +2271,21 @@
         "rtfconv.dll",
         "sbctbl.dll"
       ]
+    },
+    {
+      "repository": "miyako/Text-to-SVG",
+      "repository_id": "1445137056",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Text-to-SVG/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Text-to-SVG@1445137056:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "text-to-svg.exe"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/Text-to-SVG/.github/workflows/publish.yml@refs/heads/main"
+      ]
     }
   ]
 }
