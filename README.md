@@ -91,6 +91,10 @@ Only the package or bundle signature is added: PE files inside the package are n
 
 **4d-pdf-printer:** its merged policy entry allows exactly `.github/workflows/release.yml` on `main` by `workflow_dispatch`, with the single file `GenericPrintToPDF.msixbundle`. Its exact FIC remains pinned to the signer SHA that introduced MSIX support.
 
+## Project directory qualification
+
+Projects are added to [miyako.github.io](https://miyako.github.io) only after their latest release passes an independent signature gate. [`docs/directory.md`](docs/directory.md) documents the full criteria; in short, [scripts/directory_qualify.py](scripts/directory_qualify.py) verifies the release's Windows PE with `osslsigncode` against the policy-pinned Microsoft root (including timestamp verification of the short-lived leaf), verifies the macOS Mach-O with `codesign` (Developer ID chain, Team ID, hardened runtime and secure timestamp), and, when configured, proves that the installable package contains byte-identical copies of both. Evidence files are cross-checked, never trusted in place of the signatures. [`policy/directory-candidates.json`](policy/directory-candidates.json) supplies the explicit candidate allowlist and reviewed site metadata; `miyako/shadow` is configured and its `0.4.0` release qualified. [`.github/workflows/directory-qualify.yml`](.github/workflows/directory-qualify.yml) verifies daily; dispatching it with the default `project=shadow` and the checked `apply` input verifies that project, inserts it into `src/data/projects.ts` in `miyako/miyako.github.io`, validates the Astro build and opens a reviewed pull request (a `DIRECTORY_TOKEN` secret is required). Checking `discover` instead inspects a release and drafts a candidate entry without verifying or opening a pull request.
+
 ## Central setup gates
 
 1. Shadow and 4d-pdf-printer are explicitly enrolled. The Docling entry in this branch binds immutable IDs, its two exact caller workflows, `main`, `workflow_dispatch`, the observed immutable OIDC subject, and two exact PE paths. Discovery is not authorization.
