@@ -2404,6 +2404,21 @@
       ]
     },
     {
+      "repository": "miyako/OpenAPI",
+      "repository_id": "1462232414",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/OpenAPI/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/OpenAPI:ref:refs/heads/main",
+        "repo:miyako@1725068/OpenAPI@1462232414:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "openapi.exe"
+      ]
+    },
+    {
       "repository": "miyako/tcp",
       "repository_id": "1115067945",
       "owner_id": "1725068",
