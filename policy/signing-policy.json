@@ -2485,6 +2485,21 @@
       ]
     },
     {
+      "repository": "miyako/DraftEmail",
+      "repository_id": "1447575121",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/DraftEmail/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/DraftEmail/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/DraftEmail@1447575121:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "draft-email-cli.exe"
+      ]
+    },
+    {
       "repository": "miyako/tabularis-4d",
       "repository_id": "1478512806",
       "owner_id": "1725068",
