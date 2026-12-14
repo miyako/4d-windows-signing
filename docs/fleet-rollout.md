@@ -204,13 +204,34 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
 
 | Wave | Scope | Runner cost | Gate to start |
 |---|---|---|---|
-| 0 | ~~D1 rename~~ done. Answer D2–D3. Freeze the pin. Merge this tooling. | none | — |
+| 0 | ~~D1 rename~~ done. Answer D2–D3. Freeze the pin. Merge this tooling (PR #15, which also enrolls the pilots). | none | — |
 | 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes (done) + 1 canary (OTP) + the next real release of HTML2MD and unicode-normalize | policy PR merged |
-| 2 | remaining 34 T1 repositories on main, in 2 batches of ~17 | probes; canary for first of each batch | pilot green |
-| 3 | 113 former-master T1 repositories (renamed), in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | — |
-| 4 | 3 former outliers (`PDF2TEXT-v2`, `svg-converter`, `-light`), now on main | same | — |
-| 5 | 15 T2 repositories, each individually (`files` list, split non-PE content) | 1 canary each | D3 |
-| 6 | 8 T3 and 17 private repositories: decide whether they are still shipped | — | owner review |
+| 2–9 | remaining 147 T1 repositories (all on `main` now), batches 1–8 of `fleet_rollout.py --batch N --size 20`, by name | 1 probe each (~15 s ubuntu); canary on the first `tag-input` repository of each batch | pilot green |
+| 10 | 15 T2 repositories, each individually (`files` list, split non-PE content) | 1 canary each | D3 |
+| 11 | 8 T3 and 17 private repositories: decide whether they are still shipped | — | owner review |
+
+Each batch with `scripts/fleet_rollout.py` (state in `WORKDIR/report.json`; resumable):
+
+```bash
+python3 scripts/fleet_rollout.py prepare --workdir ~/fleet/b1 --batch 1   # clone, test, patch, verdict; no push
+```
+
+```bash
+python3 scripts/fleet_rollout.py push --workdir ~/fleet/b1 --apply        # ready repos only, to main
+```
+
+```bash
+python3 scripts/fleet_rollout.py probe --workdir ~/fleet/b1               # dispatch probes, verify, write approvals.json
+```
+
+```bash
+python3 scripts/enroll.py plan ~/fleet/b1/approvals.json > ~/fleet/b1/plan.json   # prints the digest to approve
+```
+
+Then run `enroll.py apply ~/fleet/b1/plan.json --approve-digest <digest>`, open the
+policy PR, and once the owner merges it, run a canary and update the inventory.
+Repositories with the `review` verdict are skipped and listed in `report.tsv`
+with the reason.
 
 Stay within free-plan concurrency: no more than about 20 concurrent jobs and 5
 macOS jobs. Dispatch canaries sequentially or in small groups. Public
