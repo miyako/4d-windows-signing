@@ -399,11 +399,13 @@ def existing_caller_file(value):
 
     Unlike approved_path, spaces are allowed (39 plugin products have them); the
     path is never embedded in a generated shell script, only in the policy.
+    .dll is allowed for runtime libraries shipped next to a plugin (the service
+    itself accepts any PE file the policy lists).
     """
     if (not isinstance(value, str) or any(ord(char) < 32 or ord(char) == 127 for char in value)
             or service.safe_relative_path(value) != value
-            or not value.lower().endswith((".exe", ".4dx"))):
-        fail(f"Expected a safe literal policy path ending in .exe or .4dx: {value!r}")
+            or not value.lower().endswith((".exe", ".4dx", ".dll"))):
+        fail(f"Expected a safe literal policy path ending in .exe, .4dx or .dll: {value!r}")
     return value
 
 
