@@ -1692,7 +1692,11 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "vosk.4DX"
+        "vosk.4DX",
+        "libgcc_s_seh-1.dll",
+        "libstdc++-6.dll",
+        "libvosk.dll",
+        "libwinpthread-1.dll"
       ]
     },
     {

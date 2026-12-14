@@ -356,7 +356,7 @@ class EnrollmentTests(unittest.TestCase):
         for field, value in (("caller_evidence", ""), ("nonpublishing_workflow", "other.yml"),
                              ("caller_workflows", [".github/workflows/*.yml"]),
                              ("files", ["../escape.exe"]), ("files", ["a,b.4DX"]),
-                             ("files", ["x.dll"]), ("files", ["Dup.4DX", "dup.4dx"]),
+                             ("files", ["x.txt"]), ("files", ["Dup.4DX", "dup.4dx"]),
                              ("files", ["dir /x.exe"]), ("files", ["new\nline.4DX"])):
             with self.subTest(field=field, value=value), self.assertRaises(service.SigningError):
                 enroll.build_entry({**item, field: value}, repo())
@@ -366,6 +366,14 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(entry["files"], ["Unicode Normalize.4DX"])
         with self.assertRaises(service.SigningError):
             enroll.approved_artifacts({"artifact": "Unicode Normalize.4DX"})
+
+    def test_existing_callers_accept_runtime_dlls(self):
+        files = ["vosk.4DX", "libgcc_s_seh-1.dll", "libstdc++-6.dll", "libvosk.dll"]
+        entry, _ = enroll.build_entry({**existing_approval(), "files": files}, repo())
+        self.assertEqual(entry["files"], files)
+        for bad in ("readme.txt", "lib/../x.dll", "x.dll.txt"):
+            with self.subTest(bad=bad), self.assertRaises(service.SigningError):
+                enroll.build_entry({**existing_approval(), "files": [bad]}, repo())
 
     def test_existing_callers_are_digest_bound_and_never_create_branches(self):
         with tempfile.TemporaryDirectory() as directory:

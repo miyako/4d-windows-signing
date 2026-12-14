@@ -153,6 +153,12 @@ Validation done on 2026-12-14:
   third-party binaries, or only the 4D-built `.4DX`/`.exe`? The central intake
   admits only listed PE files, so non-PE content (licenses, `Resources/`) must
   go in a separate artifact in any case.
+  **vosk: DECIDED 2026-12-14 – sign them.** Its four committed runtime DLLs
+  were checked byte for byte against the official Vosk 0.3.45 Windows wheel
+  on PyPI and are now signed with `vosk.4DX` (5-file policy entry; the
+  caller pins their SHA-256 so a changed DLL fails before signing). The same
+  rule (verify against upstream, then sign) is the proposed answer for the
+  T2 repositories, still to be confirmed per repository.
 
 ## Freeze the signer pin
 
@@ -462,3 +468,16 @@ repositories do.
   `directory-qualify` cannot list plugins yet; it looks for
   `<repository>.zip` (for example `4d-plugin-OTP.zip`) but plugin releases
   publish `<Name>-<version>.zip`, so plugins are listed by hand (step 6).
+- vosk runtime DLLs: `libvosk.dll`, `libstdc++-6.dll`, `libgcc_s_seh-1.dll`
+  and `libwinpthread-1.dll` had no signature and shipped next to the signed
+  `vosk.4DX`. All four are byte-identical to
+  `vosk-0.3.45-py3-none-win_amd64.whl` on PyPI (wheel sha256 `6994ddc6…10ac`,
+  matching PyPI's digest). vosk `4d494b7`: build-windows checks the four
+  DLLs against pinned SHA-256 values and uploads them with `vosk.4DX`;
+  verify-signed-windows binds all five; build-macos stages them with a
+  checksum check and replaces the committed unsigned DLLs in the bundle.
+  Policy entry edited by hand (enroll.py adds entries only) and checked by
+  re-planning the approval with five files against live state (entry equal,
+  pin present on main). `enroll.py` now accepts `.dll` for existing callers;
+  the pinned signer already accepted any listed PE file. Canary after the
+  policy PR merges.
