@@ -2455,9 +2455,9 @@
       "repository_id": "1462232414",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/OpenAPI/.github/workflows/build.yml@refs/heads/main",
-      "oidc_subject": "repo:miyako/OpenAPI:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/OpenAPI@1462232414:ref:refs/heads/main",
       "oidc_subjects": [
-        "repo:miyako@1725068/OpenAPI@1462232414:ref:refs/heads/main"
+        "repo:miyako/OpenAPI:ref:refs/heads/main"
       ],
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
@@ -2530,9 +2530,9 @@
       "additional_caller_workflow_refs": [
         "miyako/Overlay/.github/workflows/publish.yml@refs/heads/main"
       ],
-      "oidc_subject": "repo:miyako/Overlay:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Overlay@1447580760:ref:refs/heads/main",
       "oidc_subjects": [
-        "repo:miyako@1725068/Overlay@1447580760:ref:refs/heads/main"
+        "repo:miyako/Overlay:ref:refs/heads/main"
       ],
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
@@ -2545,9 +2545,9 @@
       "repository_id": "1462589356",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/MLLP/.github/workflows/release.yml@refs/heads/main",
-      "oidc_subject": "repo:miyako/MLLP:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/MLLP@1462589356:ref:refs/heads/main",
       "oidc_subjects": [
-        "repo:miyako@1725068/MLLP@1462589356:ref:refs/heads/main"
+        "repo:miyako/MLLP:ref:refs/heads/main"
       ],
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
