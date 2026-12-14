@@ -137,6 +137,19 @@ def validate_certificate_policy(azure: dict[str, Any]) -> None:
             fail(f"Publisher certificate verification policy {key!r} is invalid")
 
 
+def entry_subjects(entry: dict[str, Any]) -> list[str]:
+    candidates: list[Any] = []
+    if entry.get("oidc_subject") is not None:
+        candidates.append(entry["oidc_subject"])
+    extra = entry.get("oidc_subjects", [])
+    if isinstance(extra, list):
+        candidates.extend(extra)
+    subjects = [item for item in candidates if isinstance(item, str) and item]
+    if not subjects or len(subjects) != len(set(subjects)):
+        fail("Allowlist entry must contain unique non-empty OIDC subjects")
+    return subjects
+
+
 def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]:
     if not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", repository):
         fail("Only repositories owned by the configured publisher account are supported")
@@ -151,13 +164,13 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
         "repository_id",
         "owner_id",
         "caller_workflow_ref",
-        "oidc_subject",
         "ref",
         "event",
         "files",
     )
     if any(not entry.get(key) for key in required):
         fail("Allowlist entry is incomplete")
+    entry_subjects(entry)
     files = entry["files"]
     if (
         not isinstance(files, list)
@@ -220,7 +233,6 @@ def validate_identity(
         "workflow_ref": context["workflow_ref"],
         "ref": entry["ref"],
         "event_name": entry["event"],
-        "sub": entry["oidc_subject"],
         "run_id": context["run_id"],
         "run_attempt": context["run_attempt"],
         "aud": DEFAULT_AUDIENCE,
@@ -233,6 +245,9 @@ def validate_identity(
             valid = str(actual) == value
         if not valid:
             fail(f"OIDC claim {claim!r} does not match the reviewed allowlist")
+
+    if str(claims.get("sub")) not in entry_subjects(entry):
+        fail("OIDC claim 'sub' does not match the reviewed allowlist")
 
     if context["repository_id"] != entry["repository_id"]:
         fail("Caller repository ID does not match its allowlist entry")
