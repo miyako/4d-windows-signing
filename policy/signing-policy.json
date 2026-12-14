@@ -468,7 +468,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "Universal Document Parser.4DX"
+        "Universal Document Parser.4DX",
+        "pdfium.dll"
       ]
     },
     {
@@ -648,7 +649,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "GS.4DX"
+        "GS.4DX",
+        "gsdll64.dll"
       ]
     },
     {
@@ -660,7 +662,10 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "Haru.4DX"
+        "Haru.4DX",
+        "libharu.2.3.0.dll",
+        "libpng.1.5.13.dll",
+        "libz.1.2.7.dll"
       ]
     },
     {
@@ -732,7 +737,10 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "ImageMagick.4DX"
+        "ImageMagick.4DX",
+        "gsdll64.dll",
+        "gswin64.exe",
+        "gswin64c.exe"
       ]
     },
     {
@@ -948,7 +956,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "midi.4DX"
+        "midi.4DX",
+        "timidity.exe"
       ]
     },
     {
@@ -1488,7 +1497,32 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "SVG Converter.4DX"
+        "SVG Converter.4DX",
+        "libcairo-2.dll",
+        "libcharset-1.dll",
+        "libcroco-0.6-3.dll",
+        "libffi-6.dll",
+        "libfontconfig-1.dll",
+        "libfreetype-6.dll",
+        "libgdk_pixbuf-2.0-0.dll",
+        "libgio-2.0-0.dll",
+        "libglib-2.0-0.dll",
+        "libgmodule-2.0-0.dll",
+        "libgobject-2.0-0.dll",
+        "libgthread-2.0-0.dll",
+        "libharfbuzz-0.dll",
+        "libiconv-2.dll",
+        "libintl-8.dll",
+        "libpango-1.0-0.dll",
+        "libpangocairo-1.0-0.dll",
+        "libpangoft2-1.0-0.dll",
+        "libpangowin32-1.0-0.dll",
+        "libpixman-1-0.dll",
+        "libpng16-16.dll",
+        "librsvg-2-2.dll",
+        "libwinpthread-1.dll",
+        "libxml2-2.dll",
+        "zlib1.dll"
       ]
     },
     {
@@ -1500,7 +1534,16 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "SVG Converter Light.4DX"
+        "SVG Converter Light.4DX",
+        "libcairo-2.dll",
+        "libfontconfig-1.dll",
+        "libfreetype-6.dll",
+        "libiconv-2.dll",
+        "libjpeg-9.dll",
+        "libpixman-1-0.dll",
+        "libpng16-16.dll",
+        "libxml2-2.dll",
+        "zlib1.dll"
       ]
     },
     {
