@@ -2420,6 +2420,21 @@
       "files": [
         "datetime.exe"
       ]
+    },
+    {
+      "repository": "miyako/mesh",
+      "repository_id": "1464968533",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/mesh/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/mesh@1464968533:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "mesh-thumb.exe"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/mesh/.github/workflows/release.yml@refs/heads/main"
+      ]
     }
   ]
 }
