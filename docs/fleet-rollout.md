@@ -23,8 +23,8 @@ Last updated: 2026-12-14.
 | Batch 6 | 20 (set-application-icon … text-convert) enrolled (#23 merged) |
 | Batch 7 | 20 (tidy-html5 … xmlsec) enrolled (#24 merged) |
 | Batch 8 | 4 (xpdf, zint-v2, zip, zxing) enrolled (#26 merged) |
-| Hand-fix | 6 (hidapi, HL7, kiosk-v2, log-event, maddy, system-beep): contract tests edited by hand, patched, probed, policy entries in the hand-fix PR |
-| Next step | Merge the hand-fix PR (owner). That completes the T1 rollout. No more canaries (D2): each plugin's first real release is its check |
+| Hand-fix | 6 (hidapi, HL7, kiosk-v2, log-event, maddy, system-beep) enrolled (#27 merged); contract tests edited by hand |
+| Next step | T1 rollout complete: every T1 plugin is enrolled. No more canaries (D2): each plugin's first real release is its check. After a verified signed release, list the plugin on miyako.github.io (procedure step 6) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -449,3 +449,7 @@ repositories do.
   publishes with `gh release upload`; System Beep has the asset-name fix.
   Policy plan digest `67ee8689…03d9`, resulting policy `766c8b69…`.
   Remaining `todo`: none.
+- Hand-fix policy merged (#27; policy `766c8b69…` on main). Every T1
+  plugin is now in the policy and can sign; the T1 rollout is complete. Each plugin's
+  first real release is its check (D2), then it is listed on
+  miyako.github.io (procedure step 6).
