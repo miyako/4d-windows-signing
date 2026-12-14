@@ -827,5 +827,69 @@ class EntryLimitsTest(unittest.TestCase):
             service.policy_repository({**policy, "repositories": [entry]}, REPOSITORY)
 
 
+class LoadPolicyDuplicateRepositoryTest(unittest.TestCase):
+    def load(self, policy):
+        import copy
+
+        root = Path(__file__).resolve().parents[1]
+        base = service.load_policy(root / "policy" / "signing-policy.json")
+        candidate = copy.deepcopy(base)
+        candidate["repositories"] = policy
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "policy.json"
+            path.write_text(json.dumps(candidate, ensure_ascii=False), encoding="utf-8")
+            return service.load_policy(path)
+
+    def test_accepts_unique_entries(self):
+        entry = test_policy()["repositories"][0]
+        self.load([entry])
+
+    def test_rejects_duplicate_repository(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "lists miyako/shadow more than once"
+        ):
+            self.load([entry, entry])
+
+    def test_rejects_duplicate_repository_ignoring_case(self):
+        entry = test_policy()["repositories"][0]
+        variant = {**entry, "repository": "Miyako/Shadow"}
+        with self.assertRaisesRegex(
+            service.SigningError, "lists Miyako/Shadow more than once"
+        ):
+            self.load([entry, variant])
+
+    def test_rejects_duplicate_repository_id(self):
+        policy = test_policy()
+        other = {**policy["repositories"][0], "repository": "miyako/other"}
+        with self.assertRaisesRegex(
+            service.SigningError, "repository ID 1463546635 more than once"
+        ):
+            self.load([policy["repositories"][0], other])
+
+    def test_rejects_non_object_entry(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "repository entries must be objects"
+        ):
+            self.load([entry, "miyako/shadow"])
+
+    def test_rejects_missing_repository_name(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "entry name is invalid"
+        ):
+            self.load([{key: value for key, value in entry.items()
+                        if key != "repository"}])
+
+    def test_checked_in_policy_has_unique_repositories(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        names = [entry["repository"] for entry in policy["repositories"]]
+        self.assertEqual(len(names), len({name.casefold() for name in names}))
+        ids = [entry["repository_id"] for entry in policy["repositories"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
 if __name__ == "__main__":
     unittest.main()
