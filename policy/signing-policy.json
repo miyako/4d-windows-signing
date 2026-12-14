@@ -2613,6 +2613,22 @@
       "files": [
         "spooler-monitor.exe"
       ]
+    },
+    {
+      "repository": "miyako/dashboard",
+      "repository_id": "1456255037",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/dashboard/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/dashboard@1456255037:ref:refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/dashboard:ref:refs/heads/main",
+        "repo:miyako@1725068/dashboard@1456255037:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "dashboard.exe"
+      ]
     }
   ]
 }
