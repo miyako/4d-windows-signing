@@ -9,7 +9,14 @@ on:
 permissions: {}
 
 concurrency:
-  group: policy-check-${{ github.ref }}
+  # PRs supersede each other per-PR; pushes to main must never be cancelled
+  # (cancelling a main push turns a healthy policy check into a red X).
+  group: >-
+    ${{
+      github.event_name == 'pull_request'
+      && format('policy-check-pr-{0}', github.event.pull_request.number)
+      || format('policy-check-push-{0}', github.run_id)
+    }}
   cancel-in-progress: true
 
 jobs:
