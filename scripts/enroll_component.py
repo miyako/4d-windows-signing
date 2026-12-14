@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""Enroll committed-binary 4D components in central Windows signing.
+
+These components keep their Windows executables/DLLs in
+``<component>/Resources/bin/Windows`` and package them unchanged into
+``{repo}.zip``. Instead of rewriting the publish workflow, the caller signs the
+committed PE files in place and opens a pull request containing the signed
+binaries plus per-file signing evidence. The policy entry is created only after
+the repository's OIDC subject has been observed by the generated probe.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import directory_qualify as dq
+import enroll
+import signing_service as service
+
+ROOT = Path(__file__).resolve().parents[1]
+THIS_REPOSITORY = "miyako/4d-windows-signing"
+POLICY_PATH = "policy/signing-policy.json"
+SIGNING_WORKFLOW = ".github/workflows/windows-signing.yml"
+PROBE_WORKFLOW = ".github/workflows/windows-signing-subject-probe.yml"
+BRANCH_PREFIX = "windows-signing-enrollment-"
+POLICY_BRANCH_PREFIX = "windows-signing-policy-"
+
+
+def fail(message: str) -> None:
+    raise service.SigningError(message)
+
+
+def normalize_repository(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        fail("repository is required")
+    value = value.strip()
+    if "/" not in value:
+        value = f"miyako/{value}"
+    if not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", value):
+        fail("repository must be miyako/name or name")
+    return value
+
+
+def repository_info(repository: str) -> dict[str, Any]:
+    repo = enroll.get_repo(repository)
+    return {
+        "repository": repository,
+        "repository_id": str(repo["id"]),
+        "owner_id": str(repo["owner"]["id"]),
+        "default_branch": repo.get("default_branch", "main"),
+        "html_url": repo.get("html_url", f"https://github.com/{repository}"),
+    }
+
+
+def main_sha(repository: str) -> str:
+    sha = enroll.gh(f"repos/{repository}/branches/main").get("commit", {}).get("sha", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        fail(f"{repository}: invalid main commit")
+    return sha
+
+
+def component_files(repository: str, workdir: Path) -> dict[str, Any]:
+    """Return the PE files under */Resources/bin/Windows in the latest {repo}.zip."""
+    info = repository_info(repository)
+    release = dq.fetch_release(repository)
+    repo_name = repository.split("/", 1)[1]
+    asset_name = f"{repo_name}.zip"
+    asset = release["assets"].get(asset_name)
+    if asset is None:
+        fail(f"latest release has no {asset_name}")
+    archive, archive_sha, archive_size = dq.download_asset(
+        repository,
+        release["tag"],
+        asset_name,
+        workdir,
+        dq.DEFAULT_LIMITS["asset_bytes"],
+    )
+    inspection = dq.inspect_zip(archive, dq.DEFAULT_LIMITS)
+    if inspection["error"]:
+        fail(inspection["error"])
+
+    members = [
+        member
+        for member in inspection["windows"]
+        if "/Resources/bin/Windows/" in member
+    ]
+    if not members:
+        fail(f"{asset_name} has no PE members under Resources/bin/Windows")
+
+    tree = enroll.get_tree(repository, main_sha(repository))
+    blob_paths = {
+        item["path"]
+        for item in tree["tree"]
+        if item.get("type") == "blob"
+    }
+
+    mappings: list[dict[str, str]] = []
+    seen: dict[str, str] = {}
+    for member in sorted(members):
+        rel = member.split("/Resources/bin/Windows/", 1)[1]
+        basename = rel.rsplit("/", 1)[-1]
+        if not basename or basename in seen:
+            fail(f"ambiguous or missing basename for {member}")
+        suffix = f"/Resources/bin/Windows/{rel}"
+        sources = [path for path in blob_paths if path.endswith(suffix)]
+        if len(sources) != 1:
+            fail(
+                f"{member}: expected one repository source ending {suffix}, "
+                f"found {len(sources)}"
+            )
+        seen[basename] = member
+        mappings.append(
+            {
+                "member": member,
+                "rel": rel,
+                "basename": basename,
+                "source": sources[0],
+            }
+        )
+
+    return {
+        "repository": repository,
+        **info,
+        "release": {
+            "tag": release["tag"],
+            "asset": asset_name,
+            "asset_sha256": archive_sha,
+            "asset_size": archive_size,
+        },
+        "files": [item["basename"] for item in mappings],
+        "mappings": mappings,
+        "macos_members": len(inspection["macos"]),
+    }
+
+
+def _yaml_single(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def signing_workflow(repository: str, repository_id: str, mappings: list[dict[str, str]]) -> str:
+    stage_lines = "\n".join(
+        f'          cp -- "{item["source"]}" "unsigned/{item["basename"]}"'
+        for item in mappings
+    )
+    add_lines = "\n".join(
+        f'          git add -- "{item["source"]}" "{item["source"]}.signing-evidence.json"'
+        for item in mappings
+    )
+    sign_map = _yaml_single(json.dumps(mappings, ensure_ascii=False))
+    return f"""name: Windows signing (committed binaries)
+
+on:
+  workflow_dispatch:
+
+permissions: {{}}
+
+concurrency:
+  group: windows-signing-${{{{ github.ref }}}}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{{{ steps.unsigned.outputs.artifact-id }}}}
+      artifact-digest: ${{{{ steps.unsigned.outputs.artifact-digest }}}}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Stage exact policy PE files
+        run: |
+          set -euo pipefail
+          mkdir -p unsigned
+{stage_lines}
+      - name: Upload unsigned PE files
+        id: unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-unsigned-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}
+          path: unsigned
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  sign:
+    needs: stage
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: {service.SERVICE_WORKFLOW}{enroll.PIN}
+    with:
+      unsigned-artifact-id: ${{{{ needs.stage.outputs.artifact-id }}}}
+      unsigned-artifact-digest: ${{{{ needs.stage.outputs.artifact-digest }}}}
+
+  apply:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    env:
+      GH_TOKEN: ${{{{ github.token }}}}
+      SIGN_MAP: {sign_map}
+      UNSIGNED_ARTIFACT_ID: ${{{{ needs.stage.outputs.artifact-id }}}}
+      UNSIGNED_ARTIFACT_DIGEST: ${{{{ needs.stage.outputs.artifact-digest }}}}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{{{ needs.sign.outputs.signed-artifact-id }}}}
+          path: ${{{{ runner.temp }}}}/signed-artifact
+          merge-multiple: true
+      - name: Verify evidence and write signed binaries
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "signed-artifact"
+          evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
+          source = evidence.get("source") or {{}}
+          want = {{
+              "repository": {json.dumps(repository)},
+              "repository_id": {json.dumps(repository_id)},
+              "owner_id": "1725068",
+              "ref": "refs/heads/main",
+              "event": "workflow_dispatch",
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "artifact_id": os.environ["UNSIGNED_ARTIFACT_ID"],
+          }}
+          bad = [k for k, v in want.items() if str(source.get(k)) != v]
+          digest = os.environ["UNSIGNED_ARTIFACT_DIGEST"].removeprefix("sha256:")
+          if bad or str(source.get("artifact_sha256", "")).removeprefix("sha256:") != digest:
+              raise SystemExit(f"signing evidence does not match this run: {{bad or ['artifact_sha256']}}")
+          files = {{item.get("path"): item for item in evidence.get("files", [])}}
+          mappings = json.loads(os.environ["SIGN_MAP"])
+          expected = {{item["basename"] for item in mappings}}
+          if set(files) != expected:
+              raise SystemExit(f"evidence files mismatch: {{sorted(files)}}")
+          for item in mappings:
+              policy = item["basename"]
+              record = files[policy]
+              sig = record.get("signature") or {{}}
+              if (sig.get("valid") is not True or sig.get("timestamped") is not True
+                      or record.get("original_sha256") == record.get("signed_sha256")):
+                  raise SystemExit(f"{{policy}} signature evidence is incomplete")
+              signed = root / "signed" / policy
+              original = root / "original" / policy
+              if not signed.is_file() or not original.is_file():
+                  raise SystemExit(f"missing signed payload for {{policy}}")
+              if hashlib.sha256(signed.read_bytes()).hexdigest() != record["signed_sha256"]:
+                  raise SystemExit(f"{{policy}} signed hash mismatch")
+              if hashlib.sha256(original.read_bytes()).hexdigest() != record["original_sha256"]:
+                  raise SystemExit(f"{{policy}} original hash mismatch")
+              target = Path(item["source"])
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(signed, target)
+              per_file = dict(evidence)
+              per_file["files"] = [record]
+              Path(str(target) + ".signing-evidence.json").write_text(
+                  json.dumps(per_file, indent=2) + "\\n", encoding="utf-8")
+          print("Wrote signed binaries and evidence:", ", ".join(sorted(expected)))
+          PY
+      - name: Open signed-binary pull request
+        env:
+          BRANCH: signed-windows-${{{{ github.run_id }}}}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${{{{ env.BRANCH }}}}"
+{add_lines}
+          git diff --cached --quiet && {{ echo "No signed binary changes."; exit 0; }}
+          git commit -m "Sign committed Windows binaries"
+          git push origin "HEAD:${{{{ env.BRANCH }}}}"
+          gh pr create --repo {json.dumps(repository)} --head "${{{{ env.BRANCH }}}}" \\
+            --title "Sign committed Windows binaries" \\
+            --body "Signs the committed Windows PE files through miyako/4d-windows-signing and records per-file Authenticode evidence. Merge before the next publish so {repository.split('/')[-1]}.zip ships signed binaries."
+"""
+
+
+def caller(repository: str, apply: bool) -> dict[str, Any]:
+    repository = normalize_repository(repository)
+    info = repository_info(repository)
+    with tempfile.TemporaryDirectory(prefix="enroll-component-") as tmp:
+        plan = component_files(repository, Path(tmp))
+    plan["policy_entry_draft"] = {
+        "repository": repository,
+        "repository_id": info["repository_id"],
+        "owner_id": info["owner_id"],
+        "caller_workflow_ref": f"{repository}/{SIGNING_WORKFLOW}@refs/heads/main",
+        "oidc_subject": "<observed by windows-signing-subject-probe.yml>",
+        "ref": "refs/heads/main",
+        "event": "workflow_dispatch",
+        "files": plan["files"],
+    }
+    if not apply:
+        return plan
+
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        fail("GH_TOKEN or GITHUB_TOKEN is required to create the caller pull request")
+    sha = main_sha(repository)
+    branch = BRANCH_PREFIX + enroll.digest((sha + json.dumps(plan["files"])).encode())[:16]
+    work = Path(tempfile.mkdtemp(prefix="enroll-caller-"))
+    try:
+        clone = work / repository.split("/")[1]
+        subprocess.run(
+            ["git", "clone", "--depth", "1", "--branch", "main",
+             f"https://x-access-token:{token}@github.com/{repository}.git", str(clone)],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        subprocess.run(["git", "checkout", "-b", branch], cwd=clone, check=True)
+        workflows = clone / ".github" / "workflows"
+        workflows.mkdir(parents=True, exist_ok=True)
+        (workflows / "windows-signing.yml").write_text(
+            signing_workflow(repository, info["repository_id"], plan["mappings"]),
+            encoding="utf-8",
+        )
+        (workflows / "windows-signing-subject-probe.yml").write_text(
+            enroll.probe_workflow(repository, info["repository_id"]), encoding="utf-8"
+        )
+        subprocess.run(
+            ["git", "add", ".github/workflows/windows-signing.yml",
+             ".github/workflows/windows-signing-subject-probe.yml"],
+            cwd=clone, check=True,
+        )
+        subprocess.run(
+            ["git", "-c", "user.name=github-actions[bot]",
+             "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+             "commit", "-m", "Add committed-binary Windows signing caller"],
+            cwd=clone, check=True,
+        )
+        subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], cwd=clone, check=True)
+        pr = subprocess.run(
+            ["gh", "pr", "create", "--repo", repository, "--head", branch,
+             "--title", "Add committed-binary Windows signing caller",
+             "--body", (
+                 "Adds a manual `windows-signing.yml` that signs the committed "
+                 "`Resources/bin/Windows` PE files through miyako/4d-windows-signing "
+                 "and opens a follow-up PR with the signed binaries and evidence, "
+                 "plus the non-signing OIDC subject probe required for enrollment.\n\n"
+                 "Merge this first, dispatch the probe on main, then run "
+                 "`enroll-component` with stage=policy."
+             )],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        plan["pull_request"] = pr.stdout.strip()
+        plan["branch"] = branch
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return plan
+
+
+def latest_probe_run(repository: str) -> tuple[str, str]:
+    repository_info(repository)
+    runs = enroll.gh(
+        f"repos/{repository}/actions/workflows/windows-signing-subject-probe.yml/runs"
+        "?status=success&per_page=1"
+    )
+    entries = runs.get("workflow_runs") or []
+    if not entries:
+        fail(f"{repository}: no successful subject probe run found; dispatch the probe first")
+    run = entries[0]
+    return str(run["id"]), str(run.get("run_attempt", "1"))
+
+
+def policy(repository: str, probe_run_id: str | None, apply: bool) -> dict[str, Any]:
+    repository = normalize_repository(repository)
+    info = repository_info(repository)
+    policy_data = service.load_policy(ROOT / POLICY_PATH)
+    if any(entry.get("repository") == repository for entry in policy_data["repositories"]):
+        fail(f"{repository} is already enrolled in the central signing policy")
+
+    if probe_run_id is None:
+        run_id, attempt = latest_probe_run(repository)
+    else:
+        run = enroll.gh(f"repos/{repository}/actions/runs/{probe_run_id}")
+        run_id, attempt = str(run["id"]), str(run.get("run_attempt", "1"))
+    evidence = enroll.collect_probe_evidence(repository, info["repository_id"], run_id, attempt)
+
+    with tempfile.TemporaryDirectory(prefix="enroll-component-") as tmp:
+        plan = component_files(repository, Path(tmp))
+    entry = {
+        "repository": repository,
+        "repository_id": info["repository_id"],
+        "owner_id": info["owner_id"],
+        "caller_workflow_ref": f"{repository}/{SIGNING_WORKFLOW}@refs/heads/main",
+        "oidc_subject": evidence["observed_subject"],
+        "ref": "refs/heads/main",
+        "event": "workflow_dispatch",
+        "files": plan["files"],
+    }
+    service.policy_repository({"repositories": [entry]}, repository)
+    result = {
+        "repository": repository,
+        "probe_evidence": evidence,
+        "entry": entry,
+        "files": plan["files"],
+        "mappings": plan["mappings"],
+    }
+    if not apply:
+        return result
+
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        fail("GH_TOKEN or GITHUB_TOKEN is required to create the policy pull request")
+
+    updated = json.loads((ROOT / POLICY_PATH).read_text(encoding="utf-8"))
+    updated["repositories"].append(entry)
+    new_content = enroll.policy_content(updated)
+    # Validate the exact bytes we are about to publish.
+    with tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False) as handle:
+        handle.write(new_content)
+        candidate = Path(handle.name)
+    try:
+        service.load_policy(candidate)
+    finally:
+        candidate.unlink(missing_ok=True)
+
+    sha = main_sha(THIS_REPOSITORY)
+    branch = POLICY_BRANCH_PREFIX + enroll.digest(
+        (repository + evidence["observed_subject"]).encode()
+    )[:16]
+    existing = enroll.gh(f"repos/{THIS_REPOSITORY}/git/matching-refs/heads/{branch}")
+    if not any(ref.get("ref") == f"refs/heads/{branch}" for ref in existing):
+        enroll.gh(
+            f"repos/{THIS_REPOSITORY}/git/refs", "POST",
+            {"ref": f"refs/heads/{branch}", "sha": sha},
+        )
+    current = enroll.gh(
+        f"repos/{THIS_REPOSITORY}/contents/{POLICY_PATH}?ref={branch}"
+    )
+    enroll.gh(
+        f"repos/{THIS_REPOSITORY}/contents/{POLICY_PATH}", "PUT",
+        {
+            "message": f"Enroll {repository} for committed-binary Windows signing",
+            "content": base64.b64encode(new_content).decode("ascii"),
+            "branch": branch,
+            "sha": current["sha"],
+        },
+    )
+    pr = subprocess.run(
+        ["gh", "pr", "create", "--repo", THIS_REPOSITORY, "--head", branch,
+         "--title", f"Enroll {repository} for Windows signing",
+         "--body", (
+             f"Adds the central signing policy entry for `{repository}` after the "
+             "observed OIDC subject probe.\n\n"
+             f"- caller: `{entry['caller_workflow_ref']}`\n"
+             f"- subject: `{entry['oidc_subject']}`\n"
+             f"- files: {', '.join(f'`{name}`' for name in entry['files'])}\n\n"
+             f"Probe evidence: {evidence['run_url']}\n\n"
+             "Merge only after the caller PR is on main and the probe run is green."
+         )],
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    result["pull_request"] = pr.stdout.strip()
+    result["branch"] = branch
+    return result
+
+
+def sign(repository: str) -> dict[str, Any]:
+    repository = normalize_repository(repository)
+    repository_info(repository)
+    result = subprocess.run(
+        ["gh", "workflow", "run", "windows-signing.yml", "--repo", repository, "--ref", "main"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    return {
+        "repository": repository,
+        "dispatched": result.returncode == 0,
+        "output": (result.stdout + result.stderr).strip(),
+        "next": (
+            "Dispatch https://github.com/" + repository
+            + "/actions/workflows/windows-signing.yml manually if the token cannot dispatch workflows."
+        ),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    inspect_cmd = commands.add_parser("inspect", help="inspect a committed-binary component")
+    inspect_cmd.add_argument("repository")
+    inspect_cmd.add_argument("--workdir")
+
+    caller_cmd = commands.add_parser("caller", help="create the signing caller PR in the target repo")
+    caller_cmd.add_argument("repository")
+    caller_cmd.add_argument("--apply", action="store_true")
+
+    policy_cmd = commands.add_parser("policy", help="create the central policy PR after a probe")
+    policy_cmd.add_argument("repository")
+    policy_cmd.add_argument("--probe-run-id")
+    policy_cmd.add_argument("--apply", action="store_true")
+
+    sign_cmd = commands.add_parser("sign", help="dispatch the target repo signing workflow")
+    sign_cmd.add_argument("repository")
+
+    args = parser.parse_args()
+    try:
+        if args.command == "inspect":
+            repository = normalize_repository(args.repository)
+            if args.workdir:
+                workdir = Path(args.workdir)
+                workdir.mkdir(parents=True, exist_ok=True)
+            else:
+                workdir = Path(tempfile.mkdtemp(prefix="enroll-inspect-"))
+            print(json.dumps(component_files(repository, workdir), indent=2, ensure_ascii=False))
+        elif args.command == "caller":
+            print(json.dumps(caller(args.repository, args.apply), indent=2, ensure_ascii=False))
+        elif args.command == "policy":
+            print(json.dumps(policy(args.repository, args.probe_run_id, args.apply), indent=2, ensure_ascii=False))
+        elif args.command == "sign":
+            print(json.dumps(sign(args.repository), indent=2, ensure_ascii=False))
+        return 0
+    except Exception as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
