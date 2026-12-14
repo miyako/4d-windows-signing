@@ -46,7 +46,7 @@ normal mode: a qualified, unlisted repository gets a pull request automatically.
 - When `check_macos` is enabled, Mach-O members under `bin/macOS/` in the same
   ZIP are verified with `codesign --verify --strict`, the Developer ID chain,
   configured Team ID/authority, hardened runtime flag and secure timestamp. The
-  expected identity is `macos_identity` in `policy/directory-candidates.json`.
+  expected identity is `macos_identity` in `policy/directory.json`.
   Stapler/spctl results are recorded but do not fail the check for standalone
   Mach-O files.
 

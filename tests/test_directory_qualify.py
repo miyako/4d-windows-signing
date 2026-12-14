@@ -357,109 +357,6 @@ class ZipMemberTest(unittest.TestCase):
                 qualify.read_zip_member(archive, "plugin.exe", self.limits)
 
 
-class CandidateConfigTest(unittest.TestCase):
-    def config(self):
-        return {
-            "schema_version": 2,
-            "directory": {
-                "repository": "miyako/miyako.github.io",
-                "branch": "master",
-                "file": "src/data/projects.ts",
-            },
-            "windows": {"root_ca_url": "https://example.com/root.crt"},
-            "candidates": [
-                {
-                    "repository": "owner/repo",
-                    "project": {
-                        "name": "Example",
-                        "description": "Example project.",
-                        "category": "Component",
-                        "tags": ["example", "test"],
-                        "language": "Rust",
-                    },
-                    "release_assets": {
-                        "windows": {"asset": "win.zip", "member": "plugin.exe"},
-                        "macos": {"asset": "mac.zip", "member": "plugin"},
-                        "package": {
-                            "asset": "repo.zip",
-                            "windows_member": "p/plugin.exe",
-                            "macos_member": "p/plugin",
-                        },
-                    },
-                    "macos_identity": {
-                        "authority": "Developer ID Application: Example (ABCDE12345)",
-                        "team_id": "ABCDE12345",
-                    },
-                }
-            ],
-        }
-
-    def load(self, data):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "candidates.json"
-            path.write_text(json.dumps(data))
-            with patch.object(qualify, "CANDIDATES_FILE", path):
-                return qualify.load_candidates(policy())
-
-    def test_valid_candidate(self):
-        result = self.load(self.config())
-        candidate = result["candidates"][0]
-        self.assertEqual(candidate["repository"], "owner/repo")
-        self.assertEqual(candidate["project"]["name"], "Example")
-        self.assertEqual(candidate["limits"], qualify.DEFAULT_LIMITS)
-        self.assertEqual(
-            result["directory"]["repository"], "miyako/miyako.github.io"
-        )
-
-    def test_unapproved_repository_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["repository"] = "owner/other"
-        with self.assertRaisesRegex(qualify.QualifyError, "not authorized"):
-            self.load(data)
-
-    def test_webapp_category_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["project"]["category"] = "Webapp"
-        with self.assertRaisesRegex(qualify.QualifyError, "Plugin or Component"):
-            self.load(data)
-
-    def test_project_description_is_required(self):
-        data = self.config()
-        del data["candidates"][0]["project"]["description"]
-        with self.assertRaisesRegex(qualify.QualifyError, "project.description"):
-            self.load(data)
-
-    def test_multiline_project_text_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["project"]["description"] = "two\nlines"
-        with self.assertRaisesRegex(qualify.QualifyError, "single line"):
-            self.load(data)
-
-    def test_unknown_candidate_field_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["title"] = "Old"
-        with self.assertRaisesRegex(qualify.QualifyError, "unknown fields"):
-            self.load(data)
-
-    def test_package_is_optional(self):
-        data = self.config()
-        del data["candidates"][0]["release_assets"]["package"]
-        result = self.load(data)
-        self.assertIsNone(result["candidates"][0]["release_assets"]["package"])
-
-    def test_glob_asset_name_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["release_assets"]["windows"]["asset"] = "*.zip"
-        with self.assertRaisesRegex(qualify.QualifyError, "exact release asset"):
-            self.load(data)
-
-    def test_unsafe_member_path_is_rejected(self):
-        data = self.config()
-        data["candidates"][0]["release_assets"]["package"]["windows_member"] = "../x.exe"
-        with self.assertRaisesRegex(qualify.QualifyError, "inside the archive"):
-            self.load(data)
-
-
 class ProjectsUpdateTest(unittest.TestCase):
     HEADER = "export const projects: Project[] = [\n"
     FOOTER = "];\n\nexport const projectCountByCategory = Object.fromEntries([]);\n"
@@ -558,7 +455,7 @@ class ProjectsUpdateTest(unittest.TestCase):
 
 
 class DirectoryConfigTest(unittest.TestCase):
-    def test_load_directory_config_allows_empty_candidates(self):
+    def test_load_directory_config(self):
         data = {
             "schema_version": 2,
             "directory": {
@@ -571,12 +468,11 @@ class DirectoryConfigTest(unittest.TestCase):
                 "authority": "Developer ID Application: Example (ABCDE12345)",
                 "team_id": "ABCDE12345",
             },
-            "candidates": [],
         }
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "candidates.json"
+            path = Path(directory) / "directory.json"
             path.write_text(json.dumps(data))
-            with patch.object(qualify, "CANDIDATES_FILE", path):
+            with patch.object(qualify, "DIRECTORY_FILE", path):
                 result = qualify.load_directory_config()
         self.assertEqual(result["directory"]["repository"], "miyako/miyako.github.io")
         self.assertEqual(result["macos_identity"]["team_id"], "ABCDE12345")
@@ -763,70 +659,6 @@ class DiscoveryZipTest(unittest.TestCase):
             inspection["evidence"], ["plugin.exe.signing-evidence.json"]
         )
         self.assertIsNone(inspection["error"])
-
-
-class DiscoverySelectionTest(unittest.TestCase):
-    def inspections(self):
-        return {
-            "windows.zip": {
-                "windows": ["cli.exe"],
-                "macos": [],
-                "evidence": ["cli.exe.signing-evidence.json"],
-                "warnings": [],
-                "error": None,
-            },
-            "macos.zip": {
-                "windows": [],
-                "macos": ["cli"],
-                "evidence": [],
-                "warnings": [],
-                "error": None,
-            },
-            "package.zip": {
-                "windows": ["package/bin/cli.exe"],
-                "macos": ["package/bin/cli"],
-                "evidence": [],
-                "warnings": [],
-                "error": None,
-            },
-        }
-
-    def test_selects_unique_members_and_package(self):
-        selection = qualify.select_discovery(self.inspections())
-        self.assertEqual(selection["windows"], ("windows.zip", "cli.exe"))
-        self.assertEqual(selection["macos"], ("macos.zip", "cli"))
-        self.assertEqual(
-            selection["evidence_member"], "cli.exe.signing-evidence.json"
-        )
-        self.assertEqual(
-            selection["package"],
-            ("package.zip", "package/bin/cli.exe", "package/bin/cli"),
-        )
-        self.assertEqual(selection["warnings"], [])
-
-    def test_multiple_windows_members_are_not_guessed(self):
-        inspections = self.inspections()
-        inspections["windows.zip"]["windows"].append("helper.dll")
-        selection = qualify.select_discovery(inspections)
-        self.assertIsNone(selection["windows"])
-        self.assertTrue(
-            any("multiple Windows" in warning for warning in selection["warnings"])
-        )
-
-    def test_multiple_mixed_archives_are_not_a_package(self):
-        inspections = self.inspections()
-        inspections["other.zip"] = {
-            "windows": ["other.exe"],
-            "macos": ["other"],
-            "evidence": [],
-            "warnings": [],
-            "error": None,
-        }
-        selection = qualify.select_discovery(inspections)
-        self.assertIsNone(selection["package"])
-        self.assertTrue(
-            any("multiple ZIPs" in warning for warning in selection["warnings"])
-        )
 
 
 class DiscoveryProjectTest(unittest.TestCase):
