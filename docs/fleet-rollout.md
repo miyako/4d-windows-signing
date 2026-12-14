@@ -537,11 +537,16 @@ repositories do.
   Canary on `v1.0.1` ([run 49242514563](https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49242514563))
   built, signed and verified `PDFio.4DX`; no linker warnings. Publishing
   release not yet dispatched.
-- speech-synthesizer: not enrolled. Its default branch is `master`, and the
-  Entra FIC (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and
-  `enroll.py` all require `refs/heads/main`. The owner approved renaming it
-  to `main`; the rename has to be done in the repository settings (the
-  session proxy refuses the branch-rename API). Its workflows (the same
-  tag-input `release.yml` with `SRC_DIR: "Speech Synthesizer"`,
-  `bump-version.yml`, the probe, and `ownership-regressions.yml` moved to
-  `main`) are committed locally and pushed after the rename.
+- speech-synthesizer: its default branch was `master`, and the Entra FIC
+  (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and `enroll.py`
+  all require `refs/heads/main`, so the owner renamed it to `main`.
+  speech-synthesizer `74acfc6` adds the tag-input `release.yml` (`SRC_DIR`
+  and `BASE_DIR` under `"Speech Synthesizer/"`, `MACOS_DEPLOYMENT_TARGET`
+  11.5 as in the Xcode target), `bump-version.yml` (version only in
+  `Info.plist`) and the probe, and moves `ownership-regressions.yml` to
+  `main`. The Windows link uses only static `jsoncpp.lib` (ordinary COFF
+  objects, no `/GL`), so `Speech Synthesizer.4DX` is the only PE file.
+  Probe ([run 49243890575](https://github.com/miyako/4d-plugin-speech-synthesizer/actions/runs/49243890575)):
+  legacy subject `repo:miyako/4d-plugin-speech-synthesizer:ref:refs/heads/main`.
+  Policy entry (`release.yml@refs/heads/main`, `Speech Synthesizer.4DX`)
+  applied with plan digest `8de882dd…7fd5`, resulting policy `bcf6e8f6…72dc`.

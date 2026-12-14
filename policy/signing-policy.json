@@ -1962,6 +1962,18 @@
       "files": [
         "PDFio.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-speech-synthesizer",
+      "repository_id": "26372470",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-speech-synthesizer/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-speech-synthesizer:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Speech Synthesizer.4DX"
+      ]
     }
   ]
 }
