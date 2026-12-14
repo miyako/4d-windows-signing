@@ -33,7 +33,7 @@ env:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: ${{ github.event.inputs.check_macos == 'true' && 'macos-latest' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     outputs:
       already-listed: ${{ steps.check.outputs.already-listed }}
@@ -43,6 +43,13 @@ jobs:
           persist-credentials: false
 
       - name: Install osslsigncode
+        if: ${{ github.event.inputs.check_macos != 'true' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osslsigncode
+
+      - name: Install osslsigncode (macOS)
+        if: ${{ github.event.inputs.check_macos == 'true' }}
         run: brew install osslsigncode
 
       - name: Check release signatures
