@@ -1,4 +1,4 @@
-name: Enroll a committed-binary component
+name: Enroll a component
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       stage:
-        description: "caller creates the target-repo signing PR and the central policy PR; policy creates only the policy PR; sign dispatches the target signing workflow"
+        description: "caller creates the target-repo signing PR and the central policy PR for committed-binary components; policy creates only the policy PR (auto-detects CLI-built components that ship their own pinned callers); sign dispatches the target signing workflow"
         required: true
         type: choice
         options: [caller, policy, sign]

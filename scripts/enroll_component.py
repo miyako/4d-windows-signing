@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""Enroll committed-binary 4D components in central Windows signing.
+"""Enroll 4D components in central Windows signing.
 
-These components keep their Windows executables/DLLs in
+Two component models are supported:
+
+Committed-binary components keep their Windows executables/DLLs in
 ``<component>/Resources/bin/Windows`` and package them unchanged into
 ``{repo}.zip``. Instead of rewriting the publish workflow, the caller signs the
 committed PE files in place and opens a pull request containing the signed
-binaries plus per-file signing evidence. The policy entry accepts both known
-OIDC subject formats (legacy and immutable), so no subject probe is required.
+binaries plus per-file signing evidence.
+
+CLI-built components (the 4D component template model) build their Windows
+executable in CI and ship their own ``windows-signing.yml`` canary and a
+``publish.yml`` sign job, both pinned to the exact central service commit.
+Enrollment is then a policy-only change mirroring those existing callers; no
+caller workflow is generated. The policy entry accepts both known OIDC subject
+formats (legacy and immutable), so no subject probe is required.
 """
 
 from __future__ import annotations
@@ -71,6 +79,80 @@ def main_sha(repository: str) -> str:
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         fail(f"{repository}: invalid main commit")
     return sha
+
+
+def main_tree_paths(repository: str) -> set[str]:
+    tree = enroll.get_tree(repository, main_sha(repository))
+    return {item["path"] for item in tree["tree"] if item.get("type") == "blob"}
+
+
+def cli_built_callers_present(repository: str) -> bool:
+    """True when the repository ships its own service-pinned caller workflows.
+
+    A 4D component template destination carries a manual main-only
+    ``windows-signing.yml`` canary and a ``publish.yml`` sign job on main; both
+    call the central service at the exact required commit. Such repositories
+    build their Windows CLI in CI, so committed-binary enrollment cannot apply.
+    """
+    paths = main_tree_paths(repository)
+    return SIGNING_WORKFLOW in paths and PUBLISH_WORKFLOW in paths
+
+
+def _main_file_text(repository: str, path: str) -> str:
+    item = enroll.gh(f"repos/{repository}/contents/{path}?ref=main")
+    content = item.get("content") or ""
+    if item.get("encoding") != "base64" or not content:
+        fail(f"{repository}: cannot read {path} on main")
+    return base64.b64decode(content).decode("utf-8", "replace")
+
+
+def cli_component_plan(repository: str, info: dict[str, Any]) -> dict[str, Any]:
+    """Plan a policy-only enrollment for a repository that builds its own CLI."""
+    repository = info["repository"]
+    paths = main_tree_paths(repository)
+    missing = [
+        path for path in (SIGNING_WORKFLOW, PUBLISH_WORKFLOW, "template.json")
+        if path not in paths
+    ]
+    if missing:
+        fail(f"{repository}: CLI-built enrollment requires {', '.join(missing)} on main")
+    for path in (SIGNING_WORKFLOW, PUBLISH_WORKFLOW):
+        if f"@{enroll.PIN}" not in _main_file_text(repository, path):
+            fail(
+                f"{repository}: {path} does not pin the central signing service "
+                f"at @{enroll.PIN}"
+            )
+    template = json.loads(_main_file_text(repository, "template.json"))
+    name = repository.split("/", 1)[1]
+    cli = template.get("cli")
+    if (
+        template.get("repository") != name
+        or template.get("initialized") is not True
+        or not isinstance(cli, str)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", cli)
+    ):
+        fail(f"{repository}: template.json does not declare a matching initialized CLI")
+    executable = f"{cli}.exe"
+    entry = {
+        "repository": repository,
+        "repository_id": info["repository_id"],
+        "owner_id": info["owner_id"],
+        "caller_workflow_ref": f"{repository}/{SIGNING_WORKFLOW}@refs/heads/main",
+        "additional_caller_workflow_refs": [
+            f"{repository}/{PUBLISH_WORKFLOW}@refs/heads/main"
+        ],
+        "oidc_subjects": subject_candidates(info),
+        "ref": "refs/heads/main",
+        "event": "workflow_dispatch",
+        "files": [executable],
+    }
+    service.policy_repository({"repositories": [entry]}, repository)
+    return {
+        "repository": repository,
+        "mode": "cli-built",
+        "entry": entry,
+        "files": [executable],
+    }
 
 
 def component_files(repository: str, workdir: Path) -> dict[str, Any]:
@@ -368,6 +450,12 @@ def caller(repository: str, apply: bool) -> dict[str, Any]:
     repository = normalize_repository(repository)
     info = repository_info(repository)
     repository = info["repository"]
+    if cli_built_callers_present(repository):
+        fail(
+            f"{repository} already ships its own windows-signing.yml caller "
+            "(CLI-built component); enroll it with the policy stage, then "
+            "dispatch stage=sign"
+        )
     with tempfile.TemporaryDirectory(prefix="enroll-component-") as tmp:
         plan = component_files(repository, Path(tmp))
     plan["policy_entry_draft"] = {
@@ -454,6 +542,9 @@ def policy_plan(repository: str) -> dict[str, Any]:
     if any(entry.get("repository") == repository for entry in policy_data["repositories"]):
         fail(f"{repository} is already enrolled in the central signing policy")
 
+    if cli_built_callers_present(repository):
+        return cli_component_plan(repository, info)
+
     with tempfile.TemporaryDirectory(prefix="enroll-component-") as tmp:
         plan = component_files(repository, Path(tmp))
     entry = {
@@ -469,6 +560,7 @@ def policy_plan(repository: str) -> dict[str, Any]:
     service.policy_repository({"repositories": [entry]}, repository)
     return {
         "repository": repository,
+        "mode": "committed-binary",
         "entry": entry,
         "files": plan["files"],
         "mappings": plan["mappings"],
@@ -482,6 +574,7 @@ def open_policy_pr(repository: str, plan: dict[str, Any]) -> str:
         fail("GH_TOKEN or GITHUB_TOKEN is required to create the policy pull request")
 
     entry = plan["policy_entry_draft"] if "policy_entry_draft" in plan else plan["entry"]
+    cli_built = plan.get("mode") == "cli-built" or "additional_caller_workflow_refs" in entry
     service.policy_repository({"repositories": [entry]}, repository)
     updated = json.loads((ROOT / POLICY_PATH).read_text(encoding="utf-8"))
     if any(item.get("repository") == repository for item in updated["repositories"]):
@@ -510,27 +603,43 @@ def open_policy_pr(repository: str, plan: dict[str, Any]) -> str:
     current = enroll.gh(
         f"repos/{THIS_REPOSITORY}/contents/{POLICY_PATH}?ref={branch}"
     )
+    commit_message = (
+        f"Enroll {repository} for Windows signing"
+        if cli_built
+        else f"Enroll {repository} for committed-binary Windows signing"
+    )
     enroll.gh(
         f"repos/{THIS_REPOSITORY}/contents/{POLICY_PATH}", "PUT",
         {
-            "message": f"Enroll {repository} for committed-binary Windows signing",
+            "message": commit_message,
             "content": base64.b64encode(new_content).decode("ascii"),
             "branch": branch,
             "sha": current["sha"],
         },
     )
     subjects = ", ".join(f"`{subject}`" for subject in entry["oidc_subjects"])
+    next_step = (
+        "The repository ships its own caller workflows (the canary "
+        "`windows-signing.yml` and the `publish.yml` sign job), both pinned to "
+        "this service. Merge, then dispatch the target repository's "
+        "`windows-signing.yml` (stage=sign) to observe the live subject."
+        if cli_built
+        else "Merge together with the caller PR in the target repository."
+    )
     pr = subprocess.run(
         ["gh", "pr", "create", "--repo", THIS_REPOSITORY, "--head", branch,
          "--title", f"Enroll {repository} for Windows signing",
          "--body", (
              f"Adds the central signing policy entry for `{repository}`.\n\n"
              f"- caller: `{entry['caller_workflow_ref']}`\n"
-             f"- subjects: {subjects}\n"
+             + (
+                 f"- additional callers: {', '.join(f'`{ref}`' for ref in entry['additional_caller_workflow_refs'])}\n"
+                 if cli_built else ""
+             )
+             + f"- subjects: {subjects}\n"
              f"- files: {', '.join(f'`{name}`' for name in entry['files'])}\n\n"
              "The entry accepts both GitHub OIDC subject formats, so no subject "
-             "probe is required. Merge together with the caller PR in the target "
-             "repository."
+             f"probe is required. {next_step}"
          )],
         check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
