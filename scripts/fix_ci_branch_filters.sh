@@ -13,13 +13,19 @@ here="$(cd "$(dirname "$0")" && pwd)"
 apply=false
 if [[ "${1:-}" == "--apply" ]]; then apply=true; shift; fi
 if [[ "${1:-}" == "--inventory" ]]; then
-  mapfile -t repos < <(awk -F'\t' '$12 ~ /CI workflow branch filter names master: run/ {print $1}' "$here/../docs/fleet-inventory.tsv")
+  # No mapfile: macOS ships bash 3.2.
+  repos=()
+  while IFS= read -r line; do repos+=("$line"); done \
+    < <(awk -F'\t' '$12 ~ /CI workflow branch filter names master: run/ {print $1}' "$here/../docs/fleet-inventory.tsv")
 else
   repos=("$@")
 fi
+if [[ ${#repos[@]} -eq 0 ]]; then echo "no repositories given" >&2; exit 2; fi
+echo "${#repos[@]} repositories"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 status=0
+pushed=0
 for repo in "${repos[@]}"; do
   dir="$work/${repo#*/}"
   if ! git clone -q --depth 1 "https://github.com/$repo" "$dir"; then
@@ -37,9 +43,10 @@ for repo in "${repos[@]}"; do
 
 $COMMIT_TRAILER}"
   if git -C "$dir" -c push.negotiate=true push -q origin main; then
-    echo "pushed  $repo: $files"
+    echo "pushed  $repo: $files"; pushed=$((pushed+1))
   else
     echo "FAILED  $repo: push"; status=1
   fi
 done
+echo "pushed $pushed of ${#repos[@]}"
 exit $status

@@ -236,3 +236,8 @@ repositories do.
   direct commits, in 9 of 52 repositories (trash, capture-v2, cpp-markdown,
   crc32, data-matrix, devices, diff-match-patch, discount, dpi-util). Push CI
   runs were confirmed to start on `main`.
+* 2026-12-14 – The owner re-ran both scripts. `4d-plugin-svg-converter` now has
+  only `main` (and its audit branch): done. The CI fixer pushed nothing because
+  it used `mapfile`, which macOS's bash 3.2 lacks. It is now bash 3.2
+  compatible and prints a pushed count. 43 repositories still need
+  `scripts/fix_ci_branch_filters.sh --apply --inventory`.
