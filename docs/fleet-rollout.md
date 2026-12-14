@@ -495,7 +495,7 @@ repositories do.
   Authenticode provenance). Probe: immutable subject
   `repo:miyako@1725068/4d-plugin-splitter@1446790900:ref:refs/heads/main`.
   Policy entry (`build.yml@refs/heads/main`, `Splitter.4DX`) applied with
-  plan digest `de8add3e…4410`, resulting policy `54c7eaf3…`. The other 7 T3
+  plan digest `0f92200c…c99d`, resulting policy `447b9a0f…` (replanned on top of the quickdraw entry from #36). The other 7 T3
   repositories: `template` is not a plugin; `document-converter`, `mdb`
   and `ultralight` are macOS-only; `speech-synthesizer`, `pdf-metadata` and
   `source-highlight` have no build or release workflow.
