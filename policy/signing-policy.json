@@ -1940,6 +1940,18 @@
       ]
     },
     {
+      "repository": "miyako/quickdraw-cli",
+      "repository_id": "1455916336",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/quickdraw-cli/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/quickdraw-cli@1455916336:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "quickdraw.exe"
+      ]
+    },
+    {
       "repository": "miyako/4d-plugin-splitter",
       "repository_id": "1446790900",
       "owner_id": "1725068",
