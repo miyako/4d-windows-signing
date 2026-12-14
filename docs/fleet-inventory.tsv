@@ -199,7 +199,7 @@ miyako/4d-plugin-packages	36448432	master	public	2026-11-10	NA-no-windows-releas
 miyako/4d-plugin-pacparser	116802983	main	public	2026-11-09	T2-multi-or-dir			review			upload: ${{ runner.temp }}/winbin/
 miyako/4d-plugin-pdf-document-attributes	106796244	master	public	2017-10-19	X-archived			n/a			
 miyako/4d-plugin-pdf-kit	5550922	master	public	2026-11-18	NA-no-windows-release			n/a			
-miyako/4d-plugin-pdf-metadata	640611532	main	public	2023-05-15	T3-no-release-workflow	tag-input	PDFio.4DX	enrolling	repo:miyako/4d-plugin-pdf-metadata:ref:refs/heads/main	https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49240561599	T3: new release.yml + bump-version.yml (sources in pdfio/) at 705232c
+miyako/4d-plugin-pdf-metadata	640611532	main	public	2026-12-14	T3-no-release-workflow	tag-input	PDFio.4DX	done	repo:miyako/4d-plugin-pdf-metadata:ref:refs/heads/main	https://github.com/miyako/4d-plugin-pdf-metadata/releases/tag/v1.0.2	T3: new release.yml + bump-version.yml (sources in pdfio/) at 705232c; Windows build rebuilds pdfio1.lib from pdfio-master/ (84060ad); signed release v1.0.2 (run 49248679911, 1 Windows file verified); listed on miyako.github.io
 miyako/4d-plugin-pdf-pages	107342826	master	public	2018-07-12	X-archived			n/a			
 miyako/4d-plugin-pdf-text-extraction	426804070	main	public	2026-10-02	T1-single-4dx	tag-input	PDF Text Extraction.4DX	enrolled	repo:miyako/4d-plugin-pdf-text-extraction:ref:refs/heads/main	https://github.com/miyako/4d-plugin-pdf-text-extraction/actions/runs/49210369290	batch 4: patched f52c379; policy merged (#20)
 miyako/4d-plugin-pdf2htmlex	429024319	main	private	2021-12-17	P-private			review			
