@@ -19,8 +19,9 @@ Last updated: 2026-12-14.
 | Batch 2 | 20 (discount … get-windows-version) enrolled (#18 merged) |
 | Batch 3 | 17 (gmime … kana) enrolled (#19 merged); hidapi, HL7, kiosk-v2 held for hand-fix |
 | Batch 4 | 20 (lha … phonenumber) enrolled (#20 merged) |
-| Batch 5 | 20 (picture-to-ico … script) patched, probed, policy entries in the batch 5 PR |
-| Next step | Merge the batch 5 PR (owner), then batch 6. No more canaries (D2) |
+| Batch 5 | 20 (picture-to-ico … script) enrolled (#22 merged) |
+| Batch 6 | 20 (set-application-icon … text-convert) patched, probed, policy entries in the batch 6 PR |
+| Next step | Merge the batch 6 PR (owner), then batch 7. No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -399,3 +400,13 @@ repositories do.
   raw-keydown have the asset-name fix, rotate-image publishes with
   `action-gh-release`. Policy plan digest `bb6d0585…9f75d`, resulting
   policy `409df6c8…`.
+- Batch 5 policy merged (#22). Batch 6
+  (set-application-icon … text-convert): all 20 prepared `ready`, pushed and
+  probed. sodium has an immutable subject (repository id 1402771874); the
+  other 19 are legacy. Ten policy files have spaces: set-application-icon,
+  shell-execute-v2 and split-pictures have the asset-name fix,
+  structure-access already accepts GitHub's dotted name, and
+  simple-postgres-client, simple-sqlite-client, svg-converter,
+  svg-converter-light, system-notification and text-convert publish with
+  `action-gh-release`. Policy plan digest `e3220d7e…b5ce`, resulting policy
+  `00467377…`. Remaining `todo`: 24 regular plus 6 hand-fix.
