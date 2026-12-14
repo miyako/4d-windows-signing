@@ -626,6 +626,450 @@
       "files": [
         "get-windows-version.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-gmime",
+      "repository_id": "94734370",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-gmime/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-gmime:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "MIME.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-gs",
+      "repository_id": "97992348",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-gs/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-gs:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "GS.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-haru",
+      "repository_id": "7064412",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-haru/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-haru:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Haru.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-hash",
+      "repository_id": "71519987",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-hash/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-hash:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Hash.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-help-menu",
+      "repository_id": "46275145",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-help-menu/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-help-menu:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Help Menu.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-HTML2PDF",
+      "repository_id": "1338315704",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-HTML2PDF/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-HTML2PDF@1338315704:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "HTML2PDF.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-HTML2PDF-WebKit",
+      "repository_id": "1338385920",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-HTML2PDF-WebKit/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-HTML2PDF-WebKit@1338385920:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "HTML2PDF.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-iipsrv",
+      "repository_id": "139607280",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-iipsrv/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-iipsrv:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "iipsrv.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-imagemagick-v2",
+      "repository_id": "272456391",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-imagemagick-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-imagemagick-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ImageMagick.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-imebra-v3",
+      "repository_id": "189965106",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-imebra-v3/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-imebra-v3:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Imebra.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-io",
+      "repository_id": "92002166",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-io/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-io:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "IO.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-ix-websocket-v2",
+      "repository_id": "462990431",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-ix-websocket-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-ix-websocket-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ix-websocket.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-jagger",
+      "repository_id": "969984196",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-jagger/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-jagger:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Jagger.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-jpegoptim",
+      "repository_id": "57419896",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-jpegoptim/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-jpegoptim:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Jpegoptim.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-jsmin",
+      "repository_id": "71534048",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-jsmin/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-jsmin:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "JSMin.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-jwt",
+      "repository_id": "144705964",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-jwt/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-jwt:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "JWT.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-kana",
+      "repository_id": "268503668",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-kana/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-kana:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Kana.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-lha",
+      "repository_id": "126934647",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-lha/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-lha:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "lha.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-libarchive",
+      "repository_id": "1338550644",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-libarchive/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-libarchive@1338550644:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4DArchive.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-mapm",
+      "repository_id": "149576307",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-mapm/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-mapm:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "mapm.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-mdi",
+      "repository_id": "38871108",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-mdi/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-mdi:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "MDI.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-media-access-control",
+      "repository_id": "8246439",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-media-access-control/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-media-access-control:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Media Access Control.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-media-key",
+      "repository_id": "161131911",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-media-key/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-media-key:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Media Key.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-message-file-drop",
+      "repository_id": "138240037",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-message-file-drop/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-message-file-drop:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Message file drop.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-metaphone",
+      "repository_id": "469729363",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-metaphone/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-metaphone:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Metaphone.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-microsoft-ocr",
+      "repository_id": "326441141",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-microsoft-ocr/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-microsoft-ocr:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "OCR.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-midi",
+      "repository_id": "54375705",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-midi/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-midi:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "midi.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-msoffice",
+      "repository_id": "732835944",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-msoffice/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-msoffice:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "MSOFFICE.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-msoffice-crypt",
+      "repository_id": "423547733",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-msoffice-crypt/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-msoffice-crypt:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "msoffice crypt.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-native-encoding-detection",
+      "repository_id": "361077479",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-native-encoding-detection/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-native-encoding-detection:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Native Encoding Detection.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-office-automation",
+      "repository_id": "368815984",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-office-automation/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-office-automation:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "office-automation.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-opc",
+      "repository_id": "13203420",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-opc/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-opc:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "OPC.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-opencv-qr",
+      "repository_id": "499722100",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-opencv-qr/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-opencv-qr:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "opencv-qr.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pdf-text-extraction",
+      "repository_id": "426804070",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pdf-text-extraction/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pdf-text-extraction:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDF Text Extraction.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PDF2TEXT-v2",
+      "repository_id": "216564825",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PDF2TEXT-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-PDF2TEXT-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDF2TEXT.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-phash",
+      "repository_id": "21152220",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-phash/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-phash:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pHash.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-phonenumber",
+      "repository_id": "96612613",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-phonenumber/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-phonenumber:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "phonenumber.4DX"
+      ]
     }
   ]
 }

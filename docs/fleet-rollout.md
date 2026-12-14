@@ -16,8 +16,10 @@ Last updated: 2026-12-14.
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
 | Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
 | Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
-| Batch 2 | 20 (discount … get-windows-version) patched, probed, policy entries in the batch 2 PR |
-| Next step | Merge the batch 2 PR (owner), then batch 3. No more canaries (D2) |
+| Batch 2 | 20 (discount … get-windows-version) enrolled (#18 merged) |
+| Batch 3 | 17 (gmime … kana) enrolled (#19 merged); hidapi, HL7, kiosk-v2 held for hand-fix |
+| Batch 4 | 20 (lha … phonenumber) patched, probed, policy entries in the batch 4 PR |
+| Next step | Merge the batch 4 PR (owner), then batch 5. No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -372,3 +374,20 @@ repositories do.
   factur-x-PoDoFo and factur-x-QPDF use immutable subjects; the rest are
   legacy. file-information and get-folder-size got the release.py asset-name
   fix. Policy plan digest `3763bfdc…ec3c3`, resulting policy `f2053fd5…`.
+* 2026-12-14 – Batch 2 policy merged (#18). Batch 3 (gmime … kana): 17 of 20
+  prepared `ready`, pushed and probed. hidapi, HL7 and kiosk-v2 were skipped
+  (known hand-fix: their contract tests need manual changes). HTML2PDF and
+  HTML2PDF-WebKit use immutable subjects; the rest are legacy. help-menu got
+  the release.py asset-name fix. Both HTML2PDF repositories ship
+  `HTML2PDF.4DX`; policy entries are per repository, so they do not clash.
+  Policy plan digest `a20f1308…737e7`, resulting policy `876588a7…`.
+* 2026-12-14 – Batch 3 policy merged (#19). Batch 4 (lha … phonenumber): from
+  now on, batches list the next 20 `todo` repositories by name with the 6
+  hand-fix repositories left out (log-event and maddy fall in this range).
+  All 20 prepared `ready`, pushed and probed. libarchive uses an immutable
+  subject. Six policy files have spaces; their publish steps are already safe
+  (media-key and native-encoding-detection have the asset-name fix,
+  media-access-control already handled spaces, message-file-drop and
+  pdf-text-extraction publish with `action-gh-release`, msoffice-crypt with
+  `gh release upload`). Policy plan digest `02a52c1b…954d2`, resulting policy
+  `ab600d30…`.
