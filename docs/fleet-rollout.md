@@ -602,3 +602,30 @@ repositories do.
   `Contents/Windows/Sound.4DX` and fails the release if a
   `Contents/Windows` folder reappears; the Win32 project configurations
   remain but are not built by release.yml.
+- Releases of the 7 plugins with runtime files (all 7 policy entries from
+  #44): extract v1.0.4, gs v2.4.9, haru v2.1.1, imagemagick-v2 v2.7.1, midi
+  v2.1.1, svg-converter v2.1.2 and svg-converter-light v1.0.1. Every
+  `.4DX`, `.dll` and `.exe` under `Contents/Windows64` in each released
+  zip (50 files) verified with `osslsigncode` (digest match, 4D Japan
+  signer, RFC 3161 timestamp). svg-converter's nonpublishing canary
+  ([run 49250186324](https://github.com/miyako/4d-plugin-svg-converter/actions/runs/49250186324))
+  preceded them. The first gs and svg-converter release runs
+  (49251136442, 49251771594) signed Windows, but their macOS jobs never got
+  a runner (7 macOS release jobs queued at once) and were cancelled after
+  25-30 minutes with no steps; no release was created. Re-dispatched runs
+  49257016518 and 49257022148 published. All 7 listed on miyako.github.io.
+- factur-x-QPDF v1.0.4 (bumped and released by the owner, run
+  49247757587): `facturx.4DX` verified signed; listed on miyako.github.io.
+- Stale repository tests after the fleet patch. Some repositories test
+  their own release.yml. factur-x-QPDF's CI (`Build and Test`) failed on
+  the fleet patch `f6d3788`: its test still required build-macos to need
+  only `[version, build-windows]` and `actions/download-artifact@v4`.
+  Fixed in `8958c1c` (full needs list, pinned action; 32 tests pass).
+  factur-x-PoDoFo (`7594db2`) and msoffice-crypt (`7838040`) had the same
+  stale assertions in tests their CI does not run; PoDoFo also asserted
+  that `refs/heads/main` never appears, which now requires exactly the two
+  references the signing gate adds (dispatch guard, evidence check).
+  Both suites passed before the fleet patch and pass again (26 and 39
+  tests). hidapi's matching assertions read the original workflow from git
+  history by design and already require the signing jobs in the current
+  one; unchanged (66 tests pass).
