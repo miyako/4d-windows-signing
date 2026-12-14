@@ -22,7 +22,7 @@ miyako/4d-plugin-arguments	806312070	main	public	2026-11-10	T1-single-4dx	prefli
 miyako/4d-plugin-audio	14129041	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-AurigaHL7	500107038	main	private	2022-06-05	P-private			review			
 miyako/4d-plugin-barcode	6949344	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-base64	86267219	main	public	2026-10-02	T1-single-4dx	tag-input	BASE64.4DX	canary-signed	repo:miyako/4d-plugin-base64:ref:refs/heads/main	https://github.com/miyako/4d-plugin-base64/actions/runs/49205400994	batch 1 canary signed BASE64.4DX (run 49206890958, no publication)
+miyako/4d-plugin-base64	86267219	main	public	2026-10-02	T1-single-4dx	tag-input	BASE64.4DX	done	repo:miyako/4d-plugin-base64:ref:refs/heads/main	https://github.com/miyako/4d-plugin-base64/releases/tag/v2.0.6	signed release v2.0.6 (run 49230487341); batch 1 canary run 49206890958; listed on miyako.github.io
 miyako/4d-plugin-bookmark-manager	6100724	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-butteraugli	246756992	main	public	2026-11-09	T1-single-4dx	preflight	butteraugli.4DX	enrolled	repo:miyako/4d-plugin-butteraugli:ref:refs/heads/main	https://github.com/miyako/4d-plugin-butteraugli/actions/runs/49205404053	batch 1: patched 8c9a970; policy merged (#17); hand-fixed tests
 miyako/4d-plugin-calendar-watch	62066197	master	public	2026-11-10	NA-no-windows-release			n/a			
@@ -193,7 +193,7 @@ miyako/4d-plugin-oof	432040219	main	private	2021-11-26	P-private			review
 miyako/4d-plugin-opc	13203420	main	public	2026-10-02	T1-single-4dx	tag-input	OPC.4DX	enrolled	repo:miyako/4d-plugin-opc:ref:refs/heads/main	https://github.com/miyako/4d-plugin-opc/actions/runs/49210361940	batch 4: patched eaf2976; policy merged (#20)
 miyako/4d-plugin-open-external-dialog	31946998	master	public	2015-09-14	X-archived			n/a			
 miyako/4d-plugin-opencv-qr	499722100	main	public	2026-11-12	T1-single-4dx	tag-input	opencv-qr.4DX	enrolled	repo:miyako/4d-plugin-opencv-qr:ref:refs/heads/main	https://github.com/miyako/4d-plugin-opencv-qr/actions/runs/49210365171	batch 4: patched ca5f57b; policy merged (#20)
-miyako/4d-plugin-OTP	761055922	main	public	2026-10-02	T1-single-4dx	tag-input	OTP.4DX	canary-signed	repo:miyako/4d-plugin-OTP:ref:refs/heads/main	https://github.com/miyako/4d-plugin-OTP/actions/runs/49203151273	canary signed OTP.4DX (no publication); list on the site after the next real release
+miyako/4d-plugin-OTP	761055922	main	public	2026-10-02	T1-single-4dx	tag-input	OTP.4DX	done	repo:miyako/4d-plugin-OTP:ref:refs/heads/main	https://github.com/miyako/4d-plugin-OTP/releases/tag/v1.0.6	signed release v1.0.6 (run 49230484035); canary run 49203151273; listed on miyako.github.io
 miyako/4d-plugin-outlook-applescript	131777222	master	public	2018-05-14	X-archived			n/a			
 miyako/4d-plugin-packages	36448432	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-pacparser	116802983	main	public	2026-11-09	T2-multi-or-dir			review			upload: ${{ runner.temp }}/winbin/

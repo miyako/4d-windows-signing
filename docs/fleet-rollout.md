@@ -14,7 +14,7 @@ Last updated: 2026-12-14.
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
-| Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
+| Pilots | Done. OTP v1.0.6, HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
 | Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
 | Batch 2 | 20 (discount … get-windows-version) enrolled (#18 merged) |
 | Batch 3 | 17 (gmime … kana) enrolled (#19 merged); hidapi, HL7, kiosk-v2 held for hand-fix |
@@ -453,3 +453,12 @@ repositories do.
   plugin is now in the policy and can sign; the T1 rollout is complete. Each plugin's
   first real release is its check (D2), then it is listed on
   miyako.github.io (procedure step 6).
+- OTP v1.0.6 ([run 49230484035](https://github.com/miyako/4d-plugin-OTP/actions/runs/49230484035))
+  and base64 v2.0.6 ([run 49230487341](https://github.com/miyako/4d-plugin-base64/actions/runs/49230487341))
+  released signed: version bumped with each repository's `bump-version`
+  (source unchanged since v1.0.5 / v2.0.5 apart from the workflows), then
+  `release.yml` dispatched on main with the new tag. Released `.4DX` files
+  verified with `osslsigncode` and listed on miyako.github.io. Note:
+  `directory-qualify` cannot list plugins yet; it looks for
+  `<repository>.zip` (for example `4d-plugin-OTP.zip`) but plugin releases
+  publish `<Name>-<version>.zip`, so plugins are listed by hand (step 6).
