@@ -212,6 +212,14 @@ repositories do.
   service accepts them (`safe_relative_path` forbids only `,`, `:` and similar),
   and the Azure action receives a newline-separated list. Not yet signed for
   real: the Wave 1 pilot `unicode-normalize` proves it.
+* **Repository contract tests pin workflow text.** Many plugins have
+  `.github/tests/test_lifecycle.py` (or ownership tests) that assert on the
+  literal `release.yml`. For example, they forbid `inputs.`, `branches:` and
+  `refs/heads/master`, and they require `windows-binaries`. `fleet_patch.py`
+  changes exactly these strings, so a caller PR must update the repository's
+  test contract in the same commit and run the repository's own tests before
+  merging. Seen in at least 16 of the 52 CI-filter repositories (for example
+  crc32, discount, dpi-util). Count the rest during each wave.
 * **Private repositories** were not scanned. Attach them to a session to
   classify them.
 
@@ -243,3 +251,9 @@ repositories do.
   fresh fetch: all 52 repositories are on `main` and no workflow mentions
   `master`. D1 is complete: 120 repositories on `main`, with no `master` left
   in the three outliers.
+* 2026-12-14 – After the CI-filter fix, `4d-plugin-zbar` and
+  `4d-plugin-windows-services` went red. Their ownership tests asserted the
+  literal `branches: [..., master]` (zbar also simulated pushes to
+  `refs/heads/master`). Both tests now expect `main` (zbar `8f6497a`,
+  windows-services `557cd14`) and CI is green again. A grep of `.github` in all 52
+  repositories found no other test or release script depending on `master`.
