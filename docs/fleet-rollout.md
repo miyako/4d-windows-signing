@@ -520,6 +520,28 @@ repositories do.
   plan digest `a8e7433d…f3a6`, resulting policy `b957d62f…c310`. The
   existing `1.0.0` release was built by hand; the first workflow release
   will be `v1.0.1`.
+- splitter v0.2.1 released by Build [run 49239722896](https://github.com/miyako/4d-plugin-splitter/actions/runs/49239722896):
+  `Splitter.bundle/Contents/Windows64/Splitter.4DX` in the released zip
+  verified with `osslsigncode` (digest match, 4D Japan signer, RFC 3161
+  timestamp); its SHA-256 `8fe8bbb1…64f7` equals `windowsInput.binarySha256`
+  in the release's `signing-provenance.json`. Listed on miyako.github.io.
+- pdf-metadata: the first `v1.0.1` release dispatch failed in the Windows
+  build: the committed `pdfio/lib/windows64/pdfio1.lib` holds 17 `/GL`
+  (link-time code generation) objects from a 2023 MSVC, which the runner's
+  MSVC 14.44 refuses to link (C1047, LNK1257). `zlib.lib` and `jsoncpp.lib`
+  are ordinary COFF objects. pdf-metadata `84060ad`: build-windows restores
+  the `zlib_native` 1.2.11 NuGet packages (headers only; SHA-256 pinned)
+  and rebuilds `pdfio1.lib` from `pdfio-master/` (PDFio 1.1.1, the source
+  the committed library was built from, per its embedded paths) with the
+  project's `Release|x64` static settings before linking the plugin.
+  Canary on `v1.0.1` ([run 49242514563](https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49242514563))
+  built, signed and verified `PDFio.4DX`; no linker warnings. Publishing
+  release not yet dispatched.
 - speech-synthesizer: not enrolled. Its default branch is `master`, and the
   Entra FIC (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and
-  `enroll.py` all require `refs/heads/main`.
+  `enroll.py` all require `refs/heads/main`. The owner approved renaming it
+  to `main`; the rename has to be done in the repository settings (the
+  session proxy refuses the branch-rename API). Its workflows (the same
+  tag-input `release.yml` with `SRC_DIR: "Speech Synthesizer"`,
+  `bump-version.yml`, the probe, and `ownership-regressions.yml` moved to
+  `main`) are committed locally and pushed after the rename.
