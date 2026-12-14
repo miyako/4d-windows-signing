@@ -73,7 +73,7 @@ jobs:
       - name: Mock central intake (exact entry name, digest) and fake signature
         env:
           GH_TOKEN: ${{ github.token }}
-          FILE: Media.4DX
+          FILE: Media
           AID: ${{ needs.build-windows.outputs.artifact-id }}
           ADIGEST: ${{ needs.build-windows.outputs.artifact-digest }}
         run: |
@@ -122,10 +122,10 @@ jobs:
           artifact-ids: ${{ needs.sign-windows.outputs.signed-artifact-id }}
           path: signed-windows
           merge-multiple: true
-      - name: Bind signed Media.4DX to this run
+      - name: Bind signed Media Access Control.4DX to this run
         id: check
         env:
-          SIGNED_FILE: Media.4DX
+          SIGNED_FILE: Media Access Control.4DX
           UNSIGNED_ARTIFACT_ID: ${{ needs.build-windows.outputs.artifact-id }}
           UNSIGNED_ARTIFACT_DIGEST: ${{ needs.build-windows.outputs.artifact-digest }}
         run: |
@@ -169,7 +169,7 @@ jobs:
           merge-multiple: true
       - name: stage verified signed windows binary
         env:
-          SIGNED_FILE: Media.4DX
+          SIGNED_FILE: Media
           SIGNED_SHA256: ${{ needs.verify-signed-windows.outputs.signed-sha256 }}
         run: |
           set -euo pipefail

@@ -57,8 +57,8 @@ def job_block(text: str, name: str) -> re.Match:
 
 def resolve_env(text: str, value: str) -> str:
     def lookup(m: re.Match) -> str:
-        env = once(rf"^  {m.group(1)}:\s*['\"]?([^'\"\s#]+)", text)
-        return env.group(1)
+        env = once(rf"^  {m.group(1)}:[ \t]*(?:'([^'\n]*)'|\"([^\"\n]*)\"|([^#\n]*?))[ \t]*(?:#.*)?$", text)
+        return next(g for g in env.groups() if g is not None)
     return re.sub(r"\$\{\{\s*env\.([A-Z_]+)\s*\}\}", lookup, value)
 
 
@@ -79,7 +79,7 @@ def analyse(text: str) -> dict:
     )
     path = upload.group(1).strip()
     filename = resolve_env(text, path.rsplit("/", 1)[-1])
-    if not re.fullmatch(r"[A-Za-z0-9._-]+\.4DX", filename, re.I) or "${{" in filename:
+    if not re.fullmatch(r"[A-Za-z0-9._-](?:[A-Za-z0-9._ -]*[A-Za-z0-9._-])?\.4DX", filename, re.I):
         raise PatchError(f"upload is not one literal .4DX file: {path}")
     macos = job_block(text, "build-macos").group(0)
     once(r"^    needs: \[version, build-windows\]\n", macos)
