@@ -690,3 +690,23 @@ repositories do.
 * 2026-12-14 – zbar canary (run 49284639566, v2.2.9) passed: signed and
   verified `ZBAR.4DX` (`470d3c3a…` -> `814a7963…`, valid and timestamped);
   `windows-licenses` uploaded separately; macOS and publication skipped.
+* 2026-12-14 – Canaries for the T2 multi-PE callers. pacparser (run
+  49295132410) and pdfium (run 49295139127) passed: both files signed and
+  verified, originals equal to the pinned DLLs. ecl (run 49295126100)
+  failed closed before signing: the runner's `vcruntime140.dll` is signed by
+  Microsoft as "Microsoft Windows Software Compatibility Publisher", which the
+  pass-through check did not accept. Fixed at ecl `6b804ff` (that name or
+  "Microsoft Corporation", and the certificate's O must be Microsoft
+  Corporation). The re-run (run 49295886027) passed: `ECL.4DX` and `ecl.dll`
+  signed and verified, `vcruntime140.dll` passed through Microsoft-signed.
+* 2026-12-14 – Last T2 callers. custom-url-scheme signs `Protocol.4DX` and
+  `url-redirect.exe`, both built in CI (no pins; any other file to ship fails
+  the build). xslt-v2 signs only `XSLT.4DX`; its VC++ runtime is passed
+  through like ecl's. PDFA-Ghostscript signs `PDFA.4DX`, `gswin64c.exe` and
+  `gsdll64.dll`: choco Ghostscript is pinned to 10.07.1 and both Ghostscript
+  binaries to the v1.0.3 bytes (D3 answer for this repository); `gs_lib` (not
+  PE) travels in its own artifact. Its dispatch has no inputs, so it has no
+  canary: its next release is the check. Pushed to main (custom-url-scheme
+  `885aa32`, xslt-v2 `8809352`, PDFA-Ghostscript `1f8b2aa`; immutable
+  subject) and probed; policy plan digest `7b4738de…5511c`. T2 is complete
+  apart from 4D-for-OCI (held) and poppler's build fix.
