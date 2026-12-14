@@ -5,9 +5,9 @@ miyako/4d-plugin-4D-for-OCI	1343629432	main	public	2026-12-05	T2-multi-or-dir			
 miyako/4d-plugin-4d-for-oracle	7475039	master	public	2023-02-14	X-archived			n/a			
 miyako/4d-plugin-4D-for-PostgreSQL	1484320530	main	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-4th-dimension-editors	24124243	master	public	2014-09-17	X-archived			n/a			
-miyako/4d-plugin-activate	69493473	master	public	2026-11-10	T1-single-4dx	preflight	activate.4DX	blocked:default-branch			
+miyako/4d-plugin-activate	69493473	main	public	2026-11-10	T1-single-4dx	preflight	activate.4DX	todo			
 miyako/4d-plugin-address-book	6536297	master	public	2026-11-12	NA-no-windows-release			n/a			
-miyako/4d-plugin-addresses	92007050	master	public	2026-11-10	T1-single-4dx	preflight	addresses.4DX	blocked:default-branch			
+miyako/4d-plugin-addresses	92007050	main	public	2026-11-10	T1-single-4dx	preflight	addresses.4DX	todo			
 miyako/4d-plugin-alias-manager	26551445	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-app-store-tools	81508906	master	public	2020-04-05	X-archived			n/a			
 miyako/4d-plugin-appearance	486986257	main	public	2026-11-10	NA-no-windows-release			n/a			
@@ -22,33 +22,33 @@ miyako/4d-plugin-arguments	806312070	main	public	2026-11-10	T1-single-4dx	prefli
 miyako/4d-plugin-audio	14129041	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-AurigaHL7	500107038	main	private	2022-06-05	P-private			review			
 miyako/4d-plugin-barcode	6949344	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-base64	86267219	master	public	2026-10-02	T1-single-4dx	tag-input	BASE64.4DX	blocked:default-branch			
+miyako/4d-plugin-base64	86267219	main	public	2026-10-02	T1-single-4dx	tag-input	BASE64.4DX	todo			
 miyako/4d-plugin-bookmark-manager	6100724	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-butteraugli	246756992	master	public	2026-11-09	T1-single-4dx	preflight	butteraugli.4DX	blocked:default-branch			
+miyako/4d-plugin-butteraugli	246756992	main	public	2026-11-09	T1-single-4dx	preflight	butteraugli.4DX	todo			
 miyako/4d-plugin-calendar-watch	62066197	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-capture	8507393	master	public	2016-11-29	X-archived			n/a			
-miyako/4d-plugin-capture-v2	692947857	master	public	2026-11-18	T1-single-4dx	tag-input	Capture.4DX	blocked:default-branch			
-miyako/4d-plugin-capture-with-preview	8578797	master	public	2026-11-19	T1-single-4dx	tag-input	Capture.4DX	blocked:default-branch			
+miyako/4d-plugin-capture-v2	692947857	main	public	2026-11-18	T1-single-4dx	tag-input	Capture.4DX	todo			
+miyako/4d-plugin-capture-with-preview	8578797	main	public	2026-11-19	T1-single-4dx	tag-input	Capture.4DX	todo			
 miyako/4d-plugin-carbon-window-manager	26035649	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-CFBF	134929345	master	public	2026-10-02	T1-single-4dx	tag-input	CFBF.4DX	blocked:default-branch			
+miyako/4d-plugin-CFBF	134929345	main	public	2026-10-02	T1-single-4dx	tag-input	CFBF.4DX	todo			
 miyako/4d-plugin-CLD2	1341110594	main	public	2026-12-13	T0-signed		CLD2.4DX	done	repo:miyako@1725068/4d-plugin-CLD2@1341110594:ref:refs/heads/main	release v1.0.6 CLD2.4DX verified signed 2026-12-14	
 miyako/4d-plugin-cmark-gfm	1452955268	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-cocoa-font	20984221	master	public	2017-05-18	X-archived			n/a			
-miyako/4d-plugin-codec	237848708	master	public	2026-11-10	T1-single-4dx	preflight	codec.4DX	blocked:default-branch			
-miyako/4d-plugin-com4d-v3	249600900	master	public	2026-11-10	T1-single-4dx	preflight	COM4D.4DX	blocked:default-branch			
-miyako/4d-plugin-common-crypto	37862502	master	public	2026-12-10	T1-single-4dx	tag-input	Common Crypto.4DX	blocked:default-branch			
-miyako/4d-plugin-common-string-algorithm	12571113	master	public	2026-11-10	T1-single-4dx	preflight	Common String Algorithm.4DX	blocked:default-branch			
-miyako/4d-plugin-compact-enc-det	233854200	master	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
+miyako/4d-plugin-codec	237848708	main	public	2026-11-10	T1-single-4dx	preflight	codec.4DX	todo			
+miyako/4d-plugin-com4d-v3	249600900	main	public	2026-11-10	T1-single-4dx	preflight	COM4D.4DX	todo			
+miyako/4d-plugin-common-crypto	37862502	main	public	2026-12-10	T1-single-4dx	tag-input	Common Crypto.4DX	todo			
+miyako/4d-plugin-common-string-algorithm	12571113	main	public	2026-11-10	T1-single-4dx	preflight	Common String Algorithm.4DX	todo			
+miyako/4d-plugin-compact-enc-det	233854200	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-continuity-camera	402668187	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-control-quicktime-player	465929442	main	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-convert-certificate	85036137	master	public	2026-12-05	T1-single-4dx	tag-input	convert-certificate.4DX	blocked:default-branch			
+miyako/4d-plugin-convert-certificate	85036137	main	public	2026-12-05	T1-single-4dx	tag-input	convert-certificate.4DX	todo			
 miyako/4d-plugin-convert-color-space	44388542	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-core-printing	23168046	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-cpp-markdown	13732983	master	public	2026-11-12	T1-single-4dx	tag-input	CPP Markdown.4DX	blocked:default-branch			
+miyako/4d-plugin-cpp-markdown	13732983	main	public	2026-11-12	T1-single-4dx	tag-input	CPP Markdown.4DX	todo			
 miyako/4d-plugin-cpu	94774869	master	public	2018-06-19	X-archived			n/a			
 miyako/4d-plugin-crash	947674071	main	public	2026-11-09	T1-single-4dx	preflight	crash.4DX	todo			
 miyako/4d-plugin-crash-protection	77123302	master	public	2020-04-06	X-archived			n/a			
-miyako/4d-plugin-crc32	27030116	master	public	2026-11-10	T1-single-4dx	preflight	CRC32.4DX	blocked:default-branch			
+miyako/4d-plugin-crc32	27030116	main	public	2026-11-10	T1-single-4dx	preflight	CRC32.4DX	todo			
 miyako/4d-plugin-create-alias	1453911358	main	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-curl	96082394	master	public	2020-04-28	X-archived			n/a			
 miyako/4d-plugin-curl-ftp	113933017	master	public	2026-03-12	X-archived			n/a			
@@ -57,25 +57,25 @@ miyako/4d-plugin-curl-v2	158620429	master	public	2022-05-12	X-archived			n/a
 miyako/4d-plugin-curl-v3	353384057	main	public	2026-12-13	T0-signed		cURL.4DX	done	repo:miyako/4d-plugin-curl-v3:ref:refs/heads/main	release v4.9.14 cURL.4DX verified signed 2026-12-14	
 miyako/4d-plugin-custom-url-scheme	483813551	main	public	2026-11-12	T2-multi-or-dir			review			upload: ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/${{ env.PRODUCT_NAME }}.4DX ; ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/url-redirect.exe
 miyako/4d-plugin-custom-window	80205922	master	public	2026-12-05	NA-no-windows-release			n/a			
-miyako/4d-plugin-data-matrix	46367365	master	public	2026-11-12	T1-single-4dx	tag-input	DMTX.4DX	blocked:default-branch			
+miyako/4d-plugin-data-matrix	46367365	main	public	2026-11-12	T1-single-4dx	tag-input	DMTX.4DX	todo			
 miyako/4d-plugin-detect-language	56557213	master	public	2018-06-25	X-archived			n/a			
-miyako/4d-plugin-devices	34697508	master	public	2026-11-10	T1-single-4dx	dispatch	Devices.4DX	blocked:default-branch			
-miyako/4d-plugin-diff-match-patch	121494310	master	public	2026-11-12	T1-single-4dx	tag-input	Diff Match Patch.4DX	blocked:default-branch			
+miyako/4d-plugin-devices	34697508	main	public	2026-11-10	T1-single-4dx	dispatch	Devices.4DX	todo			
+miyako/4d-plugin-diff-match-patch	121494310	main	public	2026-11-12	T1-single-4dx	tag-input	Diff Match Patch.4DX	todo			
 miyako/4d-plugin-digidoc	307282316	main	public	2020-10-27	X-archived			n/a			
 miyako/4d-plugin-digidocpp	750257865	main	private	2024-02-06	P-private			review			
-miyako/4d-plugin-direct-print	66802283	master	public	2026-10-02	T1-single-4dx	tag-input	Direct Print.4DX	blocked:default-branch			
-miyako/4d-plugin-discount	13718097	master	public	2026-11-10	T1-single-4dx	dispatch	Discount.4DX	blocked:default-branch			
+miyako/4d-plugin-direct-print	66802283	main	public	2026-10-02	T1-single-4dx	tag-input	Direct Print.4DX	todo			
+miyako/4d-plugin-discount	13718097	main	public	2026-11-10	T1-single-4dx	dispatch	Discount.4DX	todo			
 miyako/4d-plugin-dock	1098357981	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-dock-tile	8275067	master	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-doctotext	434208050	main	public	2026-11-02	T1-single-4dx	tag-input	DocToText.4DX	todo			
 miyako/4d-plugin-document-converter	22774646	master	public	2021-11-28	T3-no-release-workflow			review			workflows: none
-miyako/4d-plugin-document-properties	8439292	master	public	2026-11-10	T1-single-4dx	preflight	Document Properties.4DX	blocked:default-branch			
-miyako/4d-plugin-dpi-util	51062645	master	public	2026-11-10	T1-single-4dx	dispatch	DPIUtil.4DX	blocked:default-branch			
+miyako/4d-plugin-document-properties	8439292	main	public	2026-11-10	T1-single-4dx	preflight	Document Properties.4DX	todo			
+miyako/4d-plugin-dpi-util	51062645	main	public	2026-11-10	T1-single-4dx	dispatch	DPIUtil.4DX	todo			
 miyako/4d-plugin-draft-email	1098899589	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-ecl	428599419	main	public	2026-11-12	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-edsdk	591519683	main	private	2023-01-21	P-private			review			
-miyako/4d-plugin-environment	274938903	master	public	2026-11-12	T1-single-4dx	tag-input	Environment.4DX	blocked:default-branch			
-miyako/4d-plugin-etpan	86798934	master	public	2026-11-10	T1-single-4dx	preflight	etpan.4DX	blocked:default-branch			
+miyako/4d-plugin-environment	274938903	main	public	2026-11-12	T1-single-4dx	tag-input	Environment.4DX	todo			
+miyako/4d-plugin-etpan	86798934	main	public	2026-11-10	T1-single-4dx	preflight	etpan.4DX	todo			
 miyako/4d-plugin-event-kit	8755834	master	public	2020-06-06	X-archived			n/a			
 miyako/4d-plugin-example	1454691288	main	public	2026-11-12	NA-no-windows-release			n/a			
 miyako/4d-plugin-exiftool	478307427	main	public	2026-11-12	NA-no-windows-release			n/a			
@@ -83,39 +83,39 @@ miyako/4d-plugin-extract	1203392155	main	public	2026-12-05	T1-single-4dx	tag-inp
 miyako/4d-plugin-factur-x	521848475	main	public	2026-06-18	X-archived			n/a			
 miyako/4d-plugin-factur-x-PoDoFo	1358939452	main	public	2026-11-10	T1-single-4dx	preflight	facturx.4DX	todo			
 miyako/4d-plugin-factur-x-QPDF	1358712008	main	public	2026-11-10	T1-single-4dx	preflight	facturx.4DX	todo			
-miyako/4d-plugin-ffmpeg	209677325	master	public	2026-11-04	T1-single-4dx	tag-input	ffmpeg.4DX	blocked:default-branch			
-miyako/4d-plugin-file	76237153	master	public	2026-11-10	T1-single-4dx	preflight	File.4DX	blocked:default-branch			
-miyako/4d-plugin-file-information	31008434	master	public	2026-11-09	T1-single-4dx	dispatch	File Information.4DX	blocked:default-branch			
+miyako/4d-plugin-ffmpeg	209677325	main	public	2026-11-04	T1-single-4dx	tag-input	ffmpeg.4DX	todo			
+miyako/4d-plugin-file	76237153	main	public	2026-11-10	T1-single-4dx	preflight	File.4DX	todo			
+miyako/4d-plugin-file-information	31008434	main	public	2026-11-09	T1-single-4dx	dispatch	File Information.4DX	todo			
 miyako/4d-plugin-finder-control	22663513	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-float	172854436	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-folder-watch	37528644	master	public	2026-11-12	T1-single-4dx	tag-input	Folder Watch.4DX	blocked:default-branch			
+miyako/4d-plugin-folder-watch	37528644	main	public	2026-11-12	T1-single-4dx	tag-input	Folder Watch.4DX	todo			
 miyako/4d-plugin-folder-watch-o	219631796	master	public	2022-03-08	X-fork			n/a			
 miyako/4d-plugin-font-name	91656818	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-free-xl	28574863	master	public	2026-12-05	T1-single-4dx	tag-input	FreeXL.4DX	blocked:default-branch			
-miyako/4d-plugin-frontmost	90578927	master	public	2026-11-10	T1-single-4dx	preflight	Frontmost.4DX	blocked:default-branch			
+miyako/4d-plugin-free-xl	28574863	main	public	2026-12-05	T1-single-4dx	tag-input	FreeXL.4DX	todo			
+miyako/4d-plugin-frontmost	90578927	main	public	2026-11-10	T1-single-4dx	preflight	Frontmost.4DX	todo			
 miyako/4d-plugin-full-screen	80484735	master	public	2025-08-06	X-archived			n/a			
 miyako/4d-plugin-fusion-poc	265222020	master	public	2020-05-20	X-archived			n/a			
 miyako/4d-plugin-gd	68990269	master	public	2020-08-27	X-archived			n/a			
 miyako/4d-plugin-gd-v2	290705739	master	public	2022-06-06	X-archived			n/a			
 miyako/4d-plugin-gd-v3	678282379	main	public	2026-10-02	T1-single-4dx	tag-input	GD.4DX	todo			
 miyako/4d-plugin-get-dpi	51013827	master	public	2017-05-29	X-archived			n/a			
-miyako/4d-plugin-get-dpi-v2	162548152	master	public	2026-11-10	T1-single-4dx	dispatch	DPI.4DX	blocked:default-branch			
+miyako/4d-plugin-get-dpi-v2	162548152	main	public	2026-11-10	T1-single-4dx	dispatch	DPI.4DX	todo			
 miyako/4d-plugin-get-file-description	133453822	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-get-folder-size	109220382	master	public	2026-11-10	T1-single-4dx	preflight	Get Folder Size.4DX	blocked:default-branch			
+miyako/4d-plugin-get-folder-size	109220382	main	public	2026-11-10	T1-single-4dx	preflight	Get Folder Size.4DX	todo			
 miyako/4d-plugin-get-icon	1444094003	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-get-localized-name	1012971021	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-get-printer-dpi	53407807	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-get-system-colors	155685278	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-get-text-input	93016506	master	public	2026-11-10	T1-single-4dx	preflight	GET TEXT INPUT.4DX	blocked:default-branch			
-miyako/4d-plugin-get-windows-version	41910348	master	public	2026-11-10	T1-single-4dx	preflight	get-windows-version.4DX	blocked:default-branch			
-miyako/4d-plugin-gmime	94734370	master	public	2026-10-02	T1-single-4dx	tag-input	MIME.4DX	blocked:default-branch			
+miyako/4d-plugin-get-text-input	93016506	main	public	2026-11-10	T1-single-4dx	preflight	GET TEXT INPUT.4DX	todo			
+miyako/4d-plugin-get-windows-version	41910348	main	public	2026-11-10	T1-single-4dx	preflight	get-windows-version.4DX	todo			
+miyako/4d-plugin-gmime	94734370	main	public	2026-10-02	T1-single-4dx	tag-input	MIME.4DX	todo			
 miyako/4d-plugin-graphicsmagick	522240565	main	private	2022-08-07	P-private			review			
 miyako/4d-plugin-growl	13263136	master	public	2019-10-20	X-archived			n/a			
-miyako/4d-plugin-gs	97992348	master	public	2026-12-05	T1-single-4dx	tag-input	GS.4DX	blocked:default-branch			1 committed Windows64 DLL(s) not in release upload
-miyako/4d-plugin-haru	7064412	master	public	2026-11-05	T1-single-4dx	tag-input	Haru.4DX	blocked:default-branch			3 committed Windows64 DLL(s) not in release upload
-miyako/4d-plugin-hash	71519987	master	public	2026-11-12	T1-single-4dx	tag-input	Hash.4DX	blocked:default-branch			
-miyako/4d-plugin-help-menu	46275145	master	public	2026-11-10	T1-single-4dx	dispatch	Help Menu.4DX	blocked:default-branch			
-miyako/4d-plugin-hidapi	243536370	master	public	2026-11-10	T1-single-4dx	dispatch	HIDAPI.4DX	blocked:default-branch			
+miyako/4d-plugin-gs	97992348	main	public	2026-12-05	T1-single-4dx	tag-input	GS.4DX	todo			1 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-haru	7064412	main	public	2026-11-05	T1-single-4dx	tag-input	Haru.4DX	todo			3 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-hash	71519987	main	public	2026-11-12	T1-single-4dx	tag-input	Hash.4DX	todo			
+miyako/4d-plugin-help-menu	46275145	main	public	2026-11-10	T1-single-4dx	dispatch	Help Menu.4DX	todo			
+miyako/4d-plugin-hidapi	243536370	main	public	2026-11-10	T1-single-4dx	dispatch	HIDAPI.4DX	todo			
 miyako/4d-plugin-HL7	500142059	main	public	2026-11-10	T1-single-4dx	preflight	HL7.4DX	todo			
 miyako/4d-plugin-houdini	9510347	master	public	2023-08-31	X-fork			n/a			
 miyako/4d-plugin-html-converter	5571976	master	public	2018-10-29	X-archived			n/a			
@@ -127,57 +127,57 @@ miyako/4d-plugin-ica	102801855	master	public	2026-11-12	NA-no-windows-release			
 miyako/4d-plugin-ical	8742266	master	public	2019-10-21	X-archived			n/a			
 miyako/4d-plugin-ical-v3	247847345	master	public	2024-08-29	X-archived			n/a			
 miyako/4d-plugin-ical-v4	610070750	main	public	2026-11-12	NA-no-windows-release			n/a			
-miyako/4d-plugin-iipsrv	139607280	master	public	2026-11-12	T1-single-4dx	tag-input	iipsrv.4DX	blocked:default-branch			
+miyako/4d-plugin-iipsrv	139607280	main	public	2026-11-12	T1-single-4dx	tag-input	iipsrv.4DX	todo			
 miyako/4d-plugin-image-dpi	273793421	master	public	2020-06-21	X-archived			n/a			
 miyako/4d-plugin-imagemagick	7271727	master	public	2017-10-26	X-archived			n/a			
-miyako/4d-plugin-imagemagick-v2	272456391	master	public	2026-11-05	T1-single-4dx	tag-input	ImageMagick.4DX	blocked:default-branch			1 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-imagemagick-v2	272456391	main	public	2026-11-05	T1-single-4dx	tag-input	ImageMagick.4DX	todo			1 committed Windows64 DLL(s) not in release upload
 miyako/4d-plugin-imebra	18977094	master	public	2017-11-13	X-archived			n/a			
 miyako/4d-plugin-imebra-v2	75904119	master	public	2017-11-07	X-archived			n/a			
-miyako/4d-plugin-imebra-v3	189965106	master	public	2026-11-19	T1-single-4dx	tag-input	Imebra.4DX	blocked:default-branch			
+miyako/4d-plugin-imebra-v3	189965106	main	public	2026-11-19	T1-single-4dx	tag-input	Imebra.4DX	todo			
 miyako/4d-plugin-input-method-manager	62130269	master	public	2020-07-27	X-archived			n/a			
 miyako/4d-plugin-input-method-manager-v2	1453857339	main	public	2026-11-11	NA-no-windows-release			n/a			
-miyako/4d-plugin-input-scope	198599844	master	public	2026-11-11	T2-multi-or-dir			review			upload: winbin/
-miyako/4d-plugin-io	92002166	master	public	2026-11-10	T1-single-4dx	preflight	IO.4DX	blocked:default-branch			
+miyako/4d-plugin-input-scope	198599844	main	public	2026-11-11	T2-multi-or-dir			review			upload: winbin/
+miyako/4d-plugin-io	92002166	main	public	2026-11-10	T1-single-4dx	preflight	IO.4DX	todo			
 miyako/4d-plugin-iso-2022-jp	45023279	master	public	2015-10-27	X-archived			n/a			
 miyako/4d-plugin-ix-websocket	196299766	master	public	2022-02-25	X-archived			n/a			
 miyako/4d-plugin-ix-websocket-v2	462990431	main	public	2026-11-18	T1-single-4dx	tag-input	ix-websocket.4DX	todo			
 miyako/4d-plugin-jagger	969984196	main	public	2026-10-02	T1-single-4dx	tag-input	Jagger.4DX	todo			
-miyako/4d-plugin-jpegoptim	57419896	master	public	2026-11-10	T1-single-4dx	dispatch	Jpegoptim.4DX	blocked:default-branch			
-miyako/4d-plugin-jsmin	71534048	master	public	2026-11-10	T1-single-4dx	preflight	JSMin.4DX	blocked:default-branch			
+miyako/4d-plugin-jpegoptim	57419896	main	public	2026-11-10	T1-single-4dx	dispatch	Jpegoptim.4DX	todo			
+miyako/4d-plugin-jsmin	71534048	main	public	2026-11-10	T1-single-4dx	preflight	JSMin.4DX	todo			
 miyako/4d-plugin-json	52798405	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-jwt	144705964	master	public	2026-11-18	T1-single-4dx	tag-input	JWT.4DX	blocked:default-branch			
-miyako/4d-plugin-kana	268503668	master	public	2026-11-09	T1-single-4dx	preflight	Kana.4DX	blocked:default-branch			
+miyako/4d-plugin-jwt	144705964	main	public	2026-11-18	T1-single-4dx	tag-input	JWT.4DX	todo			
+miyako/4d-plugin-kana	268503668	main	public	2026-11-09	T1-single-4dx	preflight	Kana.4DX	todo			
 miyako/4d-plugin-keychain	137696602	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-kiosk	10238445	master	public	2017-03-24	X-archived			n/a			
 miyako/4d-plugin-kiosk-v2	510984078	main	public	2026-11-10	T1-single-4dx	preflight	kiosk.4DX	todo			
 miyako/4d-plugin-kotoeri-option	37063585	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-leap-motion-gestures	13488724	master	public	2016-01-29	X-archived			n/a			
 miyako/4d-plugin-lexical-cast	51279253	master	public	2017-08-01	X-archived			n/a			
-miyako/4d-plugin-lha	126934647	master	public	2026-11-12	T1-single-4dx	tag-input	lha.4DX	blocked:default-branch			
+miyako/4d-plugin-lha	126934647	main	public	2026-11-12	T1-single-4dx	tag-input	lha.4DX	todo			
 miyako/4d-plugin-libarchive	1338550644	main	public	2026-11-10	T1-single-4dx	preflight	4DArchive.4DX	todo			
 miyako/4d-plugin-libfacedetection	432038730	main	private	2021-11-26	P-private			review			
 miyako/4d-plugin-libjpn	5147959	master	public	2020-04-06	X-archived			n/a			
-miyako/4d-plugin-log-event	51494600	master	public	2026-11-10	T1-single-4dx	dispatch	Log Event.4DX	blocked:default-branch			1 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-log-event	51494600	main	public	2026-11-10	T1-single-4dx	dispatch	Log Event.4DX	todo			1 committed Windows64 DLL(s) not in release upload
 miyako/4d-plugin-mac-color-picker	44374813	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-maddy	1003256011	main	public	2026-11-10	T1-single-4dx	dispatch	maddy.4DX	todo			
 miyako/4d-plugin-mail-applescript	131092081	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-mail-sqlite	131122533	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-mapm	149576307	master	public	2026-11-10	T1-single-4dx	preflight	mapm.4DX	blocked:default-branch			
+miyako/4d-plugin-mapm	149576307	main	public	2026-11-10	T1-single-4dx	preflight	mapm.4DX	todo			
 miyako/4d-plugin-md4c	1452955105	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-mdb	800574619	main	public	2024-05-24	T3-no-release-workflow			review			workflows: none
-miyako/4d-plugin-mdi	38871108	master	public	2026-11-10	T1-single-4dx	dispatch	MDI.4DX	blocked:default-branch			
+miyako/4d-plugin-mdi	38871108	main	public	2026-11-10	T1-single-4dx	dispatch	MDI.4DX	todo			
 miyako/4d-plugin-mecab-994	5583128	master	public	2020-04-05	X-archived			n/a			
 miyako/4d-plugin-mecab-996	11384219	master	public	2020-04-05	X-archived			n/a			
 miyako/4d-plugin-mecab-v2	161281322	master	public	2026-11-03	NA-no-windows-release			n/a			
-miyako/4d-plugin-media-access-control	8246439	master	public	2026-11-10	T1-single-4dx	preflight	Media Access Control.4DX	blocked:default-branch			
-miyako/4d-plugin-media-key	161131911	master	public	2026-11-10	T1-single-4dx	preflight	Media Key.4DX	blocked:default-branch			
+miyako/4d-plugin-media-access-control	8246439	main	public	2026-11-10	T1-single-4dx	preflight	Media Access Control.4DX	todo			
+miyako/4d-plugin-media-key	161131911	main	public	2026-11-10	T1-single-4dx	preflight	Media Key.4DX	todo			
 miyako/4d-plugin-mediainfo	14676186	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-menu	1033163150	main	public	2026-11-18	NA-no-windows-release			n/a			
-miyako/4d-plugin-message-file-drop	138240037	master	public	2026-11-18	T1-single-4dx	tag-input	Message file drop.4DX	blocked:default-branch			
+miyako/4d-plugin-message-file-drop	138240037	main	public	2026-11-18	T1-single-4dx	tag-input	Message file drop.4DX	todo			
 miyako/4d-plugin-messages	59624257	master	public	2017-06-30	X-archived			n/a			
 miyako/4d-plugin-metaphone	469729363	main	public	2026-11-10	T1-single-4dx	dispatch	Metaphone.4DX	todo			
 miyako/4d-plugin-microsoft-ocr	326441141	main	public	2026-11-10	T1-single-4dx	preflight	OCR.4DX	todo			
-miyako/4d-plugin-midi	54375705	master	public	2026-11-07	T1-single-4dx	tag-input	midi.4DX	blocked:default-branch			
+miyako/4d-plugin-midi	54375705	main	public	2026-11-07	T1-single-4dx	tag-input	midi.4DX	todo			
 miyako/4d-plugin-migration	1350141119	main	private	2026-11-08	P-private			review			
 miyako/4d-plugin-migration-to-v17	136897791	master	public	2018-10-26	X-archived			n/a			
 miyako/4d-plugin-mimetic	95029040	master	public	2026-11-07	NA-no-windows-release			n/a			
@@ -190,13 +190,13 @@ miyako/4d-plugin-oauth	4869228	master	public	2020-04-05	X-archived			n/a
 miyako/4d-plugin-office-automation	368815984	main	public	2026-11-07	T1-single-4dx	tag-input	office-automation.4DX	todo			
 miyako/4d-plugin-office-document-converter	106928852	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-oof	432040219	main	private	2021-11-26	P-private			review			
-miyako/4d-plugin-opc	13203420	master	public	2026-10-02	T1-single-4dx	tag-input	OPC.4DX	blocked:default-branch			
+miyako/4d-plugin-opc	13203420	main	public	2026-10-02	T1-single-4dx	tag-input	OPC.4DX	todo			
 miyako/4d-plugin-open-external-dialog	31946998	master	public	2015-09-14	X-archived			n/a			
 miyako/4d-plugin-opencv-qr	499722100	main	public	2026-11-12	T1-single-4dx	tag-input	opencv-qr.4DX	todo			
 miyako/4d-plugin-OTP	761055922	main	public	2026-10-02	T1-single-4dx	tag-input	OTP.4DX	todo			
 miyako/4d-plugin-outlook-applescript	131777222	master	public	2018-05-14	X-archived			n/a			
 miyako/4d-plugin-packages	36448432	master	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-pacparser	116802983	master	public	2026-11-09	T2-multi-or-dir			review			upload: ${{ runner.temp }}/winbin/
+miyako/4d-plugin-pacparser	116802983	main	public	2026-11-09	T2-multi-or-dir			review			upload: ${{ runner.temp }}/winbin/
 miyako/4d-plugin-pdf-document-attributes	106796244	master	public	2017-10-19	X-archived			n/a			
 miyako/4d-plugin-pdf-kit	5550922	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-pdf-metadata	640611532	main	public	2023-05-15	T3-no-release-workflow			review			workflows: none
@@ -205,77 +205,77 @@ miyako/4d-plugin-pdf-text-extraction	426804070	main	public	2026-10-02	T1-single-
 miyako/4d-plugin-pdf2htmlex	429024319	main	private	2021-12-17	P-private			review			
 miyako/4d-plugin-PDF2SVG	40103742	master	public	2021-04-04	X-archived			n/a			
 miyako/4d-plugin-PDF2TEXT	40111029	master	public	2021-04-04	X-archived			n/a			
-miyako/4d-plugin-PDF2TEXT-v2	216564825	pdftoxml	public	2026-10-30	T1-single-4dx	tag-input	PDF2TEXT.4DX	blocked:default-branch			
+miyako/4d-plugin-PDF2TEXT-v2	216564825	main	public	2026-10-30	T1-single-4dx	tag-input	PDF2TEXT.4DX	todo			
 miyako/4d-plugin-PDFA-Ghostscript	1341277352	main	public	2026-11-10	T2-multi-or-dir			review			upload: ${{ env.PRODUCT_NAME }}/${{ env.PRODUCT_NAME }}-test/Plugins/${{ env.PRODUCT_NAME }}/
 miyako/4d-plugin-PDFA-PoDoFo	1341253164	main	public	2026-11-10	T2-multi-or-dir			review			upload: ${{ env.PRODUCT_NAME }}/${{ env.PRODUCT_NAME }}-test/Plugins/${{ env.PRODUCT_NAME }}/Contents/Windows64/
 miyako/4d-plugin-pdfium	1003272391	main	public	2026-11-12	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-pdfsandwich	432038159	main	private	2021-11-26	P-private			review			
 miyako/4d-plugin-pdfsign	306685250	main	public	2020-12-16	X-archived			n/a			
-miyako/4d-plugin-phash	21152220	master	public	2026-11-18	T1-single-4dx	tag-input	pHash.4DX	blocked:default-branch			
-miyako/4d-plugin-phonenumber	96612613	master	public	2026-11-19	T1-single-4dx	tag-input	phonenumber.4DX	blocked:default-branch			
+miyako/4d-plugin-phash	21152220	main	public	2026-11-18	T1-single-4dx	tag-input	pHash.4DX	todo			
+miyako/4d-plugin-phonenumber	96612613	main	public	2026-11-19	T1-single-4dx	tag-input	phonenumber.4DX	todo			
 miyako/4d-plugin-phonetic	61584870	master	public	2018-05-15	X-archived			n/a			
 miyako/4d-plugin-phonon	1452279196	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-photos-v1	45286567	master	public	2018-05-14	X-archived			n/a			
 miyako/4d-plugin-photos-v2	58209617	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-picture-taker	94529443	master	public	2026-11-18	NA-no-windows-release			n/a			
-miyako/4d-plugin-picture-to-ico	59829646	master	public	2026-11-10	T1-single-4dx	preflight	PICTURE TO ICO.4DX	blocked:default-branch			
-miyako/4d-plugin-ping	29996172	master	public	2026-11-10	T1-single-4dx	preflight	Ping.4DX	blocked:default-branch			
-miyako/4d-plugin-play-sound	21462437	master	public	2026-11-18	T1-single-4dx	tag-input	Sound.4DX	blocked:default-branch			
-miyako/4d-plugin-pngcrush	58014058	master	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
-miyako/4d-plugin-podofo	320919728	master	public	2026-10-02	T1-single-4dx	tag-input	podofo.4DX	blocked:default-branch			
+miyako/4d-plugin-picture-to-ico	59829646	main	public	2026-11-10	T1-single-4dx	preflight	PICTURE TO ICO.4DX	todo			
+miyako/4d-plugin-ping	29996172	main	public	2026-11-10	T1-single-4dx	preflight	Ping.4DX	todo			
+miyako/4d-plugin-play-sound	21462437	main	public	2026-11-18	T1-single-4dx	tag-input	Sound.4DX	todo			
+miyako/4d-plugin-pngcrush	58014058	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
+miyako/4d-plugin-podofo	320919728	main	public	2026-10-02	T1-single-4dx	tag-input	podofo.4DX	todo			
 miyako/4d-plugin-poppler	354239509	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-poppler-v2	1002923308	main	private	2025-06-16	P-private			review			
 miyako/4d-plugin-portaudio	1001534656	main	private	2025-06-13	P-private			review			
 miyako/4d-plugin-potrace	69175004	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-potrace-v2	193454401	master	public	2026-11-10	T1-single-4dx	preflight	Potrace.4DX	blocked:default-branch			
+miyako/4d-plugin-potrace-v2	193454401	main	public	2026-11-10	T1-single-4dx	preflight	Potrace.4DX	todo			
 miyako/4d-plugin-prevent-app-nap	158193030	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-preview-document-converter	106181506	master	public	2026-11-20	NA-no-windows-release			n/a			
-miyako/4d-plugin-PRNG	89552827	master	public	2026-11-10	T1-single-4dx	dispatch	PRNG.4DX	blocked:default-branch			
-miyako/4d-plugin-process	63746352	master	public	2026-11-10	T1-single-4dx	preflight	Process.4DX	blocked:default-branch			
+miyako/4d-plugin-PRNG	89552827	main	public	2026-11-10	T1-single-4dx	dispatch	PRNG.4DX	todo			
+miyako/4d-plugin-process	63746352	main	public	2026-11-10	T1-single-4dx	preflight	Process.4DX	todo			
 miyako/4d-plugin-process-information	14128156	master	public	2018-11-19	X-archived			n/a			
-miyako/4d-plugin-proxy	116814976	master	public	2026-11-10	T1-single-4dx	preflight	PROXY.4DX	blocked:default-branch			1 committed Windows64 DLL(s) not in release upload
-miyako/4d-plugin-pslib	199519581	master	public	2026-11-02	T1-single-4dx	tag-input	pslib.4DX	blocked:default-branch			
+miyako/4d-plugin-proxy	116814976	main	public	2026-11-10	T1-single-4dx	preflight	PROXY.4DX	todo			1 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-pslib	199519581	main	public	2026-11-02	T1-single-4dx	tag-input	pslib.4DX	todo			
 miyako/4d-plugin-purge	26556209	master	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-python	429041390	main	public	2026-11-12	T1-single-4dx	tag-input	python.4DX	todo			
 miyako/4d-plugin-ql	106082052	master	public	2023-08-06	X-archived			n/a			
 miyako/4d-plugin-ql-light	225096669	master	public	2021-03-25	X-archived			n/a			
 miyako/4d-plugin-ql-v2	328554125	main	public	2026-11-12	NA-no-windows-release			n/a			
 miyako/4d-plugin-qrencode	30129123	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-qrencode-v2	214449997	master	public	2026-10-02	T1-single-4dx	tag-input	qrencode.4DX	blocked:default-branch			
+miyako/4d-plugin-qrencode-v2	214449997	main	public	2026-10-02	T1-single-4dx	tag-input	qrencode.4DX	todo			
 miyako/4d-plugin-quick-look	24712778	master	public	2023-08-06	X-archived			n/a			
-miyako/4d-plugin-random	256091771	master	public	2026-11-10	T1-single-4dx	dispatch	random.4DX	blocked:default-branch			
-miyako/4d-plugin-raw-keydown	67436682	master	public	2026-11-10	T1-single-4dx	preflight	Keyboard Events.4DX	blocked:default-branch			
-miyako/4d-plugin-raw-picture-data	241809287	master	public	2026-11-10	T1-single-4dx	dispatch	_o_PICTURE.4DX	blocked:default-branch			
-miyako/4d-plugin-rdkafka	111343769	master	public	2026-11-19	T1-single-4dx	tag-input	RDKAFKA.4DX	blocked:default-branch			
+miyako/4d-plugin-random	256091771	main	public	2026-11-10	T1-single-4dx	dispatch	random.4DX	todo			
+miyako/4d-plugin-raw-keydown	67436682	main	public	2026-11-10	T1-single-4dx	preflight	Keyboard Events.4DX	todo			
+miyako/4d-plugin-raw-picture-data	241809287	main	public	2026-11-10	T1-single-4dx	dispatch	_o_PICTURE.4DX	todo			
+miyako/4d-plugin-rdkafka	111343769	main	public	2026-11-19	T1-single-4dx	tag-input	RDKAFKA.4DX	todo			
 miyako/4d-plugin-redis	1453921447	main	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-registry-tool	27786583	master	public	2016-01-30	X-archived			n/a			
-miyako/4d-plugin-rename	101598677	master	public	2026-11-10	T1-single-4dx	preflight	RENAME.4DX	blocked:default-branch			
+miyako/4d-plugin-rename	101598677	main	public	2026-11-10	T1-single-4dx	preflight	RENAME.4DX	todo			
 miyako/4d-plugin-role-handlers	43157688	master	public	2026-11-19	NA-no-windows-release			n/a			
 miyako/4d-plugin-rotate-image	525990770	main	public	2026-10-02	T1-single-4dx	tag-input	Rotate Image.4DX	todo			
-miyako/4d-plugin-RTF2TEXT	92831680	master	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
+miyako/4d-plugin-RTF2TEXT	92831680	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-running-application	11805347	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-sane	102819166	master	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-scaffolding	195597409	master	public	2026-06-18	X-archived			n/a			
-miyako/4d-plugin-scard	130296865	master	public	2026-12-05	T1-single-4dx	tag-input	SCARD.4DX	blocked:default-branch			
+miyako/4d-plugin-scard	130296865	main	public	2026-12-05	T1-single-4dx	tag-input	SCARD.4DX	todo			
 miyako/4d-plugin-scard-hpki	512489804	main	private	2022-07-12	P-private			review			
 miyako/4d-plugin-scard-v0	692946139	main	public	2023-10-18	X-archived			n/a			
 miyako/4d-plugin-scard-v2	270760614	master	public	2022-11-22	X-archived			n/a			
 miyako/4d-plugin-scard-v3	424476509	main	public	2022-11-25	X-archived			n/a			
 miyako/4d-plugin-scard-v4	781836475	main	private	2024-04-12	P-private			review			
-miyako/4d-plugin-screen-capture	15181006	master	public	2026-12-05	T1-single-4dx	preflight	screen-capture.4DX	blocked:default-branch			
-miyako/4d-plugin-script	138057237	master	public	2026-11-10	T1-single-4dx	preflight	Script.4DX	blocked:default-branch			
+miyako/4d-plugin-screen-capture	15181006	main	public	2026-12-05	T1-single-4dx	preflight	screen-capture.4DX	todo			
+miyako/4d-plugin-script	138057237	main	public	2026-11-10	T1-single-4dx	preflight	Script.4DX	todo			
 miyako/4d-plugin-serial	110203775	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-session-lock	1445115467	main	public	2026-11-04	NA-no-windows-release			n/a			
-miyako/4d-plugin-set-application-icon	17244397	master	public	2026-11-10	T1-single-4dx	preflight	Set Application Icon.4DX	blocked:default-branch			
-miyako/4d-plugin-sfml-audio	95501850	master	public	2026-11-09	T1-single-4dx	tag-input	SFML.4DX	blocked:default-branch			
+miyako/4d-plugin-set-application-icon	17244397	main	public	2026-11-10	T1-single-4dx	preflight	Set Application Icon.4DX	todo			
+miyako/4d-plugin-sfml-audio	95501850	main	public	2026-11-09	T1-single-4dx	tag-input	SFML.4DX	todo			
 miyako/4d-plugin-shell-execute	41162894	master	public	2021-10-28	X-archived			n/a			
 miyako/4d-plugin-shell-execute-v2	421740843	main	public	2026-11-10	T1-single-4dx	preflight	Shell Execute.4DX	todo			
-miyako/4d-plugin-shlwapi-test-path-name	140236931	master	public	2026-11-10	T1-single-4dx	preflight	test-path-name.4DX	blocked:default-branch			
-miyako/4d-plugin-sign-pdf-versy	245978256	master	public	2026-11-12	T1-single-4dx	tag-input	VersyPDF.4DX	blocked:default-branch			
+miyako/4d-plugin-shlwapi-test-path-name	140236931	main	public	2026-11-10	T1-single-4dx	preflight	test-path-name.4DX	todo			
+miyako/4d-plugin-sign-pdf-versy	245978256	main	public	2026-11-12	T1-single-4dx	tag-input	VersyPDF.4DX	todo			
 miyako/4d-plugin-simple-oracle-client	846316886	main	private	2024-08-23	P-private			review			
-miyako/4d-plugin-simple-postgres-client	242996563	master	public	2026-11-12	T1-single-4dx	tag-input	Simple PostgreSQL Client.4DX	blocked:default-branch			
+miyako/4d-plugin-simple-postgres-client	242996563	main	public	2026-11-12	T1-single-4dx	tag-input	Simple PostgreSQL Client.4DX	todo			
 miyako/4d-plugin-simple-postgres-client-v0	69259828	master	public	2024-08-23	X-archived			n/a			
-miyako/4d-plugin-simple-sqlite-client	244557490	master	public	2026-12-05	T1-single-4dx	tag-input	Simple SQLite Client.4DX	blocked:default-branch			
+miyako/4d-plugin-simple-sqlite-client	244557490	main	public	2026-12-05	T1-single-4dx	tag-input	Simple SQLite Client.4DX	todo			
 miyako/4d-plugin-skypekit	7259182	master	public	2016-01-30	X-archived			n/a			
 miyako/4d-plugin-sleep-notification	50561103	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-snowball	49691251	master	public	2018-06-19	X-archived			n/a			
@@ -283,44 +283,44 @@ miyako/4d-plugin-soci	986624011	main	public	2026-11-12	T1-single-4dx	tag-input	S
 miyako/4d-plugin-sodium	1402771874	main	public	2026-11-10	T1-single-4dx	dispatch	sodium.4DX	todo			
 miyako/4d-plugin-source-highlight	11860134	master	public	2026-07-31	T3-no-release-workflow			review			workflows: none
 miyako/4d-plugin-speech-synthesizer	26372470	master	public	2026-11-12	T3-no-release-workflow			review			workflows: ownership-regressions.yml
-miyako/4d-plugin-split-pictures	42614550	master	public	2026-11-10	T1-single-4dx	preflight	Split Pictures.4DX	blocked:default-branch			
+miyako/4d-plugin-split-pictures	42614550	main	public	2026-11-10	T1-single-4dx	preflight	Split Pictures.4DX	todo			
 miyako/4d-plugin-splitter	1446790900	main	public	2026-11-10	T3-no-release-workflow			review			workflows: build.yml,bump-version.yml,native.yml,sign-macos.yml
 miyako/4d-plugin-SQL	1020626799	main	public	2026-10-02	T1-single-4dx	tag-input	SQL.4DX	todo			
-miyako/4d-plugin-stomp	91950497	master	public	2026-11-10	T1-single-4dx	preflight	STOMP.4DX	blocked:default-branch			
-miyako/4d-plugin-strophe	224556731	master	public	2026-10-02	T1-single-4dx	tag-input	strophe.4DX	blocked:default-branch			
-miyako/4d-plugin-structure-access	21109461	master	public	2026-11-11	T1-single-4dx	preflight	Structure Access.4DX	blocked:default-branch			
-miyako/4d-plugin-svg-converter	12097371	v2	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter.4DX	blocked:default-branch			25 committed Windows64 DLL(s) not in release upload
-miyako/4d-plugin-svg-converter-light	14648617	v2	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter Light.4DX	blocked:default-branch			9 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-stomp	91950497	main	public	2026-11-10	T1-single-4dx	preflight	STOMP.4DX	todo			
+miyako/4d-plugin-strophe	224556731	main	public	2026-10-02	T1-single-4dx	tag-input	strophe.4DX	todo			
+miyako/4d-plugin-structure-access	21109461	main	public	2026-11-11	T1-single-4dx	preflight	Structure Access.4DX	todo			
+miyako/4d-plugin-svg-converter	12097371	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter.4DX	todo			25 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-svg-converter-light	14648617	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter Light.4DX	todo			9 committed Windows64 DLL(s) not in release upload
 miyako/4d-plugin-system-beep	468181061	main	public	2026-11-10	T1-single-4dx	preflight	System Beep.4DX	todo			
-miyako/4d-plugin-system-notification	56371908	master	public	2026-11-12	T1-single-4dx	tag-input	System Notification.4DX	blocked:default-branch			
-miyako/4d-plugin-system-volume	38758425	master	public	2026-11-10	T1-single-4dx	preflight	system-volume.4DX	blocked:default-branch			
+miyako/4d-plugin-system-notification	56371908	main	public	2026-11-12	T1-single-4dx	tag-input	System Notification.4DX	todo			
+miyako/4d-plugin-system-volume	38758425	main	public	2026-11-10	T1-single-4dx	preflight	system-volume.4DX	todo			
 miyako/4d-plugin-tab-ui	194952408	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-template	1332500798	main	public	2026-12-12	T3-no-release-workflow			review			workflows: canonical-checks.yml
 miyako/4d-plugin-tesseract	7289997	master	public	2018-09-03	X-archived			n/a			
-miyako/4d-plugin-tesseract-v2	172420515	master	public	2026-11-12	T1-single-4dx	tag-input	Tesseract.4DX	blocked:default-branch			
-miyako/4d-plugin-text-convert	30784956	master	public	2026-10-02	T1-single-4dx	tag-input	Text Convert.4DX	blocked:default-branch			
+miyako/4d-plugin-tesseract-v2	172420515	main	public	2026-11-12	T1-single-4dx	tag-input	Tesseract.4DX	todo			
+miyako/4d-plugin-text-convert	30784956	main	public	2026-10-02	T1-single-4dx	tag-input	Text Convert.4DX	todo			
 miyako/4d-plugin-text-input-context	194054162	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-text-input-service	34362518	master	public	2023-08-07	X-archived			n/a			
 miyako/4d-plugin-text-input-service-v2	675448536	main	public	2026-11-10	NA-no-windows-release			n/a			
-miyako/4d-plugin-tidy-html5	198386433	master	public	2026-11-12	T1-single-4dx	tag-input	tidy-html5.4DX	blocked:default-branch			
-miyako/4d-plugin-TIFF	109794138	master	public	2026-10-02	T1-single-4dx	tag-input	TIFF.4DX	blocked:default-branch			
-miyako/4d-plugin-time-and-number	11779190	master	public	2026-10-02	T1-single-4dx	tag-input	Time and Number.4DX	blocked:default-branch			
-miyako/4d-plugin-timestamp-client	246449205	master	public	2026-11-12	T1-single-4dx	tag-input	Timestamp.4DX	blocked:default-branch			
-miyako/4d-plugin-trash	246987607	master	public	2026-11-11	T1-single-4dx	dispatch	Trash.4DX	blocked:default-branch			
+miyako/4d-plugin-tidy-html5	198386433	main	public	2026-11-12	T1-single-4dx	tag-input	tidy-html5.4DX	todo			
+miyako/4d-plugin-TIFF	109794138	main	public	2026-10-02	T1-single-4dx	tag-input	TIFF.4DX	todo			
+miyako/4d-plugin-time-and-number	11779190	main	public	2026-10-02	T1-single-4dx	tag-input	Time and Number.4DX	todo			
+miyako/4d-plugin-timestamp-client	246449205	main	public	2026-11-12	T1-single-4dx	tag-input	Timestamp.4DX	todo			
+miyako/4d-plugin-trash	246987607	main	public	2026-11-11	T1-single-4dx	dispatch	Trash.4DX	todo			
 miyako/4d-plugin-twain	104451668	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-twain-v2	211002980	master	public	2026-11-12	T1-single-4dx	tag-input	TWAIN.4DX	blocked:default-branch			
-miyako/4d-plugin-tz	138459664	master	public	2026-11-10	T1-single-4dx	preflight	TZ.4DX	blocked:default-branch			
-miyako/4d-plugin-udp	21172753	master	public	2026-11-27	T1-single-4dx	preflight	UDP.4DX	blocked:default-branch			
+miyako/4d-plugin-twain-v2	211002980	main	public	2026-11-12	T1-single-4dx	tag-input	TWAIN.4DX	todo			
+miyako/4d-plugin-tz	138459664	main	public	2026-11-10	T1-single-4dx	preflight	TZ.4DX	todo			
+miyako/4d-plugin-udp	21172753	main	public	2026-11-27	T1-single-4dx	preflight	UDP.4DX	todo			
 miyako/4d-plugin-ULID	1035241708	main	public	2026-11-04	NA-no-windows-release			n/a			
 miyako/4d-plugin-ultralight	211342621	master	public	2026-11-12	T3-no-release-workflow			review			workflows: ownership-regressions.yml
 miyako/4d-plugin-unicode-normalize	763221836	main	public	2026-11-11	T1-single-4dx	dispatch	Unicode Normalize.4DX	todo			
-miyako/4d-plugin-unrtf	159182534	master	public	2026-10-02	T1-single-4dx	tag-input	UnRTF.4DX	blocked:default-branch			
+miyako/4d-plugin-unrtf	159182534	main	public	2026-10-02	T1-single-4dx	tag-input	UnRTF.4DX	todo			
 miyako/4d-plugin-usb	32653330	master	public	2026-11-12	NA-no-windows-release			n/a			
-miyako/4d-plugin-usb-scanner-emulator	52929597	master	public	2026-10-09	T1-single-4dx	tag-input	usb-scanner-emulator.4DX	blocked:default-branch			
+miyako/4d-plugin-usb-scanner-emulator	52929597	main	public	2026-10-09	T1-single-4dx	tag-input	usb-scanner-emulator.4DX	todo			
 miyako/4d-plugin-user-notification	11546537	master	public	2026-11-12	NA-no-windows-release			n/a			
 miyako/4d-plugin-UTI	40539128	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-vbs-outlook	134226465	master	public	2018-07-14	X-archived			n/a			
-miyako/4d-plugin-virtual-key	37064340	master	public	2026-11-11	T1-single-4dx	preflight	Virtual Key.4DX	blocked:default-branch			
+miyako/4d-plugin-virtual-key	37064340	main	public	2026-11-11	T1-single-4dx	preflight	Virtual Key.4DX	todo			
 miyako/4d-plugin-vision	325858595	main	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-vosk	1001527263	main	public	2026-11-12	T1-single-4dx	tag-input	vosk.4DX	todo			4 committed Windows64 DLL(s) not in release upload
 miyako/4d-plugin-window-button	93695498	master	public	2026-11-11	NA-no-windows-release			n/a			
@@ -330,25 +330,25 @@ miyako/4d-plugin-window-placement	199464657	master	public	2019-07-29	X-archived	
 miyako/4d-plugin-window-style	360812396	main	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-window-switching	38875647	master	public	2017-05-31	X-archived			n/a			
 miyako/4d-plugin-windows-preferences	14710467	master	public	2016-01-30	X-archived			n/a			
-miyako/4d-plugin-windows-services	5461733	master	public	2026-11-11	T1-single-4dx	dispatch	Windows Services.4DX	blocked:default-branch			
+miyako/4d-plugin-windows-services	5461733	main	public	2026-11-11	T1-single-4dx	dispatch	Windows Services.4DX	todo			
 miyako/4d-plugin-wizard	26036171	master	public	2020-09-11	X-archived			n/a			
 miyako/4d-plugin-wizard-miyako-version	5866474	master	public	2020-09-11	X-archived			n/a			
 miyako/4d-plugin-workspace-services	4951296	master	public	2026-11-11	NA-no-windows-release			n/a			
-miyako/4d-plugin-x-phonetic	64676838	master	public	2026-11-12	T1-single-4dx	tag-input	phonetic.4DX	blocked:default-branch			
+miyako/4d-plugin-x-phonetic	64676838	main	public	2026-11-12	T1-single-4dx	tag-input	phonetic.4DX	todo			
 miyako/4d-plugin-xdoc2txt	147154753	master	public	2019-06-11	X-archived			n/a			
-miyako/4d-plugin-xls	9173587	master	public	2026-10-02	T1-single-4dx	tag-input	XLS.4DX	blocked:default-branch			
-miyako/4d-plugin-xls-basic-excel	14717430	master	public	2026-10-02	T1-single-4dx	tag-input	XLS II.4DX	blocked:default-branch			
+miyako/4d-plugin-xls	9173587	main	public	2026-10-02	T1-single-4dx	tag-input	XLS.4DX	todo			
+miyako/4d-plugin-xls-basic-excel	14717430	main	public	2026-10-02	T1-single-4dx	tag-input	XLS II.4DX	todo			
 miyako/4d-plugin-xlsx-to-csv	300541642	main	public	2026-10-02	T1-single-4dx	tag-input	xlnt-csv.4DX	todo			
-miyako/4d-plugin-xlsxio	100449324	master	public	2026-11-12	T1-single-4dx	tag-input	XLSXIO.4DX	blocked:default-branch			
-miyako/4d-plugin-xml-minify	232591703	master	public	2026-10-02	T1-single-4dx	tag-input	XML Minify.4DX	blocked:default-branch			
+miyako/4d-plugin-xlsxio	100449324	main	public	2026-11-12	T1-single-4dx	tag-input	XLSXIO.4DX	todo			
+miyako/4d-plugin-xml-minify	232591703	main	public	2026-10-02	T1-single-4dx	tag-input	XML Minify.4DX	todo			
 miyako/4d-plugin-xmlsec	368580486	main	public	2026-08-29	T1-single-4dx	tag-input	xmlsec.4DX	todo			
 miyako/4d-plugin-xmlsec-v2	788162376	main	private	2024-04-23	P-private			review			
 miyako/4d-plugin-xmlsec-v3	790603176	main	private	2024-04-24	P-private			review			
-miyako/4d-plugin-xpdf	256879270	master	public	2026-10-02	T1-single-4dx	tag-input	xpdf.4DX	blocked:default-branch			
+miyako/4d-plugin-xpdf	256879270	main	public	2026-10-02	T1-single-4dx	tag-input	xpdf.4DX	todo			
 miyako/4d-plugin-xslt	22976269	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-xslt-v2	208936955	master	public	2026-11-12	T2-multi-or-dir			review			upload: winbin/
-miyako/4d-plugin-zbar	56920805	master	public	2026-11-11	T2-multi-or-dir			review			upload: ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/${{ env.PRODUCT_NAME }}.4DX ; build/windows-zbar/x64/install/Release/licenses
+miyako/4d-plugin-xslt-v2	208936955	main	public	2026-11-12	T2-multi-or-dir			review			upload: winbin/
+miyako/4d-plugin-zbar	56920805	main	public	2026-11-11	T2-multi-or-dir			review			upload: ${{ env.BASE_DIR }}/Plugins/${{ env.PRODUCT_NAME }}.bundle/Contents/Windows64/${{ env.PRODUCT_NAME }}.4DX ; build/windows-zbar/x64/install/Release/licenses
 miyako/4d-plugin-zint	56652773	master	public	2020-07-09	X-archived			n/a			
-miyako/4d-plugin-zint-v2	224227474	master	public	2026-11-10	T1-single-4dx	tag-input	zint.4DX	blocked:default-branch			
-miyako/4d-plugin-zip	30231907	master	public	2026-11-12	T1-single-4dx	tag-input	Zip.4DX	blocked:default-branch			
+miyako/4d-plugin-zint-v2	224227474	main	public	2026-11-10	T1-single-4dx	tag-input	zint.4DX	todo			
+miyako/4d-plugin-zip	30231907	main	public	2026-11-12	T1-single-4dx	tag-input	Zip.4DX	todo			
 miyako/4d-plugin-zxing	500351403	main	public	2026-11-12	T1-single-4dx	tag-input	zxing.4DX	todo			
