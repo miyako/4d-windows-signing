@@ -59,8 +59,13 @@ while IFS=$'\t' read -r repo branch <&3; do
     echo "rename  $repo: $current -> main"
     if $apply; then
       gh api -X POST "repos/$repo/branches/$current/rename" -f new_name=main --silent </dev/null
+      # GitHub completes a rename asynchronously; wait up to ~60 s before judging it.
+      for _ in $(seq 1 20); do
+        [[ "$(gh api "repos/$repo" --jq .default_branch </dev/null)" == "main" ]] && break
+        sleep 3
+      done
       [[ "$(gh api "repos/$repo" --jq .default_branch </dev/null)" == "main" ]] \
-        || { echo "FAILED  $repo: default branch is not main after rename"; failures=$((failures+1)); continue; }
+        || { echo "FAILED  $repo: default branch is not main 60 s after rename; re-run later"; failures=$((failures+1)); continue; }
     fi
   fi
 

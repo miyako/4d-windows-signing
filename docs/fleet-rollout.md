@@ -127,9 +127,11 @@ Validation done on 2026-12-14:
   that branch's unique commits (roughly 16, 1 and 4). Raw file URLs under
   `/master/` stop working; web links redirect. No repository had a `main` branch
   before the rename (checked 2026-12-14). 52 of these repositories have CI
-  workflows with `branches: [master]` filters. They no longer trigger after the
-  rename until the filter says `main`; their inventory notes flag this, and the
-  fix belongs in each caller PR.
+  workflows with `branches: [master]` filters, which stop triggering after the
+  rename until the filter says `main`. `scripts/fix_ci_branch_filters.sh --apply
+  --inventory` commits the fix straight to `main` for every repo whose
+  inventory note still flags it (9 done on 2026-12-14; the rest are left for the
+  owner to run). Then delete that note from those rows.
 * **D2 – canaries.** Should every repository get a nonpublishing canary
   (≈ 1 Windows build plus 2 short jobs), or only the pilots, with later
   repositories validated by their next real release? The release is fail-closed:
@@ -160,7 +162,6 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
    * run `python3 scripts/fleet_patch.py patch <clone>/.github/workflows/release.yml`;
    * add the subject probe workflow (`enroll.py probe-prepare-batch` /
      `probe-apply` generate `.github/workflows/windows-signing-subject-probe.yml`);
-   * if the inventory notes say so, change `master` to `main` in other workflows' branch filters;
    * merge to `main`. Until the policy merges, a release fails closed at the
      signer's preflight, before any macOS minutes. Do not release in that gap.
 2. **Observe the subject:** dispatch the probe on main, then run
@@ -226,3 +227,12 @@ repositories do.
   cloud session, so `scripts/rename_default_branches.sh` is ready for the owner
   to run. It was dry-run against `4d-plugin-base64` (rename) and
   `4d-plugin-svg-converter` (rename plus backup and delete of `master`).
+* 2026-12-14 – The owner ran the rename and all 120 repositories are on `main`.
+  The script's "FAILED" lines were a race: GitHub completes renames
+  asynchronously. The script now waits up to 60 s. Because of that false
+  failure, `4d-plugin-svg-converter` still has its `master`; re-run
+  `scripts/rename_default_branches.sh --apply miyako/4d-plugin-svg-converter`
+  to back it up and delete it. CI branch filters were switched to `main`, with
+  direct commits, in 9 of 52 repositories (trash, capture-v2, cpp-markdown,
+  crc32, data-matrix, devices, diff-match-patch, discount, dpi-util). Push CI
+  runs were confirmed to start on `main`.
