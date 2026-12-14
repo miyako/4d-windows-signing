@@ -14,7 +14,7 @@ Last updated: 2026-12-14.
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
-| Next step | Wave 1 pilot, once decisions D1–D3 are answered |
+| Next step | Owner runs `scripts/rename_default_branches.sh --apply`; Wave 1 pilot once D2–D3 are answered |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -108,19 +108,28 @@ Validation done on 2026-12-14:
 
 ## Decisions needed (owner)
 
-* **D1 – `master` default branches (113 T1 + 7 T2).** The signer only accepts
-  `refs/heads/main`. This is enforced in the owner-scoped FIC (`sub` matches
-  `repo:*:ref:refs/heads/main`), in `signing_service.py` and in `enroll.py`.
-  Options:
-  * **A (recommended): rename each default branch to `main`** with
-    `POST /repos/miyako/<repo>/branches/master/rename`. This needs no change to
-    Azure or the central service. GitHub redirects web links and retargets open
-    PRs. Raw file URLs (`raw.githubusercontent.com/.../master/...`) are *not*
-    redirected, and local clones need `git branch -m master main` plus a fetch.
-    Grep READMEs and any 4D projects that pull files by raw URL before renaming.
-  * B: add a second flexible FIC for `refs/heads/master` and allow `master` in
-    the policy and service. That means a new signer SHA, so an FIC update and a
-    re-pin of the five callers already enrolled (see the freeze below).
+* **D1 – default branches: DECIDED 2026-12-14.** For every T1/T2 repository,
+  rename `master` to `main` (no `master` remains), and for the three outliers
+  (`4d-plugin-PDF2TEXT-v2` `pdftoxml`, `4d-plugin-svg-converter` and
+  `-light` `v2`) rename the default to `main` and delete their stale, divergent
+  `master`. This covers 120 repositories (117 `master` + 3 outliers); macOS-only,
+  T3, private and archived repositories are not touched. Run it with the owner's
+  `gh` login (the cloud-session proxy refuses rename and settings writes):
+
+  ```bash
+  scripts/rename_default_branches.sh            # dry run
+  scripts/rename_default_branches.sh --apply    # rename; re-runnable
+  python3 scripts/fleet_inventory.py            # refresh; blocked rows become todo
+  ```
+
+  Before deleting each outlier `master`, the script writes a local
+  `branch-backups/<repo>-master.bundle`. Keep these somewhere durable; they hold
+  that branch's unique commits (roughly 16, 1 and 4). Raw file URLs under
+  `/master/` stop working; web links redirect. No repository had a `main` branch
+  before the rename (checked 2026-12-14). 52 of these repositories have CI
+  workflows with `branches: [master]` filters. They no longer trigger after the
+  rename until the filter says `main`; their inventory notes flag this, and the
+  fix belongs in each caller PR.
 * **D2 – canaries.** Should every repository get a nonpublishing canary
   (≈ 1 Windows build plus 2 short jobs), or only the pilots, with later
   repositories validated by their next real release? The release is fail-closed:
@@ -151,6 +160,7 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
    * run `python3 scripts/fleet_patch.py patch <clone>/.github/workflows/release.yml`;
    * add the subject probe workflow (`enroll.py probe-prepare-batch` /
      `probe-apply` generate `.github/workflows/windows-signing-subject-probe.yml`);
+   * if the inventory notes say so, change `master` to `main` in other workflows' branch filters;
    * merge to `main`. Until the policy merges, a release fails closed at the
      signer's preflight, before any macOS minutes. Do not release in that gap.
 2. **Observe the subject:** dispatch the probe on main, then run
@@ -176,10 +186,10 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
 
 | Wave | Scope | Runner cost | Gate to start |
 |---|---|---|---|
-| 0 | Answer D1–D3. Freeze the pin. Merge this tooling. | none | — |
+| 0 | D1 rename (decided; owner runs the script). Answer D2–D3. Freeze the pin. Merge this tooling. | none | — |
 | 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes + 3 canaries | Wave 0 |
 | 2 | remaining 34 T1 repositories on main, in 2 batches of ~17 | probes; canary for first of each batch | pilot green |
-| 3 | 113 T1 on master, after the D1 rename, in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | D1 done |
+| 3 | 113 former-master T1 repositories, after the D1 rename, in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | D1 done |
 | 4 | 3 T1 on `pdftoxml`/`v2` branches (same as wave 3 once default is main) | same | D1 |
 | 5 | 15 T2 repositories, each individually (`files` list, split non-PE content) | 1 canary each | D3 |
 | 6 | 8 T3 and 17 private repositories: decide whether they are still shipped | — | owner review |
@@ -211,3 +221,8 @@ repositories do.
 * 2026-12-14 – Confirmed signed releases for curl-v3 v4.9.14 and CLD2 v1.0.6.
   Inventoried 353 repositories. Wrote `fleet_patch.py`, `fleet_inventory.py`
   and tests. Dry-ran 4 samples on runners (see above). Waiting on D1–D3.
+* 2026-12-14 – D1 decided: rename to `main` and delete the leftover `master`
+  (120 repositories). The rename API and settings writes are blocked from the
+  cloud session, so `scripts/rename_default_branches.sh` is ready for the owner
+  to run. It was dry-run against `4d-plugin-base64` (rename) and
+  `4d-plugin-svg-converter` (rename plus backup and delete of `master`).

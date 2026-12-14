@@ -158,6 +158,8 @@ def main():
         row = classify(repos[name], scans.get(name))
         old = existing.get(name, {})
         row["status"] = old.get("status") or default_status(row)
+        if row["status"] == "blocked:default-branch" and row["default_branch"] == "main":
+            row["status"] = default_status(row)
         for key in ("oidc_subject", "evidence"):
             row[key] = old.get(key, "")
         if not row["policy_file"] and old.get("policy_file"):
