@@ -1,0 +1,330 @@
+# Fleet rollout: Windows signing for `4d-plugin-*`
+
+Hand-off and progress tracker. The per-repository status lives in
+[`fleet-inventory.tsv`](fleet-inventory.tsv). Update that file, not this one, as
+repositories move; refresh discovery columns with `scripts/fleet_inventory.py`.
+Edit this file only when a wave, decision or known issue changes.
+
+Last updated: 2026-12-14.
+
+## Where things stand
+
+| | |
+|---|---|
+| Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
+| Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
+| Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
+| Pilots | `OTP`, `HTML2MD`, `unicode-normalize`: patched on main, subjects observed, policy entries in this branch's PR. Merge it, then run the OTP canary and the two pilots' next releases |
+| Next step | Merge the PR (owner), confirm the pilots, then Wave 2 |
+
+### Confirmation of the two reference repositories (2026-12-14)
+
+Both latest releases were downloaded and the Windows binary checked with
+`osslsigncode verify`. Each release zip contains exactly one PE file (the
+`.4DX`); there are no other `.exe`/`.dll` files to sign.
+
+| Release | File | Authenticode digest | Signer | Timestamp |
+|---|---|---|---|---|
+| `4d-plugin-curl-v3` v4.9.14 (`cURL-4.9.14.zip`) | `cURL.bundle/Contents/Windows64/cURL.4DX` | SHA-256, current = calculated | `C=JP, S=Tokyo-to, O/CN=株式会社フォーディー・ジャパン` | RFC 3161, Microsoft Public RSA Timestamping CA 2020, 2026-12-13 22:57:59Z |
+| `4d-plugin-CLD2` v1.0.6 (`CLD2-1.0.6.zip`) | `CLD2.bundle/Contents/Windows64/CLD2.4DX` | SHA-256, current = calculated | same | RFC 3161, same CA, 2026-12-13 21:12:35Z |
+
+`osslsigncode` reports the overall result as "failed" only because the Linux
+host has no copy of the Microsoft Identity Verification Root CA 2020. Windows
+chain validation of the same signer was recorded earlier in the README. Both
+`release.yml` files call the pinned central signer and the macOS job packages
+the signed `.4DX` from the same run.
+
+## Inventory (353 repositories)
+
+Counts come from `fleet-inventory.tsv` as of 2026-12-14.
+
+| Tier | Meaning | main | master | other | Total |
+|---|---|---:|---:|---:|---:|
+| T0-signed | already calls the signer | 2 | | | 2 |
+| **T1-single-4dx** | standard release.yml; one `.4DX` handed from `build-windows` to `build-macos`. `fleet_patch.py` applies mechanically | 37 | 110 | 3 | **150** |
+| T2-multi-or-dir | Windows upload is a directory or several files (DLLs, `.exe`, licenses, Resources) | 8 | 7 | | 15 |
+| T3-no-release-workflow | no `release.yml`; Windows build would need adding | 4 | 4 | | 8 |
+| P-private | private; not readable anonymously | 16 | 1 | | 17 |
+| NA-no-windows-release | release builds macOS only: nothing to sign | 25 | 51 | | 76 |
+| X-archived / X-fork | out of scope | | | | 85 |
+
+The three "other" default branches are `PDF2TEXT-v2` (`pdftoxml`) and
+`svg-converter`/`svg-converter-light` (`v2`).
+
+T1 release styles: 78 `tag-input` (classic template: tag push or a dispatch
+with a `tag` input), 52 `preflight` (newer: `release.py preflight` decides the
+version from source), 20 `dispatch` (dispatch with no inputs).
+
+## Tested solution for T1
+
+`scripts/fleet_patch.py patch .github/workflows/release.yml` rewrites the file
+in place and refuses anything outside the known shape. It makes these changes:
+
+1. Removes the `push: tags` trigger. The central policy only accepts
+   `workflow_dispatch` on `refs/heads/main`. A tag pushed by `bump-version.yml`
+   with `GITHUB_TOKEN` never started a run anyway.
+2. Adds a `windows-signing-canary` boolean input, only where
+   `workflow_dispatch` already takes inputs (the `tag-input` style). When it is
+   true, the run builds and signs Windows but skips `build-macos`, so nothing is
+   notarized or published. Zero-input workflows (`preflight` and `dispatch`
+   styles) stay zero-input: they refuse an already released version anyway and
+   their contract tests forbid inputs. Their next real release is the check, and
+   it fails closed. Override with `--canary` or `--no-canary`.
+3. `build-windows` gets `contents: read`, a guard that fails unless the run was
+   dispatched manually on main, and the pinned `upload-artifact`
+   (`windows-unsigned-<run>-<attempt>`, one day retention), which exposes the id
+   and digest.
+4. Adds a `sign-windows` job: the pinned central reusable workflow.
+5. Adds `verify-signed-windows`, a ~10 s ubuntu job. It binds `evidence.json`
+   to this repository, run, attempt, commit and uploaded digest, and checks the
+   signed hash, the original hash and the valid/timestamped flags.
+6. `build-macos` now needs both jobs. It downloads only `signed/<name>.4DX` into
+   `winbuild/` and rechecks its hash, so the existing merge, codesign and notarize
+   steps are unchanged. Because it is fail-closed, macOS minutes are spent only
+   after signing has succeeded.
+
+The central policy entry for a T1 repository is: `caller_workflow_ref =
+<repo>/.github/workflows/release.yml@refs/heads/main`, `files = [<policy_file>]`
+(the `policy_file` column of the inventory).
+
+Validation done on 2026-12-14:
+
+* The patch applies to all 150 T1 `release.yml` files, and actionlint 1.7.7
+  reports 0 findings on all 150 results.
+* `tests/test_fleet_patch.py` covers the tag-input and dispatch-only shapes,
+  `path: |` blocks, product names with spaces, and refusals.
+* A no-OIDC dry run on this repository's runners executed the patched jobs for
+  four representative plugins against their real sources. The real signer was
+  swapped for a mock that copies the central intake checks: exact archive entry
+  name, digest, PE magic. Results:
+
+  | Sample | Style / branch | Result |
+  |---|---|---|
+  | [base64](https://github.com/miyako/4d-windows-signing/actions/runs/49187229132) | tag-input, MSBuild, master | pass (archive entry `BASE64.4DX`, run 68 s) |
+  | [hash](https://github.com/miyako/4d-windows-signing/actions/runs/49187229052) | tag-input, `.4dbase` path, master | pass (`Hash.4DX`, 53 s) |
+  | [HTML2MD](https://github.com/miyako/4d-windows-signing/actions/runs/49187229045) | preflight, CMake, `path: \|`, main | pass (`HTML2MD.4DX`, 73 s) |
+  | [media-access-control](https://github.com/miyako/4d-windows-signing/actions/runs/49187426094) | script-driven MSBuild, unnamed steps, spaces in name, main | the [first run](https://github.com/miyako/4d-windows-signing/actions/runs/49187229065) caught a real bug: the product name was truncated at its first space, which affected 39 repositories. Passed after the fix (`Media Access Control.4DX`) |
+
+  The dry-run workflows were removed afterwards. Their generator is only a
+  harness, so it is not committed.
+* **Not yet proven:** the real Azure signing of a file name that contains
+  spaces (`Media Access Control.4DX`), and the classic `tag-input` style end to
+  end. Wave 1 covers both.
+
+## Decisions needed (owner)
+
+* **D1 – default branches: DECIDED 2026-12-14.** For every T1/T2 repository,
+  rename `master` to `main` (no `master` remains), and for the three outliers
+  (`4d-plugin-PDF2TEXT-v2` `pdftoxml`, `4d-plugin-svg-converter` and
+  `-light` `v2`) rename the default to `main` and delete their stale, divergent
+  `master`. This covers 120 repositories (117 `master` + 3 outliers); macOS-only,
+  T3, private and archived repositories are not touched. Run it with the owner's
+  `gh` login (the cloud-session proxy refuses rename and settings writes):
+
+  ```bash
+  scripts/rename_default_branches.sh            # dry run
+  scripts/rename_default_branches.sh --apply    # rename; re-runnable
+  python3 scripts/fleet_inventory.py            # refresh; blocked rows become todo
+  ```
+
+  Before deleting each outlier `master`, the script writes a local
+  `branch-backups/<repo>-master.bundle`. Keep these somewhere durable; they hold
+  that branch's unique commits (roughly 16, 1 and 4). Raw file URLs under
+  `/master/` stop working; web links redirect. No repository had a `main` branch
+  before the rename (checked 2026-12-14). 52 of these repositories have CI
+  workflows with `branches: [master]` filters, which stop triggering after the
+  rename until the filter says `main`. All 52 were fixed on 2026-12-14 by direct
+  commits to `main` (`scripts/fix_ci_branch_filters.sh`).
+* **D2 – canaries.** Should every repository get a nonpublishing canary
+  (≈ 1 Windows build plus 2 short jobs), or only the pilots, with later
+  repositories validated by their next real release? The release is fail-closed:
+  if signing fails, nothing is published. Recommended: pilots plus the first
+  repository of each batch.
+* **D3 – committed third-party DLLs and T2 repositories.** Some T2 uploads
+  include third-party DLLs (for example `4d-plugin-poppler`: 38 committed
+  Windows64 DLLs, `pdfium`, `RTF2TEXT`). Should 4D's certificate sign
+  third-party binaries, or only the 4D-built `.4DX`/`.exe`? The central intake
+  admits only listed PE files, so non-PE content (licenses, `Resources/`) must
+  go in a separate artifact in any case.
+
+## Freeze the signer pin
+
+The owner-scoped FIC is bound to the exact `job_workflow_ref` SHA. Any change
+to `sign-windows.yml` creates a new SHA. Callers would then need re-pinning and
+an FIC update, or a second FIC kept while both pins are in use. Batch any
+central workflow changes before Wave 1, or keep the current SHA throughout.
+`fleet_patch.SIGNER_PIN` and `enroll.PIN` must equal the FIC SHA. Policy changes
+do **not** change the SHA; they apply from `main` at run time.
+
+## Per-repository procedure (T1)
+
+Cost per repository: one ubuntu probe (~15 s). The optional canary adds one
+Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
+
+1. **Caller PR** in the plugin repository:
+   * run `python3 scripts/fleet_patch.py patch <clone>/.github/workflows/release.yml`;
+   * run `python3 scripts/fleet_contract_tests.py <clone>` when the repository
+     has `.github/tests/`. It rewrites the assertion literals the patch changes
+     on purpose (`needs: [version, build-windows]`, `windows-binaries`, the
+     upload/download step names) and lists anything else that needs review. Run
+     the repository's own tests before and after; the failure set must not grow
+     (macOS/pwsh-only tests fail on Linux either way);
+   * add the subject probe workflow,
+     `.github/workflows/windows-signing-subject-probe.yml`, which is exactly
+     `enroll.probe_workflow("<repo with canonical case>", "<id>")`. The name
+     must match `GITHUB_REPOSITORY` byte for byte, so take it from the
+     inventory, not the clone URL;
+   * merge to `main`. Until the policy merges, a release fails closed at the
+     signer's preflight, before any macOS minutes. Do not release in that gap.
+2. **Observe the subject:** dispatch the probe on main, then run
+   `enroll.py probe-evidence <repo> <id> <run>` and record the subject in the
+   inventory. Repositories created before mid-2026 normally use the legacy
+   `repo:miyako/<name>:ref:refs/heads/main`, newer ones the immutable
+   `repo:miyako@1725068/<name>@<id>:ref:refs/heads/main`. CLD2 shows this
+   cannot be predicted from age alone, so always observe it.
+3. **Policy PR** (this repository): add each approval with the
+   existing-integration shape (`caller_workflows: [".github/workflows/release.yml"]`,
+   `nonpublishing_workflow: ".github/workflows/release.yml"`, `files:
+   [<policy_file>]`), then run `enroll.py prepare-batch` → review → `apply` →
+   PR → merge. One policy PR covers a whole batch.
+4. **Canary (if D2 requires it):** dispatch `release.yml` on main with
+   `windows-signing-canary=true` (`tag-input` style needs an existing tag).
+   `preflight`-style repositories stop at `version` if the current version is
+   already released: canary them right after a version bump, or let the next real
+   release serve as the canary.
+5. Set `status=done` and `evidence=<run URL>` in the inventory. Optionally
+   delete the probe workflow in a later commit.
+6. **List it** on [miyako.github.io](https://github.com/miyako/miyako.github.io):
+   add the plugin's entry to `src/data/projects.ts` once its first signed
+   release is verified (`osslsigncode verify` or `Get-AuthenticodeSignature`
+   on the released `.4DX`). Every plugin listed there is assumed to be signed,
+   so there is no per-plugin marker.
+
+## Waves
+
+| Wave | Scope | Runner cost | Gate to start |
+|---|---|---|---|
+| 0 | ~~D1 rename~~ done. Answer D2–D3. Freeze the pin. Merge this tooling (PR #15, which also enrolls the pilots). | none | — |
+| 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes (done) + 1 canary (OTP) + the next real release of HTML2MD and unicode-normalize | policy PR merged |
+| 2–9 | remaining 147 T1 repositories (all on `main` now), batches 1–8 of `fleet_rollout.py --batch N --size 20`, by name | 1 probe each (~15 s ubuntu); canary on the first `tag-input` repository of each batch | pilot green |
+| 10 | 15 T2 repositories, each individually (`files` list, split non-PE content) | 1 canary each | D3 |
+| 11 | 8 T3 and 17 private repositories: decide whether they are still shipped | — | owner review |
+
+Each batch with `scripts/fleet_rollout.py` (state in `WORKDIR/report.json`; resumable):
+
+```bash
+python3 scripts/fleet_rollout.py prepare --workdir ~/fleet/b1 --batch 1   # clone, test, patch, verdict; no push
+```
+
+```bash
+python3 scripts/fleet_rollout.py push --workdir ~/fleet/b1 --apply        # ready repos only, to main
+```
+
+```bash
+python3 scripts/fleet_rollout.py probe --workdir ~/fleet/b1               # dispatch probes, verify, write approvals.json
+```
+
+```bash
+python3 scripts/enroll.py plan ~/fleet/b1/approvals.json > ~/fleet/b1/plan.json   # prints the digest to approve
+```
+
+Then run `enroll.py apply ~/fleet/b1/plan.json --approve-digest <digest>`, open the
+policy PR, and once the owner merges it, run a canary and update the inventory.
+Repositories with the `review` verdict are skipped and listed in `report.tsv`
+with the reason.
+
+Stay within free-plan concurrency: no more than about 20 concurrent jobs and 5
+macOS jobs. Dispatch canaries sequentially or in small groups. Public
+repositories pay no minutes for standard hosted runners, but the 17 private
+repositories do.
+
+## Known issues and risks
+
+* **File name case.** The policy file name must equal the archive entry
+  exactly. The dry runs show upload-artifact uses the spelling from the
+  workflow's `path:`, so names follow `PRODUCT_NAME`. Recheck this if a
+  repository renames its product.
+* **tag-input style builds the tag, not main.** The evidence `commit` is the
+  main SHA the workflow ran from, while the binary is built from the `tag`
+  input checkout. This matches today's behaviour. Moving these repositories to
+  build `github.sha` (as CLD2 and curl do) is a separate improvement.
+* **Spaces in Azure file lists.** 39 policy files contain spaces. The central
+  service accepts them (`safe_relative_path` forbids only `,`, `:` and similar),
+  and so does `enroll.py` for existing callers. The pinned
+  `Azure/artifact-signing-action` v2.0.0 joins the list with commas and passes
+  it to Microsoft's signing module, whose quoting could not be inspected here.
+  Not yet signed for real: the pilot `unicode-normalize` (`Unicode
+  Normalize.4DX`) proves it on its next release. If that fails, it fails closed
+  (no tag, no publication), and the fix belongs in the central service, for
+  example signing a space-free staged copy.
+* **Repository contract tests pin workflow text.** Many plugins have
+  `.github/tests/test_lifecycle.py` (or ownership tests) that assert on the
+  literal `release.yml`. For example, they forbid `inputs.`, `branches:` and
+  `refs/heads/master`, and they require `windows-binaries`. `fleet_patch.py`
+  changes exactly these strings, so a caller PR must update the repository's
+  test contract in the same commit (`scripts/fleet_contract_tests.py`) and run
+  the repository's own tests before merging. In the pilots this was all that
+  was needed: HTML2MD 1 and unicode-normalize 2 new failures before, 0 after. Seen in at least 16 of the 52 CI-filter repositories (for example
+  crc32, discount, dpi-util). Count the rest during each wave.
+* **Private repositories** were not scanned. Attach them to a session to
+  classify them.
+
+## Progress log
+
+* 2026-12-14 – Confirmed signed releases for curl-v3 v4.9.14 and CLD2 v1.0.6.
+  Inventoried 353 repositories. Wrote `fleet_patch.py`, `fleet_inventory.py`
+  and tests. Dry-ran 4 samples on runners (see above). Waiting on D1–D3.
+* 2026-12-14 – D1 decided: rename to `main` and delete the leftover `master`
+  (120 repositories). The rename API and settings writes are blocked from the
+  cloud session, so `scripts/rename_default_branches.sh` is ready for the owner
+  to run. It was dry-run against `4d-plugin-base64` (rename) and
+  `4d-plugin-svg-converter` (rename plus backup and delete of `master`).
+* 2026-12-14 – The owner ran the rename and all 120 repositories are on `main`.
+  The script's "FAILED" lines were a race: GitHub completes renames
+  asynchronously. The script now waits up to 60 s. Because of that false
+  failure, `4d-plugin-svg-converter` still has its `master`; re-run
+  `scripts/rename_default_branches.sh --apply miyako/4d-plugin-svg-converter`
+  to back it up and delete it. CI branch filters were switched to `main`, with
+  direct commits, in 9 of 52 repositories (trash, capture-v2, cpp-markdown,
+  crc32, data-matrix, devices, diff-match-patch, discount, dpi-util). Push CI
+  runs were confirmed to start on `main`.
+* 2026-12-14 – The owner re-ran both scripts. `4d-plugin-svg-converter` now has
+  only `main` (and its audit branch): done. The CI fixer pushed nothing because
+  it used `mapfile`, which macOS's bash 3.2 lacks. It is now bash 3.2
+  compatible and prints a pushed count. 43 repositories still need
+  `scripts/fix_ci_branch_filters.sh --apply --inventory`.
+* 2026-12-14 – Owner ran the fixed CI script: pushed 43 of 43. Verified from a
+  fresh fetch: all 52 repositories are on `main` and no workflow mentions
+  `master`. D1 is complete: 120 repositories on `main`, with no `master` left
+  in the three outliers.
+* 2026-12-14 – After the CI-filter fix, `4d-plugin-zbar` and
+  `4d-plugin-windows-services` went red. Their ownership tests asserted the
+  literal `branches: [..., master]` (zbar also simulated pushes to
+  `refs/heads/master`). Both tests now expect `main` (zbar `8f6497a`,
+  windows-services `557cd14`) and CI is green again. A grep of `.github` in all 52
+  repositories found no other test or release script depending on `master`.
+* 2026-12-14 – Pilots. `fleet_patch.py` adds the canary input only to workflows
+  that already take inputs; `fleet_contract_tests.py` updates repository test
+  literals; `enroll.py` accepts spaces in existing-caller file names (service
+  rules). Pushed to main: OTP `22d72a9`, HTML2MD `588fbae` (+ tests),
+  unicode-normalize `c1d0337` (+ tests): patched `release.yml` plus subject
+  probe. Probes green and verified with `enroll.py probe-evidence`: OTP
+  [legacy](https://github.com/miyako/4d-plugin-OTP/actions/runs/49200380050),
+  HTML2MD [immutable](https://github.com/miyako/4d-plugin-HTML2MD/actions/runs/49200382346),
+  unicode-normalize [legacy](https://github.com/miyako/4d-plugin-unicode-normalize/actions/runs/49200384554).
+  Policy entries applied with `enroll.py apply` (plan digest
+  `1a4f8c7b…afed11`, resulting policy `fa07822e…`) and committed to the
+  tooling PR. **Do not release these three until that PR is merged.**
+  miyako.github.io now lists CLD2 and curl-v3 (`f6746c6`; badge dropped in
+  `0f6216f` because listing implies signed); add each newly signed plugin
+  there (procedure step 6).
+* 2026-12-14 – Dry `fleet_rollout.py prepare` over all 147 remaining T1
+  repositories (nothing pushed): 140 `ready`, meaning the patch applies,
+  actionlint is clean, and repository tests show no new failures after
+  `fleet_contract_tests.py`. 7 need a hand edit of their own contract tests,
+  listed in the inventory `notes` as `hand-fix:` (butteraugli, hidapi, HL7,
+  kiosk-v2, log-event, maddy, system-beep). The causes are tests that walk
+  `jobs[*].steps` (the reusable `sign-windows` job has none), compare exact
+  step lists, forbid `refs/heads/main` (the main-only guard needs it), or
+  assert on the original workflow from git history, which must not be
+  rewritten. No repository was refused by the patcher.

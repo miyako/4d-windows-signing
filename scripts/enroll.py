@@ -394,6 +394,19 @@ def approved_path(value, suffix):
     return value
 
 
+def existing_caller_file(value):
+    """Policy-only path for an existing caller: the service's own path rules apply.
+
+    Unlike approved_path, spaces are allowed (39 plugin products have them); the
+    path is never embedded in a generated shell script, only in the policy.
+    """
+    if (not isinstance(value, str) or any(ord(char) < 32 or ord(char) == 127 for char in value)
+            or service.safe_relative_path(value) != value
+            or not value.lower().endswith((".exe", ".4dx"))):
+        fail(f"Expected a safe literal policy path ending in .exe or .4dx: {value!r}")
+    return value
+
+
 def approved_artifacts(item):
     if "artifact" in item:
         paths = [item["artifact"]]
@@ -453,7 +466,9 @@ def build_entry(item, repo):
         archive_paths = item["files"]
         if not isinstance(archive_paths, list) or not archive_paths:
             fail(f"{name}: exact uploaded file paths are required")
-        archive_paths = [approved_path(path, (".exe", ".4dx")) for path in archive_paths]
+        archive_paths = [existing_caller_file(path) for path in archive_paths]
+        if len(archive_paths) != len({path.casefold() for path in archive_paths}):
+            fail(f"{name}: file paths must be unique, ignoring case")
         content = None
     entry = {
         "repository": name, "repository_id": item["repository_id"], "owner_id": OWNER_ID,
