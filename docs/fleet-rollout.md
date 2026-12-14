@@ -20,8 +20,9 @@ Last updated: 2026-12-14.
 | Batch 3 | 17 (gmime … kana) enrolled (#19 merged); hidapi, HL7, kiosk-v2 held for hand-fix |
 | Batch 4 | 20 (lha … phonenumber) enrolled (#20 merged) |
 | Batch 5 | 20 (picture-to-ico … script) enrolled (#22 merged) |
-| Batch 6 | 20 (set-application-icon … text-convert) patched, probed, policy entries in the batch 6 PR |
-| Next step | Merge the batch 6 PR (owner), then batch 7. No more canaries (D2) |
+| Batch 6 | 20 (set-application-icon … text-convert) enrolled (#23 merged) |
+| Batch 7 | 20 (tidy-html5 … xmlsec) patched, probed, policy entries in the batch 7 PR |
+| Next step | Merge the batch 7 PR (owner), then batch 8 (the last 4). No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -410,3 +411,11 @@ repositories do.
   svg-converter-light, system-notification and text-convert publish with
   `action-gh-release`. Policy plan digest `e3220d7e…b5ce`, resulting policy
   `00467377…`. Remaining `todo`: 24 regular plus 6 hand-fix.
+- Batch 6 policy merged (#23). Batch 7 (tidy-html5 … xmlsec): all 20
+  prepared `ready` (actionlint clean), pushed and probed, all legacy
+  subjects. Five policy files have spaces: virtual-key and
+  windows-services have the asset-name fix; time-and-number,
+  xls-basic-excel and xml-minify publish with `action-gh-release`. vosk still ships its 4 committed
+  Windows64 DLLs unsigned; only the `.4DX` is signed (D3). Policy plan
+  digest `13da1ab6…012c`, resulting policy `7f055a47…`. Remaining `todo`:
+  4 regular (xpdf, zint-v2, zip, zxing) plus 6 hand-fix.

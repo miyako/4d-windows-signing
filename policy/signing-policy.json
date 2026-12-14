@@ -1550,6 +1550,246 @@
       "files": [
         "Text Convert.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-tidy-html5",
+      "repository_id": "198386433",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-tidy-html5/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-tidy-html5:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "tidy-html5.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-TIFF",
+      "repository_id": "109794138",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-TIFF/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-TIFF:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "TIFF.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-time-and-number",
+      "repository_id": "11779190",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-time-and-number/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-time-and-number:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Time and Number.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-timestamp-client",
+      "repository_id": "246449205",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-timestamp-client/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-timestamp-client:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Timestamp.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-trash",
+      "repository_id": "246987607",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-trash/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-trash:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Trash.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-twain-v2",
+      "repository_id": "211002980",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-twain-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-twain-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "TWAIN.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-tz",
+      "repository_id": "138459664",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-tz/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-tz:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "TZ.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-udp",
+      "repository_id": "21172753",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-udp/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-udp:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "UDP.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-unrtf",
+      "repository_id": "159182534",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-unrtf/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-unrtf:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "UnRTF.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-usb-scanner-emulator",
+      "repository_id": "52929597",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-usb-scanner-emulator/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-usb-scanner-emulator:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "usb-scanner-emulator.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-virtual-key",
+      "repository_id": "37064340",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-virtual-key/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-virtual-key:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Virtual Key.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-vosk",
+      "repository_id": "1001527263",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-vosk/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-vosk:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "vosk.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-windows-services",
+      "repository_id": "5461733",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-windows-services/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-windows-services:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Windows Services.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-x-phonetic",
+      "repository_id": "64676838",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-x-phonetic/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-x-phonetic:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "phonetic.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xls",
+      "repository_id": "9173587",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xls/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xls:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XLS.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xls-basic-excel",
+      "repository_id": "14717430",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xls-basic-excel/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xls-basic-excel:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XLS II.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xlsx-to-csv",
+      "repository_id": "300541642",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xlsx-to-csv/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xlsx-to-csv:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "xlnt-csv.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xlsxio",
+      "repository_id": "100449324",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xlsxio/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xlsxio:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XLSXIO.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xml-minify",
+      "repository_id": "232591703",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xml-minify/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xml-minify:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XML Minify.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xmlsec",
+      "repository_id": "368580486",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xmlsec/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xmlsec:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "xmlsec.4DX"
+      ]
     }
   ]
 }
