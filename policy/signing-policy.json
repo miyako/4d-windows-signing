@@ -2257,7 +2257,7 @@
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/webp/.github/workflows/windows-signing.yml@refs/heads/main",
       "additional_caller_workflow_refs": [
-        "miyako/webp/.github/workflows/windows-cli-release.yml@refs/heads/main"
+        "miyako/webp/.github/workflows/publish.yml@refs/heads/main"
       ],
       "oidc_subject": "repo:miyako@1725068/webp@1466013670:ref:refs/heads/main",
       "ref": "refs/heads/main",
