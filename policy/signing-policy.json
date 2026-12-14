@@ -2363,6 +2363,45 @@
       "files": [
         "image-cmyk.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-custom-url-scheme",
+      "repository_id": "483813551",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-custom-url-scheme/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-custom-url-scheme:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Protocol.4DX",
+        "url-redirect.exe"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PDFA-Ghostscript",
+      "repository_id": "1341277352",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PDFA-Ghostscript/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-PDFA-Ghostscript@1341277352:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDFA.4DX",
+        "gswin64c.exe",
+        "gsdll64.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xslt-v2",
+      "repository_id": "208936955",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xslt-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xslt-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XSLT.4DX"
+      ]
     }
   ]
 }
