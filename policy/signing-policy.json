@@ -2035,7 +2035,7 @@
       "repository_id": "845880907",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/php/.github/workflows/package-php-windows.yml@refs/heads/main",
-      "oidc_subject": "repo:miyako@1725068/php@845880907:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako/php:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
