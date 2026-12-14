@@ -93,26 +93,39 @@ def analyse(text: str) -> dict:
     return {"file": filename, "upload_path": path}
 
 
-def patch(text: str) -> tuple[str, dict]:
+def patch(text: str, canary: bool | None = None) -> tuple[str, dict]:
+    """canary=None: add the canary input only where workflow_dispatch already has inputs.
+
+    Zero-input workflows (preflight and dispatch styles) derive the release from
+    source metadata, refuse an already released version, and their contract tests
+    require zero dispatch inputs; there the next real release is the check
+    (fail-closed: build-macos never runs unless signing and verification succeed).
+    """
     info = analyse(text)
+    if canary is None:
+        canary = bool(re.search(r"^  workflow_dispatch:\n    inputs:\n", text, re.M))
+    info["canary"] = canary
     out = text
 
     # Triggers: manual dispatch on main only, with a nonpublishing canary switch.
     on = once(r"^on:\n((?:[ \t]+.*\n|[ \t]*\n)*)", out)
     block = on.group(1)
     block = re.sub(r"^  push:\n    tags:\n(?:      - .*\n)+", "", block, flags=re.M)
-    canary = (
+    canary_input = (
         "      windows-signing-canary:\n"
         "        description: Build and sign Windows only; skip macOS and publication\n"
         "        type: boolean\n"
         "        default: false\n"
     )
-    if re.search(r"^  workflow_dispatch:\n    inputs:\n", block, re.M):
+    if not canary:
+        if not re.search(r"^  workflow_dispatch:", block, re.M):
+            raise PatchError("no workflow_dispatch trigger")
+    elif re.search(r"^  workflow_dispatch:\n    inputs:\n", block, re.M):
         block = block.replace("  workflow_dispatch:\n    inputs:\n",
-                              "  workflow_dispatch:\n    inputs:\n" + canary, 1)
+                              "  workflow_dispatch:\n    inputs:\n" + canary_input, 1)
     elif re.search(r"^  workflow_dispatch:\s*\n", block, re.M):
         block = re.sub(r"^  workflow_dispatch:\s*\n",
-                       "  workflow_dispatch:\n    inputs:\n" + canary.replace("\n", "\n", 1),
+                       "  workflow_dispatch:\n    inputs:\n" + canary_input,
                        block, count=1, flags=re.M)
     else:
         raise PatchError("no workflow_dispatch trigger")
@@ -229,7 +242,7 @@ def patch(text: str) -> tuple[str, dict]:
     m = m.replace(
         "    needs: [version, build-windows]\n",
         "    needs: [version, build-windows, sign-windows, verify-signed-windows]\n"
-        "    if: ${{ !inputs.windows-signing-canary }}\n",
+        + ("    if: ${{ !inputs.windows-signing-canary }}\n" if canary else ""),
         1,
     )
     m = re.sub(
@@ -256,12 +269,14 @@ def patch(text: str) -> tuple[str, dict]:
         m, count=1, flags=re.M,
     )
     out = out[:mac.start()] + m + out[mac.end():]
-    analyse_patched(out)
+    analyse_patched(out, canary)
     return out, info
 
 
-def analyse_patched(text: str) -> None:
-    for needle in (SIGNER, "id: unsigned", "windows-signing-canary", "verify-signed-windows:",
+def analyse_patched(text: str, canary: bool = True) -> None:
+    if canary != ("windows-signing-canary" in text):
+        raise PatchError("canary input presence does not match the requested mode")
+    for needle in (SIGNER, "id: unsigned", "verify-signed-windows:",
                    "artifact-ids: ${{ needs.sign-windows.outputs.signed-artifact-id }}"):
         if needle not in text:
             raise PatchError(f"patched workflow lacks {needle!r}")
@@ -274,13 +289,17 @@ def main() -> int:
     parser.add_argument("command", choices=["check", "patch"])
     parser.add_argument("workflow", type=Path)
     parser.add_argument("-o", "--output", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--canary", dest="canary", action="store_true", default=None,
+                      help="add the windows-signing-canary input (default: only if dispatch already has inputs)")
+    mode.add_argument("--no-canary", dest="canary", action="store_false")
     args = parser.parse_args()
     text = args.workflow.read_text(encoding="utf-8")
     try:
         if args.command == "check":
             print(analyse(text)["file"])
         else:
-            result, _ = patch(text)
+            result, _ = patch(text, args.canary)
             (args.output or args.workflow).write_text(result, encoding="utf-8")
     except PatchError as exc:
         print(f"refused: {exc}", file=sys.stderr)

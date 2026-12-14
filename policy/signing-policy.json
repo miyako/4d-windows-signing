@@ -97,6 +97,42 @@
       "files": [
         "CLD2.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-OTP",
+      "repository_id": "761055922",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-OTP/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-OTP:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "OTP.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-HTML2MD",
+      "repository_id": "1337955288",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-HTML2MD/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-HTML2MD@1337955288:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "HTML2MD.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-unicode-normalize",
+      "repository_id": "763221836",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-unicode-normalize/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-unicode-normalize:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Unicode Normalize.4DX"
+      ]
     }
   ]
 }

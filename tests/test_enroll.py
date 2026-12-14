@@ -355,9 +355,17 @@ class EnrollmentTests(unittest.TestCase):
                          [item["repository"] + "/" + item["caller_workflows"][1] + "@refs/heads/main"])
         for field, value in (("caller_evidence", ""), ("nonpublishing_workflow", "other.yml"),
                              ("caller_workflows", [".github/workflows/*.yml"]),
-                             ("files", ["../escape.exe"])):
-            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                             ("files", ["../escape.exe"]), ("files", ["a,b.4DX"]),
+                             ("files", ["x.dll"]), ("files", ["Dup.4DX", "dup.4dx"]),
+                             ("files", ["dir /x.exe"]), ("files", ["new\nline.4DX"])):
+            with self.subTest(field=field, value=value), self.assertRaises(service.SigningError):
                 enroll.build_entry({**item, field: value}, repo())
+
+    def test_existing_callers_accept_product_names_with_spaces(self):
+        entry, _ = enroll.build_entry({**existing_approval(), "files": ["Unicode Normalize.4DX"]}, repo())
+        self.assertEqual(entry["files"], ["Unicode Normalize.4DX"])
+        with self.assertRaises(service.SigningError):
+            enroll.approved_artifacts({"artifact": "Unicode Normalize.4DX"})
 
     def test_existing_callers_are_digest_bound_and_never_create_branches(self):
         with tempfile.TemporaryDirectory() as directory:

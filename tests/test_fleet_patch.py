@@ -85,9 +85,26 @@ class FleetPatchTest(unittest.TestCase):
             "          path: ${{ env.BASE_DIR }}",
             "          path: |\n            ${{ env.BASE_DIR }}",
         )
-        out, info = fleet_patch.patch(text)
+        out, info = fleet_patch.patch(text, canary=True)
         self.assertEqual(info["file"], "Media Access Control.4DX")
         self.assertIn("  workflow_dispatch:\n    inputs:\n      windows-signing-canary:\n", out)
+        self.assertNotIn("windows-signing-canary", fleet_patch.patch(text)[0])
+
+    def test_zero_input_dispatch_gets_no_canary_input(self):
+        text = TEMPLATE.replace(
+            "  push:\n    tags:\n      - 'v*.*.*'\n  workflow_dispatch:\n    inputs:\n"
+            "      tag:\n        description: Existing tag\n        required: true\n",
+            "  workflow_dispatch:\n",
+        ).replace("      - run: echo version\n",
+                  "      - run: python3 .github/scripts/release.py preflight\n")
+        out, info = fleet_patch.patch(text)
+        self.assertFalse(info["canary"])
+        self.assertIn("on:\n  workflow_dispatch:\n\n", out)
+        self.assertNotIn("windows-signing-canary", out)
+        self.assertIn("needs: [version, build-windows, sign-windows, verify-signed-windows]\n    runs-on", out)
+        # an explicit request still wins
+        out2, info2 = fleet_patch.patch(text, canary=True)
+        self.assertIn("windows-signing-canary", out2)
 
     def test_refuses_multi_file_and_already_signed(self):
         multi = TEMPLATE.replace(

@@ -14,7 +14,8 @@ Last updated: 2026-12-14.
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
-| Next step | Wave 1 pilot, once D2 (canaries) and D3 (third-party DLLs) are answered |
+| Pilots | `OTP`, `HTML2MD`, `unicode-normalize`: patched on main, subjects observed, policy entries in this branch's PR. Merge it, then run the OTP canary and the two pilots' next releases |
+| Next step | Merge the PR (owner), confirm the pilots, then Wave 2 |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -62,9 +63,13 @@ in place and refuses anything outside the known shape. It makes these changes:
 1. Removes the `push: tags` trigger. The central policy only accepts
    `workflow_dispatch` on `refs/heads/main`. A tag pushed by `bump-version.yml`
    with `GITHUB_TOKEN` never started a run anyway.
-2. Adds a `windows-signing-canary` boolean input. When it is true, the run
-   builds and signs Windows but skips `build-macos`, so nothing is notarized or
-   published.
+2. Adds a `windows-signing-canary` boolean input, only where
+   `workflow_dispatch` already takes inputs (the `tag-input` style). When it is
+   true, the run builds and signs Windows but skips `build-macos`, so nothing is
+   notarized or published. Zero-input workflows (`preflight` and `dispatch`
+   styles) stay zero-input: they refuse an already released version anyway and
+   their contract tests forbid inputs. Their next real release is the check, and
+   it fails closed. Override with `--canary` or `--no-canary`.
 3. `build-windows` gets `contents: read`, a guard that fails unless the run was
    dispatched manually on main, and the pinned `upload-artifact`
    (`windows-unsigned-<run>-<attempt>`, one day retention), which exposes the id
@@ -158,8 +163,17 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
 
 1. **Caller PR** in the plugin repository:
    * run `python3 scripts/fleet_patch.py patch <clone>/.github/workflows/release.yml`;
-   * add the subject probe workflow (`enroll.py probe-prepare-batch` /
-     `probe-apply` generate `.github/workflows/windows-signing-subject-probe.yml`);
+   * run `python3 scripts/fleet_contract_tests.py <clone>` when the repository
+     has `.github/tests/`. It rewrites the assertion literals the patch changes
+     on purpose (`needs: [version, build-windows]`, `windows-binaries`, the
+     upload/download step names) and lists anything else that needs review. Run
+     the repository's own tests before and after; the failure set must not grow
+     (macOS/pwsh-only tests fail on Linux either way);
+   * add the subject probe workflow,
+     `.github/workflows/windows-signing-subject-probe.yml`, which is exactly
+     `enroll.probe_workflow("<repo with canonical case>", "<id>")`. The name
+     must match `GITHUB_REPOSITORY` byte for byte, so take it from the
+     inventory, not the clone URL;
    * merge to `main`. Until the policy merges, a release fails closed at the
      signer's preflight, before any macOS minutes. Do not release in that gap.
 2. **Observe the subject:** dispatch the probe on main, then run
@@ -180,13 +194,18 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
    release serve as the canary.
 5. Set `status=done` and `evidence=<run URL>` in the inventory. Optionally
    delete the probe workflow in a later commit.
+6. **List it** on [miyako.github.io](https://github.com/miyako/miyako.github.io):
+   in `src/data/projects.ts`, add or update the plugin's entry with
+   `windowsSigned: '<first signed release tag>'`. The card then shows a
+   *Signed* badge linking to that release. Verify the released `.4DX` first
+   (`osslsigncode verify`, or `Get-AuthenticodeSignature`).
 
 ## Waves
 
 | Wave | Scope | Runner cost | Gate to start |
 |---|---|---|---|
 | 0 | ~~D1 rename~~ done. Answer D2–D3. Freeze the pin. Merge this tooling. | none | — |
-| 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes + 3 canaries | Wave 0 |
+| 1 – pilot | `4d-plugin-OTP` (tag-input), `4d-plugin-HTML2MD` (preflight, CMake), `4d-plugin-unicode-normalize` (dispatch, spaced name `Unicode Normalize.4DX`), all on main | 3 probes (done) + 1 canary (OTP) + the next real release of HTML2MD and unicode-normalize | policy PR merged |
 | 2 | remaining 34 T1 repositories on main, in 2 batches of ~17 | probes; canary for first of each batch | pilot green |
 | 3 | 113 former-master T1 repositories (renamed), in batches of ~20 (include `base64` and `hash`, already dry-run) | probes; canary for first of each batch | — |
 | 4 | 3 former outliers (`PDF2TEXT-v2`, `svg-converter`, `-light`), now on main | same | — |
@@ -210,15 +229,21 @@ repositories do.
   build `github.sha` (as CLD2 and curl do) is a separate improvement.
 * **Spaces in Azure file lists.** 39 policy files contain spaces. The central
   service accepts them (`safe_relative_path` forbids only `,`, `:` and similar),
-  and the Azure action receives a newline-separated list. Not yet signed for
-  real: the Wave 1 pilot `unicode-normalize` proves it.
+  and so does `enroll.py` for existing callers. The pinned
+  `Azure/artifact-signing-action` v2.0.0 joins the list with commas and passes
+  it to Microsoft's signing module, whose quoting could not be inspected here.
+  Not yet signed for real: the pilot `unicode-normalize` (`Unicode
+  Normalize.4DX`) proves it on its next release. If that fails, it fails closed
+  (no tag, no publication), and the fix belongs in the central service, for
+  example signing a space-free staged copy.
 * **Repository contract tests pin workflow text.** Many plugins have
   `.github/tests/test_lifecycle.py` (or ownership tests) that assert on the
   literal `release.yml`. For example, they forbid `inputs.`, `branches:` and
   `refs/heads/master`, and they require `windows-binaries`. `fleet_patch.py`
   changes exactly these strings, so a caller PR must update the repository's
-  test contract in the same commit and run the repository's own tests before
-  merging. Seen in at least 16 of the 52 CI-filter repositories (for example
+  test contract in the same commit (`scripts/fleet_contract_tests.py`) and run
+  the repository's own tests before merging. In the pilots this was all that
+  was needed: HTML2MD 1 and unicode-normalize 2 new failures before, 0 after. Seen in at least 16 of the 52 CI-filter repositories (for example
   crc32, discount, dpi-util). Count the rest during each wave.
 * **Private repositories** were not scanned. Attach them to a session to
   classify them.
@@ -257,3 +282,17 @@ repositories do.
   `refs/heads/master`). Both tests now expect `main` (zbar `8f6497a`,
   windows-services `557cd14`) and CI is green again. A grep of `.github` in all 52
   repositories found no other test or release script depending on `master`.
+* 2026-12-14 – Pilots. `fleet_patch.py` adds the canary input only to workflows
+  that already take inputs; `fleet_contract_tests.py` updates repository test
+  literals; `enroll.py` accepts spaces in existing-caller file names (service
+  rules). Pushed to main: OTP `22d72a9`, HTML2MD `588fbae` (+ tests),
+  unicode-normalize `c1d0337` (+ tests): patched `release.yml` plus subject
+  probe. Probes green and verified with `enroll.py probe-evidence`: OTP
+  [legacy](https://github.com/miyako/4d-plugin-OTP/actions/runs/49200380050),
+  HTML2MD [immutable](https://github.com/miyako/4d-plugin-HTML2MD/actions/runs/49200382346),
+  unicode-normalize [legacy](https://github.com/miyako/4d-plugin-unicode-normalize/actions/runs/49200384554).
+  Policy entries applied with `enroll.py apply` (plan digest
+  `1a4f8c7b…afed11`, resulting policy `fa07822e…`) and committed to the
+  tooling PR. **Do not release these three until that PR is merged.**
+  miyako.github.io now lists CLD2 and curl-v3 with a Signed badge
+  (`f6746c6`); add each newly signed plugin there (procedure step 6).
