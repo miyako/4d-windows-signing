@@ -39,6 +39,7 @@ class SigningWorkflowTest(unittest.TestCase):
         triggers = data.get(True) or data.get("on") or {}
         self.assertIn("workflow_dispatch", triggers)
         self.assertEqual(set(data["jobs"]), {"stage", "sign", "apply"})
+        self.assertEqual(data["jobs"]["apply"]["needs"], ["stage", "sign"])
         self.assertIn("sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4",
                       data["jobs"]["sign"]["uses"])
         self.assertIn("uuid.exe.signing-evidence.json", text)

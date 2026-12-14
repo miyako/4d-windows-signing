@@ -208,7 +208,7 @@ jobs:
       unsigned-artifact-digest: ${{{{ needs.stage.outputs.artifact-digest }}}}
 
   apply:
-    needs: sign
+    needs: [stage, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
