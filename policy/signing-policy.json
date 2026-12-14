@@ -2298,6 +2298,21 @@
       "files": [
         "ZBAR.4DX"
       ]
+    },
+    {
+      "repository": "miyako/ldap",
+      "repository_id": "1453251600",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ldap/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/ldap/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/ldap@1453251600:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ldap.exe"
+      ]
     }
   ]
 }
