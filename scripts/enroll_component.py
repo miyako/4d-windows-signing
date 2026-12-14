@@ -52,9 +52,13 @@ def normalize_repository(value: Any) -> str:
 
 
 def repository_info(repository: str) -> dict[str, Any]:
-    repo = enroll.get_repo(repository)
+    repo = enroll.gh(f"repos/{repository}")
+    canonical = repo.get("full_name")
+    if not isinstance(canonical, str):
+        fail(f"{repository}: repository not found")
+    repo = enroll.get_repo(canonical)
     return {
-        "repository": repository,
+        "repository": canonical,
         "repository_id": str(repo["id"]),
         "owner_id": str(repo["owner"]["id"]),
         "default_branch": repo.get("default_branch", "main"),
@@ -72,6 +76,7 @@ def main_sha(repository: str) -> str:
 def component_files(repository: str, workdir: Path) -> dict[str, Any]:
     """Return the PE files under */Resources/bin/Windows in the latest {repo}.zip."""
     info = repository_info(repository)
+    repository = info["repository"]
     release = dq.fetch_release(repository)
     repo_name = repository.split("/", 1)[1]
     asset_name = f"{repo_name}.zip"
@@ -362,6 +367,7 @@ jobs:
 def caller(repository: str, apply: bool) -> dict[str, Any]:
     repository = normalize_repository(repository)
     info = repository_info(repository)
+    repository = info["repository"]
     with tempfile.TemporaryDirectory(prefix="enroll-component-") as tmp:
         plan = component_files(repository, Path(tmp))
     plan["policy_entry_draft"] = {
@@ -443,6 +449,7 @@ def caller(repository: str, apply: bool) -> dict[str, Any]:
 def policy_plan(repository: str) -> dict[str, Any]:
     repository = normalize_repository(repository)
     info = repository_info(repository)
+    repository = info["repository"]
     policy_data = service.load_policy(ROOT / POLICY_PATH)
     if any(entry.get("repository") == repository for entry in policy_data["repositories"]):
         fail(f"{repository} is already enrolled in the central signing policy")
@@ -539,7 +546,7 @@ def policy(repository: str, apply: bool) -> dict[str, Any]:
 
 def sign(repository: str) -> dict[str, Any]:
     repository = normalize_repository(repository)
-    repository_info(repository)
+    repository = repository_info(repository)["repository"]
     result = subprocess.run(
         ["gh", "workflow", "run", "windows-signing.yml", "--repo", repository, "--ref", "main"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
