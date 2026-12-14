@@ -632,6 +632,99 @@ class CheckRepositoryEarlyExitTest(unittest.TestCase):
         self.assertEqual(result["project"]["category"], "Component")
 
 
+class SelectPackageAssetTest(unittest.TestCase):
+    @staticmethod
+    def assets(*names):
+        return {name: {"name": name, "size": 1} for name in names}
+
+    def test_component_requires_repo_named_zip(self):
+        with self.assertRaises(qualify.QualifyError):
+            qualify.select_package_asset(
+                "shadow", "Component", self.assets("shadow-1.0.0.zip"), None
+            )
+        self.assertEqual(
+            qualify.select_package_asset(
+                "shadow", "Component", self.assets("shadow.zip"), None
+            ),
+            "shadow.zip",
+        )
+
+    def test_plugin_single_zip_is_the_package(self):
+        self.assertEqual(
+            qualify.select_package_asset(
+                "4d-plugin-4D-for-OCI",
+                "Plugin",
+                self.assets("4D-for-OCI-1.0.8.zip", "4D-for-OCI-1.0.8.dmg"),
+                ["4D-for-OCI.4DX", "oci.dll"],
+            ),
+            "4D-for-OCI-1.0.8.zip",
+        )
+
+    def test_plugin_repo_named_zip_still_wins(self):
+        self.assertEqual(
+            qualify.select_package_asset(
+                "4d-plugin-example",
+                "Plugin",
+                self.assets("4d-plugin-example.zip", "Example-2.0.0.zip"),
+                ["Example.4DX"],
+            ),
+            "4d-plugin-example.zip",
+        )
+
+    def test_plugin_ambiguous_zips_resolved_by_4dx_basename(self):
+        self.assertEqual(
+            qualify.select_package_asset(
+                "4d-plugin-example",
+                "Plugin",
+                self.assets("Example-2.0.0.zip", "sources.zip"),
+                ["Example.4DX"],
+            ),
+            "Example-2.0.0.zip",
+        )
+
+    def test_plugin_ambiguous_zips_without_tiebreak_are_rejected(self):
+        with self.assertRaises(qualify.QualifyError):
+            qualify.select_package_asset(
+                "4d-plugin-example",
+                "Plugin",
+                self.assets("Example-2.0.0.zip", "Example-sources.zip"),
+                ["other.4DX"],
+            )
+        with self.assertRaises(qualify.QualifyError):
+            qualify.select_package_asset(
+                "4d-plugin-example",
+                "Plugin",
+                self.assets("Example-2.0.0.zip", "Example-sources.zip"),
+                None,
+            )
+
+    def test_plugin_without_any_zip_is_rejected(self):
+        with self.assertRaises(qualify.QualifyError):
+            qualify.select_package_asset(
+                "4d-plugin-example", "Plugin", self.assets("Example-2.0.0.dmg"), None
+            )
+
+
+class ResolveLimitsTest(unittest.TestCase):
+    def test_defaults_are_unchanged_without_overrides(self):
+        self.assertEqual(qualify.resolve_limits(None), qualify.DEFAULT_LIMITS)
+        self.assertEqual(qualify.resolve_limits({}), qualify.DEFAULT_LIMITS)
+
+    def test_overrides_merge_with_defaults(self):
+        limits = qualify.resolve_limits({"member_bytes": 402653184})
+        self.assertEqual(limits["member_bytes"], 402653184)
+        self.assertEqual(limits["expanded_bytes"], qualify.DEFAULT_LIMITS["expanded_bytes"])
+
+    def test_unknown_keys_and_bad_values_are_rejected(self):
+        with self.assertRaises(qualify.QualifyError):
+            qualify.resolve_limits({"bogus": 1})
+        for bad in (0, -1, "1024", 1.5, True):
+            with self.assertRaises(qualify.QualifyError):
+                qualify.resolve_limits({"member_bytes": bad})
+        with self.assertRaises(qualify.QualifyError):
+            qualify.resolve_limits(["member_bytes"])
+
+
 class CodesignParsingTest(unittest.TestCase):
     def test_parses_authorities_team_flags_and_timestamp(self):
         parsed = qualify.parse_codesign_details(codesign_details())

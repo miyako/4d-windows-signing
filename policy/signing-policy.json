@@ -2111,10 +2111,15 @@
       "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-for-OCI@1343629432:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
+      "limits": {
+        "expanded_bytes": 536870912,
+        "file_bytes": 402653184
+      },
       "files": [
         "4D-for-OCI.4DX",
         "oci.dll",
         "orannz.dll",
+        "oraociei.dll",
         "orasql.dll"
       ]
     },

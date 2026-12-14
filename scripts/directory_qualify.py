@@ -240,6 +240,22 @@ def normalize_project(candidate: dict[str, Any], label: str) -> dict[str, Any]:
     return normalized
 
 
+def resolve_limits(raw: Any) -> dict[str, int]:
+    """Merge optional ``limits`` overrides from the directory configuration."""
+    limits = dict(DEFAULT_LIMITS)
+    if raw is None:
+        return limits
+    if not isinstance(raw, dict):
+        fail("limits must be an object")
+    for key, value in raw.items():
+        if key not in DEFAULT_LIMITS:
+            fail(f"limits.{key} is not a known limit")
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            fail(f"limits.{key} must be a positive integer")
+        limits[key] = value
+    return limits
+
+
 def load_directory_config() -> dict[str, Any]:
     try:
         config = json.loads(DIRECTORY_FILE.read_text(encoding="utf-8"))
@@ -287,6 +303,7 @@ def load_directory_config() -> dict[str, Any]:
         },
         "windows": windows,
         "macos_identity": {"authority": authority, "team_id": team_id},
+        "limits": resolve_limits(config.get("limits")),
     }
 
 
@@ -385,6 +402,56 @@ def fetch_release(repository: str) -> dict[str, Any]:
         "html_url": data.get("html_url"),
         "assets": by_name,
     }
+
+
+def select_package_asset(
+    repo_name: str,
+    category: str,
+    assets: dict[str, dict[str, Any]],
+    policy_files: list[str] | None,
+) -> str:
+    """Return the release asset treated as the installable package.
+
+    Components must publish ``{repoName}.zip``. Plugins name their package
+    after the plugin (for example ``BASE64-2.0.6.zip``), so a single ZIP
+    asset is accepted as the package; when several ZIPs are present the
+    policy's ``.4DX`` basenames pick the installable one, and anything still
+    ambiguous is rejected.
+    """
+    default_name = f"{repo_name}.zip"
+    if default_name in assets:
+        return default_name
+    if category != "Plugin":
+        fail(f"latest release has no {default_name}")
+    zip_names = sorted(name for name in assets if name.lower().endswith(".zip"))
+    if not zip_names:
+        others = ", ".join(sorted(assets)) or "none"
+        fail(
+            f"latest release has no {default_name} and no other .zip asset "
+            f"(assets: {others})"
+        )
+    if len(zip_names) == 1:
+        return zip_names[0]
+    if policy_files:
+        basenames = {
+            name[: -len(".4dx")]
+            for name in (str(item) for item in policy_files)
+            if name.lower().endswith(".4dx")
+        }
+        matches = [
+            name
+            for name in zip_names
+            if any(
+                name == f"{basename}.zip" or name.startswith(f"{basename}-")
+                for basename in basenames
+            )
+        ]
+        if len(matches) == 1:
+            return matches[0]
+    fail(
+        "latest release has multiple .zip assets and no unique installable "
+        f"package ({', '.join(zip_names)})"
+    )
 
 
 def download_asset(
@@ -947,6 +1014,7 @@ def check_repository(
     workdir: Path,
 ) -> dict[str, Any]:
     repository = normalize_repository_input(repository_input)
+    limits = config.get("limits") if isinstance(config.get("limits"), dict) else DEFAULT_LIMITS
     result: dict[str, Any] = {
         "repository": repository,
         "name": None,
@@ -1033,18 +1101,29 @@ def check_repository(
     }
 
     repo_name = repository.split("/", 1)[1]
-    asset_name = f"{repo_name}.zip"
-    asset = release["assets"].get(asset_name)
-    if asset is None:
+    category = (
+        result["project"]["category"] if isinstance(result["project"], dict) else "Component"
+    )
+    policy_files = None
+    if policy is not None and repository in policy["entries"]:
+        files = policy["entries"][repository].get("files")
+        if isinstance(files, list):
+            policy_files = files
+    try:
+        asset_name = select_package_asset(
+            repo_name, category, release["assets"], policy_files
+        )
+    except QualifyError as error:
         result["package"].update({"ok": False, "skipped": False})
-        result["package"]["errors"].append(f"latest release has no {asset_name}")
+        result["package"]["errors"].append(str(error))
         for role in ("windows", "macos", "package", "directory"):
             result["errors"].extend(result[role]["errors"])
         return result
-    if asset["size"] > DEFAULT_LIMITS["asset_bytes"]:
+    asset = release["assets"][asset_name]
+    if asset["size"] > limits["asset_bytes"]:
         result["package"].update({"ok": False, "skipped": False})
         result["package"]["errors"].append(
-            f"{asset_name} exceeds the {DEFAULT_LIMITS['asset_bytes']}-byte download limit"
+            f"{asset_name} exceeds the {limits['asset_bytes']}-byte download limit"
         )
         for role in ("windows", "macos", "package", "directory"):
             result["errors"].extend(result[role]["errors"])
@@ -1056,9 +1135,9 @@ def check_repository(
             release["tag"],
             asset_name,
             workdir,
-            DEFAULT_LIMITS["asset_bytes"],
+            limits["asset_bytes"],
         )
-        inspection = inspect_zip(archive, DEFAULT_LIMITS)
+        inspection = inspect_zip(archive, limits)
         if inspection["error"]:
             fail(inspection["error"])
         result["warnings"].extend(inspection["warnings"])
@@ -1085,14 +1164,14 @@ def check_repository(
             for spec in members:
                 member = spec["member"]
                 try:
-                    data = read_zip_member(archive, member, DEFAULT_LIMITS)
+                    data = read_zip_member(archive, member, limits)
                     member_path = workdir / "windows" / member
                     member_path.parent.mkdir(parents=True, exist_ok=True)
                     member_path.write_bytes(data)
                     evidence = None
                     if spec.get("evidence_member"):
                         evidence = read_zip_member(
-                            archive, spec["evidence_member"], DEFAULT_LIMITS
+                            archive, spec["evidence_member"], limits
                         )
                     verified = verify_windows(
                         member_path,
@@ -1136,7 +1215,7 @@ def check_repository(
             member_errors = []
             for member in members:
                 try:
-                    data = read_zip_member(archive, member, DEFAULT_LIMITS)
+                    data = read_zip_member(archive, member, limits)
                     member_path = workdir / "macos" / member
                     member_path.parent.mkdir(parents=True, exist_ok=True)
                     member_path.write_bytes(data)
