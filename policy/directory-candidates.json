@@ -8,46 +8,9 @@
   "windows": {
     "root_ca_url": "https://www.microsoft.com/pkiops/certs/Microsoft%20Identity%20Verification%20Root%20Certificate%20Authority%202020.crt"
   },
-  "candidates": [
-    {
-      "repository": "miyako/shadow",
-      "project": {
-        "name": "Shadow",
-        "description": "Generate shadow effects for images with a fast, self-contained Rust CLI, packaged as a 4D component.",
-        "category": "Component",
-        "tags": [
-          "image",
-          "graphics",
-          "cli"
-        ],
-        "language": "Rust"
-      },
-      "release_assets": {
-        "windows": {
-          "asset": "shadow-cli-windows-x64.zip",
-          "member": "shadow-cli.exe",
-          "evidence_member": "shadow-cli.exe.signing-evidence.json"
-        },
-        "macos": {
-          "asset": "shadow-cli-macos-universal.zip",
-          "member": "shadow-cli"
-        },
-        "package": {
-          "asset": "shadow.zip",
-          "windows_member": "shadow.4dbase/Resources/bin/Windows/shadow-cli.exe",
-          "macos_member": "shadow.4dbase/Resources/bin/macOS/shadow-cli"
-        }
-      },
-      "macos_identity": {
-        "authority": "Developer ID Application: keisuke miyako (Y69CWUC25B)",
-        "team_id": "Y69CWUC25B"
-      },
-      "limits": {
-        "asset_bytes": 268435456,
-        "expanded_bytes": 536870912,
-        "file_count": 256,
-        "member_bytes": 134217728
-      }
-    }
-  ]
+  "macos_identity": {
+    "authority": "Developer ID Application: keisuke miyako (Y69CWUC25B)",
+    "team_id": "Y69CWUC25B"
+  },
+  "candidates": []
 }

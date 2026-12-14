@@ -3,31 +3,24 @@ name: Qualify signed releases for the 4D directory
 on:
   workflow_dispatch:
     inputs:
-      project:
-        description: "Project name (shadow) or owner/repository; empty verifies every configured candidate"
-        required: false
+      repository:
+        description: "Project name (shadow) or owner/repository"
+        required: true
         type: string
-        default: "shadow"
-      all:
-        description: "Verify every configured candidate instead of one project"
-        required: false
-        type: boolean
-        default: false
-      discover:
-        description: "Only inspect the release and draft a candidate entry; do not verify or open a pull request"
-        required: false
-        type: boolean
-        default: false
-      apply:
-        description: "Open a pull request in the 4D directory for qualified candidates"
-        required: false
+      check_windows:
+        description: "Check Windows Authenticode signatures"
+        required: true
         type: boolean
         default: true
-  schedule:
-    - cron: "17 5 * * *"
+      check_macos:
+        description: "Check macOS Developer ID signatures"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: directory-qualify
@@ -40,47 +33,51 @@ env:
 
 jobs:
   verify:
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 30
+    outputs:
+      already-listed: ${{ steps.check.outputs.already-listed }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Install osslsigncode
-        if: ${{ github.event.inputs.discover != 'true' }}
         run: brew install osslsigncode
 
-      - name: Verify or discover release signatures
+      - name: Check release signatures
+        id: check
         env:
           GH_TOKEN: ${{ github.token }}
-          PROJECT: ${{ github.event.inputs.project }}
-          ALL: ${{ github.event.inputs.all }}
-          DISCOVER: ${{ github.event.inputs.discover }}
+          REPOSITORY: ${{ github.event.inputs.repository }}
+          CHECK_WINDOWS: ${{ github.event.inputs.check_windows }}
+          CHECK_MACOS: ${{ github.event.inputs.check_macos }}
         shell: bash
         run: |
           set -euo pipefail
-          REPOSITORY=""
-          if [ -n "${PROJECT}" ]; then
-            case "${PROJECT}" in
-              */*) REPOSITORY="${PROJECT}" ;;
-              *) REPOSITORY="miyako/${PROJECT}" ;;
-            esac
+          report="${RUNNER_TEMP}/directory-report.json"
+          args=(check --repository "${REPOSITORY}" --output "${report}")
+          if [ "${CHECK_WINDOWS}" != "true" ]; then
+            args+=(--no-windows)
           fi
-          if [ "${DISCOVER}" = "true" ]; then
-            if [ "${ALL}" = "true" ] || [ -z "${REPOSITORY}" ]; then
-              echo "::error::Discovery inspects one project; uncheck 'all' and enter a project."
-              exit 1
-            fi
-            python3 scripts/directory_qualify.py discover --repository "${REPOSITORY}" \
-              --output "${RUNNER_TEMP}/directory-candidate-draft.json"
-          elif [ "${ALL}" = "true" ] || [ -z "${REPOSITORY}" ]; then
-            python3 scripts/directory_qualify.py verify \
-              --output "${RUNNER_TEMP}/directory-report.json"
-          else
-            python3 scripts/directory_qualify.py verify --repository "${REPOSITORY}" \
-              --output "${RUNNER_TEMP}/directory-report.json"
+          if [ "${CHECK_MACOS}" = "true" ]; then
+            args+=(--macos)
           fi
+          python3 scripts/directory_qualify.py "${args[@]}"
+          already_listed=$(python3 - "${report}" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              report = json.load(stream)
+          already = any(
+              item.get("directory", {}).get("already_listed")
+              for item in report.get("candidates", [])
+          )
+          print("true" if already else "false")
+          PY
+          )
+          echo "already-listed=${already_listed}" >> "${GITHUB_OUTPUT}"
 
       - name: Upload qualification report
         if: always()
@@ -91,18 +88,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Upload candidate draft
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: directory-candidate-draft
-          path: ${{ runner.temp }}/directory-candidate-draft.json
-          if-no-files-found: ignore
-          retention-days: 14
-
   open-directory-pr:
     needs: verify
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.apply == 'true' && github.event.inputs.discover != 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.verify.outputs.already-listed != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -135,25 +123,8 @@ jobs:
             "https://x-access-token:${DIRECTORY_TOKEN}@github.com/${DIRECTORY_REPOSITORY}.git" \
             directory
 
-      - name: Set up Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: directory/package-lock.json
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install Rouge
-        run: gem install rouge -v 4.7.0 --no-document
-
       - name: Add qualified projects
         id: update
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -166,6 +137,24 @@ jobs:
             exit 0
           fi
           echo "changed=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Node
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: directory/package-lock.json
+
+      - name: Set up Ruby
+        if: steps.update.outputs.changed == 'true'
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install Rouge
+        if: steps.update.outputs.changed == 'true'
+        run: gem install rouge -v 4.7.0 --no-document
 
       - name: Build the site
         if: steps.update.outputs.changed == 'true'
@@ -199,27 +188,27 @@ jobs:
               (Path(os.environ["RUNNER_TEMP"]) / "report/directory-report.json").read_text()
           )
           lines = [
-              "Adds projects whose latest release has both a valid Windows "
-              "Authenticode signature and a valid macOS Developer ID signature.",
+              "Adds projects whose latest release passed the requested signature checks.",
               "",
-              "| Repository | Release | Windows | macOS | Package | Site |",
-              "|---|---|---|---|---|---|",
+              "| Repository | Release | Windows | macOS | Directory |",
+              "|---|---|---|---|---|",
           ]
           for item in report["candidates"]:
-              mark = lambda value: "✅" if value else "❌"
-              package = item["package"]
-              package_cell = "skipped" if package.get("skipped") else mark(package.get("ok"))
+              def state(role):
+                  value = item[role]
+                  if value.get("skipped"):
+                      return "skipped"
+                  return "passed" if value.get("ok") else "failed"
               lines.append(
                   f"| `{item['repository']}` | `{(item['release'] or {}).get('tag', '')}` | "
-                  f"{mark(item['windows'].get('ok'))} | {mark(item['macos'].get('ok'))} | "
-                  f"{package_cell} | {mark(item['directory'].get('ready'))} |"
+                  f"{state('windows')} | {state('macos')} | "
+                  f"{'ready' if item['directory'].get('ready') else 'not ready'} |"
               )
           lines += [
               "",
               "Verification details (pinned Microsoft root, timestamped Authenticode, "
-              "Developer ID chain/team/hardened runtime, and package byte equality "
-              "where configured) are in the qualification report artifact from the "
-              "workflow run.",
+              "and Developer ID chain/team/hardened runtime where requested) are in "
+              "the qualification report artifact from the workflow run.",
           ]
           print("\n".join(lines))
           PY

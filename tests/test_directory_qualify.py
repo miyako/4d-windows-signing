@@ -557,6 +557,185 @@ class ProjectsUpdateTest(unittest.TestCase):
                 qualify.update_projects(path, self.candidates(), {"miyako/shadow"})
 
 
+class DirectoryConfigTest(unittest.TestCase):
+    def test_load_directory_config_allows_empty_candidates(self):
+        data = {
+            "schema_version": 2,
+            "directory": {
+                "repository": "miyako/miyako.github.io",
+                "branch": "master",
+                "file": "src/data/projects.ts",
+            },
+            "windows": {"root_ca_url": "https://example.com/root.crt"},
+            "macos_identity": {
+                "authority": "Developer ID Application: Example (ABCDE12345)",
+                "team_id": "ABCDE12345",
+            },
+            "candidates": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "candidates.json"
+            path.write_text(json.dumps(data))
+            with patch.object(qualify, "CANDIDATES_FILE", path):
+                result = qualify.load_directory_config()
+        self.assertEqual(result["directory"]["repository"], "miyako/miyako.github.io")
+        self.assertEqual(result["macos_identity"]["team_id"], "ABCDE12345")
+
+
+class RepositoryInputTest(unittest.TestCase):
+    def test_project_name_defaults_to_miyako(self):
+        self.assertEqual(qualify.normalize_repository_input("shadow"), "miyako/shadow")
+
+    def test_owner_repository_is_preserved(self):
+        self.assertEqual(
+            qualify.normalize_repository_input("other/repo"), "other/repo"
+        )
+
+    def test_url_is_rejected(self):
+        with self.assertRaisesRegex(qualify.QualifyError, "not a URL"):
+            qualify.normalize_repository_input("https://github.com/miyako/shadow")
+
+
+class PolicyMemberSelectionTest(unittest.TestCase):
+    def inspection(self):
+        return {
+            "windows": [
+                "pkg.4dbase/Resources/bin/Windows/app.exe",
+                "pkg.4dbase/Resources/bin/WindowsARM/app.exe",
+                "pkg.4dbase/Resources/bin/Windows/helper.dll",
+            ],
+            "macos": ["pkg.4dbase/Resources/bin/macOS/app"],
+            "evidence": [
+                "pkg.4dbase/Resources/bin/Windows/app.exe.signing-evidence.json"
+            ],
+            "warnings": [],
+            "error": None,
+        }
+
+    def test_policy_paths_select_matching_pe_members(self):
+        selected = qualify.select_windows_members(
+            self.inspection(),
+            {"files": ["Windows/app.exe", "WindowsARM/app.exe", "helper.dll"]},
+        )
+        self.assertEqual(
+            [item["member"] for item in selected],
+            [
+                "pkg.4dbase/Resources/bin/Windows/app.exe",
+                "pkg.4dbase/Resources/bin/WindowsARM/app.exe",
+                "pkg.4dbase/Resources/bin/Windows/helper.dll",
+            ],
+        )
+        self.assertEqual(
+            selected[0]["evidence_member"],
+            "pkg.4dbase/Resources/bin/Windows/app.exe.signing-evidence.json",
+        )
+
+    def test_basename_matching_is_ambiguous(self):
+        with self.assertRaisesRegex(qualify.QualifyError, "matches 2 PE members"):
+            qualify.select_windows_members(
+                self.inspection(), {"files": ["app.exe"]}
+            )
+
+    def test_missing_policy_member_is_rejected(self):
+        with self.assertRaisesRegex(qualify.QualifyError, "matches 0 PE members"):
+            qualify.select_windows_members(
+                self.inspection(), {"files": ["Windows/missing.exe"]}
+            )
+
+
+class MacOSMemberSelectionTest(unittest.TestCase):
+    def test_only_bin_macos_macho_members_are_selected(self):
+        inspection = {
+            "windows": [],
+            "macos": [
+                "pkg.4dbase/Libraries/lib4d-arm64.dylib",
+                "pkg.4dbase/Resources/bin/macOS/app",
+                "pkg.4dbase/Resources/bin/macOS/helper",
+            ],
+            "evidence": [],
+            "warnings": [],
+            "error": None,
+        }
+        self.assertEqual(
+            qualify.select_macos_members(inspection),
+            [
+                "pkg.4dbase/Resources/bin/macOS/app",
+                "pkg.4dbase/Resources/bin/macOS/helper",
+            ],
+        )
+
+    def test_missing_macos_binary_is_rejected(self):
+        inspection = {
+            "windows": [],
+            "macos": ["pkg.4dbase/Libraries/lib4d-arm64.dylib"],
+            "evidence": [],
+            "warnings": [],
+            "error": None,
+        }
+        with self.assertRaisesRegex(qualify.QualifyError, "bin/macOS"):
+            qualify.select_macos_members(inspection)
+
+
+class ReportUpdateCandidatesTest(unittest.TestCase):
+    def test_report_project_is_used_without_candidate_config(self):
+        result = {
+            "repository": "miyako/new",
+            "qualified": True,
+            "project": {
+                "name": "New",
+                "description": "A new component.",
+                "category": "Component",
+                "tags": ["component"],
+            },
+        }
+        candidates = qualify.report_update_candidates([result], {"candidates": []})
+        self.assertEqual(candidates[0]["repository"], "miyako/new")
+        self.assertEqual(candidates[0]["project"]["category"], "Component")
+
+    def test_unconfigured_legacy_result_is_rejected(self):
+        result = {"repository": "miyako/new", "qualified": True}
+        with self.assertRaisesRegex(qualify.QualifyError, "unconfigured"):
+            qualify.report_update_candidates([result], {"candidates": []})
+
+
+class CheckRepositoryEarlyExitTest(unittest.TestCase):
+    def test_already_listed_repo_exits_before_release_checks(self):
+        info = {
+            "name": "shadow",
+            "description": "Generate shadow effect for image",
+            "topics": ["4d-component"],
+            "language": "Rust",
+            "private": False,
+            "archived": False,
+            "disabled": False,
+        }
+        config = {
+            "directory": {
+                "repository": "miyako/miyako.github.io",
+                "branch": "master",
+                "file": "src/data/projects.ts",
+            },
+            "windows": {"root_ca_url": "https://example.com/root.crt"},
+            "macos_identity": qualify.DEFAULT_MACOS_IDENTITY,
+        }
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            qualify, "gh_json", return_value=info
+        ), patch.object(
+            qualify,
+            "directory_projects_text",
+            return_value="  {\n    repo: github('shadow'),\n  },\n",
+        ), patch.object(
+            qualify, "fetch_release", side_effect=AssertionError("release fetched")
+        ):
+            result = qualify.check_repository(
+                "shadow", True, False, config, None, Path(directory)
+            )
+        self.assertTrue(result["qualified"])
+        self.assertTrue(result["directory"]["already_listed"])
+        self.assertTrue(result["windows"]["skipped"])
+        self.assertEqual(result["project"]["category"], "Component")
+
+
 class CodesignParsingTest(unittest.TestCase):
     def test_parses_authorities_team_flags_and_timestamp(self):
         parsed = qualify.parse_codesign_details(codesign_details())
@@ -669,9 +848,10 @@ class DiscoveryProjectTest(unittest.TestCase):
         info = {"name": "shadow", "description": "", "topics": []}
         project, warnings = qualify.default_project("miyako/shadow", info)
         self.assertEqual(project["category"], "Component")
-        self.assertEqual(project["tags"], ["component"])
+        self.assertEqual(project["tags"], ["shadow"])
         self.assertTrue(project["description"].startswith("TODO: describe Shadow"))
         self.assertTrue(any("category defaulted" in warning for warning in warnings))
+        self.assertTrue(any("tags derived" in warning for warning in warnings))
 
 
 if __name__ == "__main__":
