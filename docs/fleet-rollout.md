@@ -550,3 +550,55 @@ repositories do.
   legacy subject `repo:miyako/4d-plugin-speech-synthesizer:ref:refs/heads/main`.
   Policy entry (`release.yml@refs/heads/main`, `Speech Synthesizer.4DX`)
   applied with plan digest `8de882dd…7fd5`, resulting policy `bcf6e8f6…72dc`.
+- speech-synthesizer canary: the first ([run 49244610015](https://github.com/miyako/4d-plugin-speech-synthesizer/actions/runs/49244610015))
+  failed with C1083: `sphelper.h` (SAPI helpers `SpEnumTokens`,
+  `SpGetDescription`, `SpGetTokenFromId`) includes ATL's `atlbase.h`,
+  which the Visual Studio 18 image lacks. speech-synthesizer `fa67572`
+  installs the `VC.ATL` component and builds with the toolset whose MSVC
+  folder received it (14.52, v145), as the fleet's ATL/MFC plugins do.
+  Canary [run 49244903434](https://github.com/miyako/4d-plugin-speech-synthesizer/actions/runs/49244903434)
+  signed and verified `Speech Synthesizer.4DX`. The `v1.0.1` release run
+  ([49246914573](https://github.com/miyako/4d-plugin-speech-synthesizer/actions/runs/49246914573))
+  signed Windows but stopped at the Developer ID import: the repository has
+  no Apple signing/notarization secrets. Nothing was published.
+  After the owner added them, the re-run published `v1.0.1`: the zip's
+  `Speech Synthesizer.4DX` verified with `osslsigncode` (digest match,
+  4D Japan signer, RFC 3161 timestamp); the zip carries no 32-bit
+  `Contents/Windows`. Listed on miyako.github.io.
+- Vosk-like T1 plugins. A listing of the latest release zip of all 150 T1
+  plugins found committed, unsigned Windows executables next to the
+  `.4DX` in 7 of them. T1's test (one `.4DX` uploaded by build-windows)
+  could not see them: they are committed in the bundle and shipped by
+  build-macos. Each committed copy is byte-identical to the one in the
+  latest release. Each `release.yml` now pins their SHA-256, fails on any
+  unpinned `.dll`/`.exe`/`.4dx` in `Contents/Windows64`, uploads them with
+  the `.4DX`, binds every file in verify-signed-windows (sorted path list,
+  per-file hashes, valid timestamped signature), stages them against the
+  signed manifest and replaces the committed unsigned copies in the
+  bundle. Names may contain spaces, so the lists are newline-separated.
+  Simulated locally, including a dropped file, a file changed before
+  verification and a file swapped after it (all refused).
+
+  | Plugin | commit | files signed |
+  |---|---|---|
+  | extract | `bcdc87f` | `Universal Document Parser.4DX`, `pdfium.dll` |
+  | gs | `f73d4f6` | `GS.4DX`, `gsdll64.dll` |
+  | haru | `6e41b2c` | `Haru.4DX`, `libharu.2.3.0.dll`, `libpng.1.5.13.dll`, `libz.1.2.7.dll` |
+  | imagemagick-v2 | `df82d5a` | `ImageMagick.4DX`, `gsdll64.dll`, `gswin64.exe`, `gswin64c.exe` |
+  | midi | `353903a` | `midi.4DX`, `timidity.exe` |
+  | svg-converter | `1d96337` | `SVG Converter.4DX` and 25 DLLs |
+  | svg-converter-light | `ca6234c` | `SVG Converter Light.4DX` and 9 DLLs |
+
+  The 7 policy entries' `files` were edited by hand (enroll.py adds entries
+  only) and checked by re-planning the 7 approvals with the new lists
+  (plan digest `f711a6fb…7aad`, a no-op against the edited policy,
+  `5d5ade15…4f78`). Largest set: svg-converter, 26 files, 21 MB (limits 64
+  files, 256 MiB). The provenance of these third-party files was not
+  traced upstream (unlike vosk's PyPI check); the pins freeze the bytes
+  already shipped. Not affected: proxy (`vcruntime140.dll` is
+  Microsoft-signed), python (`wininst-*.exe` installer stubs in the
+  bundled standard library, never run by the plugin), devices and etpan
+  (`.html` only). play-sound `131817e` removes the committed 32-bit
+  `Contents/Windows/Sound.4DX` and fails the release if a
+  `Contents/Windows` folder reappears; the Win32 project configurations
+  remain but are not built by release.yml.
