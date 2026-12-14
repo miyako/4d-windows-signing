@@ -15,7 +15,8 @@ Last updated: 2026-12-14.
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
 | Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
-| Next step | Batch 1 with `fleet_rollout.py` (140 of 147 prepare `ready`) |
+| Batch 1 | 20 repositories (activate … direct-print) patched on main, probed, policy entries in PR #17 |
+| Next step | Merge PR #17 (owner), canary batch 1, then batch 2 |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -352,3 +353,12 @@ repositories do.
     its next real release.
   * Artifacts cannot be downloaded from the cloud session (blob host blocked),
     so verify published release assets instead.
+* 2026-12-14 – Batch 1 (20 repositories, activate … direct-print). All were
+  prepared `ready` except butteraugli, whose contract tests were fixed by hand:
+  the `needs` list, the main guard allowed exactly twice, the reusable job has
+  no `steps`, and the signed hand-off steps are no longer compared with the
+  original. All 20 were pushed to main. 13 repositories had to be attached to
+  the session first, because pushes need per-repository session access. All
+  20 probes passed with legacy subjects. Policy applied with `enroll.py`
+  (plan digest `f1cff215…02142`, resulting policy `e5e46365…`) and added to
+  PR #17. common-string-algorithm got the release.py asset-name fix.
