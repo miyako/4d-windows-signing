@@ -1926,6 +1926,21 @@
       "files": [
         "uuid.exe"
       ]
+    },
+    {
+      "repository": "miyako/quickdraw",
+      "repository_id": "1455916345",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/quickdraw/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/quickdraw:ref:refs/heads/main",
+        "repo:miyako@1725068/quickdraw@1455916345:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "quickdraw.exe"
+      ]
     }
   ]
 }
