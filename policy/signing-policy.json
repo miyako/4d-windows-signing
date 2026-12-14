@@ -2369,10 +2369,7 @@
       "additional_caller_workflow_refs": [
         "miyako/CMYK/.github/workflows/windows-signing.yml@refs/heads/main"
       ],
-      "oidc_subjects": [
-        "repo:miyako/CMYK:ref:refs/heads/main",
-        "repo:miyako@1725068/CMYK@1445115076:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/CMYK:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2426,10 +2423,7 @@
       "additional_caller_workflow_refs": [
         "miyako/DateTime/.github/workflows/windows-signing.yml@refs/heads/main"
       ],
-      "oidc_subjects": [
-        "repo:miyako/DateTime:ref:refs/heads/main",
-        "repo:miyako@1725068/DateTime@1446691217:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/DateTime:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2456,10 +2450,7 @@
       "repository_id": "1462232414",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/OpenAPI/.github/workflows/build.yml@refs/heads/main",
-      "oidc_subjects": [
-        "repo:miyako/OpenAPI:ref:refs/heads/main",
-        "repo:miyako@1725068/OpenAPI@1462232414:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/OpenAPI:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2531,10 +2522,7 @@
       "additional_caller_workflow_refs": [
         "miyako/Overlay/.github/workflows/publish.yml@refs/heads/main"
       ],
-      "oidc_subjects": [
-        "repo:miyako/Overlay:ref:refs/heads/main",
-        "repo:miyako@1725068/Overlay@1447580760:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/Overlay:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2546,10 +2534,7 @@
       "repository_id": "1462589356",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/MLLP/.github/workflows/release.yml@refs/heads/main",
-      "oidc_subjects": [
-        "repo:miyako/MLLP:ref:refs/heads/main",
-        "repo:miyako@1725068/MLLP@1462589356:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/MLLP:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2564,10 +2549,7 @@
       "additional_caller_workflow_refs": [
         "miyako/CalDAV/.github/workflows/publish.yml@refs/heads/main"
       ],
-      "oidc_subjects": [
-        "repo:miyako/CalDAV:ref:refs/heads/main",
-        "repo:miyako@1725068/CalDAV@1447544127:ref:refs/heads/main"
-      ],
+      "oidc_subject": "repo:miyako/CalDAV:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
