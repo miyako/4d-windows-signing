@@ -506,3 +506,20 @@ repositories do.
   (digest match, 4D Japan signer, RFC 3161 timestamp) and listed on
   miyako.github.io. The zip also carries `vosk.exp`, a linker export file
   (not PE, unsigned), as earlier releases did.
+- pdf-metadata (T3, no workflows): sources live in `pdfio/` (`PDFio.sln`,
+  `PDFio.xcodeproj`, `Info.plist`, `test/`) next to a vendored
+  `pdfio-master/`. The Windows link uses static `jsoncpp.lib`, `pdfio1.lib`
+  and `zlib.lib` (archives of `.obj` members, no DLL imports), so the only
+  PE file is `PDFio.4DX`. pdf-metadata `705232c` adds `release.yml` (the
+  fleet tag-input workflow with `SRC_DIR: pdfio` and `BASE_DIR: pdfio/test`),
+  `bump-version.yml` (the version is only in `pdfio/Info.plist`; the
+  pbxproj has no `MARKETING_VERSION`, so the bump writes Info.plist alone)
+  and the probe. Probe ([run 49240561599](https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49240561599)):
+  legacy subject `repo:miyako/4d-plugin-pdf-metadata:ref:refs/heads/main`.
+  Policy entry (`release.yml@refs/heads/main`, `PDFio.4DX`) applied with
+  plan digest `a8e7433d…f3a6`, resulting policy `b957d62f…c310`. The
+  existing `1.0.0` release was built by hand; the first workflow release
+  will be `v1.0.1`.
+- speech-synthesizer: not enrolled. Its default branch is `master`, and the
+  Entra FIC (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and
+  `enroll.py` all require `refs/heads/main`.

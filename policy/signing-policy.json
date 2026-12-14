@@ -1953,6 +1953,18 @@
       "files": [
         "Splitter.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pdf-metadata",
+      "repository_id": "640611532",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pdf-metadata/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pdf-metadata:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDFio.4DX"
+      ]
     }
   ]
 }
