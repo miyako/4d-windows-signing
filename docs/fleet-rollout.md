@@ -195,10 +195,10 @@ Windows build, ~1–3 min of signing on Windows and ~10 s on ubuntu.
 5. Set `status=done` and `evidence=<run URL>` in the inventory. Optionally
    delete the probe workflow in a later commit.
 6. **List it** on [miyako.github.io](https://github.com/miyako/miyako.github.io):
-   in `src/data/projects.ts`, add or update the plugin's entry with
-   `windowsSigned: '<first signed release tag>'`. The card then shows a
-   *Signed* badge linking to that release. Verify the released `.4DX` first
-   (`osslsigncode verify`, or `Get-AuthenticodeSignature`).
+   add the plugin's entry to `src/data/projects.ts` once its first signed
+   release is verified (`osslsigncode verify` or `Get-AuthenticodeSignature`
+   on the released `.4DX`). Every plugin listed there is assumed to be signed,
+   so there is no per-plugin marker.
 
 ## Waves
 
@@ -315,8 +315,9 @@ repositories do.
   Policy entries applied with `enroll.py apply` (plan digest
   `1a4f8c7b…afed11`, resulting policy `fa07822e…`) and committed to the
   tooling PR. **Do not release these three until that PR is merged.**
-  miyako.github.io now lists CLD2 and curl-v3 with a Signed badge
-  (`f6746c6`); add each newly signed plugin there (procedure step 6).
+  miyako.github.io now lists CLD2 and curl-v3 (`f6746c6`; badge dropped in
+  `0f6216f` because listing implies signed); add each newly signed plugin
+  there (procedure step 6).
 * 2026-12-14 – Dry `fleet_rollout.py prepare` over all 147 remaining T1
   repositories (nothing pushed): 140 `ready`, meaning the patch applies,
   actionlint is clean, and repository tests show no new failures after
