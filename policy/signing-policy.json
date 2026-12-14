@@ -72,6 +72,21 @@
       ]
     },
     {
+      "repository": "miyako/openid",
+      "repository_id": "1454174084",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/openid/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/openid/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/openid@1454174084:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "oidc-cli.exe"
+      ]
+    },
+    {
       "repository": "miyako/4d-plugin-curl-v3",
       "repository_id": "353384057",
       "owner_id": "1725068",
@@ -2362,6 +2377,138 @@
       "event": "workflow_dispatch",
       "files": [
         "image-cmyk.exe"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-custom-url-scheme",
+      "repository_id": "483813551",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-custom-url-scheme/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-custom-url-scheme:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Protocol.4DX",
+        "url-redirect.exe"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PDFA-Ghostscript",
+      "repository_id": "1341277352",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PDFA-Ghostscript/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-PDFA-Ghostscript@1341277352:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDFA.4DX",
+        "gswin64c.exe",
+        "gsdll64.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-xslt-v2",
+      "repository_id": "208936955",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-xslt-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-xslt-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "XSLT.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/DateTime",
+      "repository_id": "1446691217",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/DateTime/.github/workflows/publish.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/DateTime/.github/workflows/windows-signing.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/DateTime:ref:refs/heads/main",
+        "repo:miyako@1725068/DateTime@1446691217:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "datetime.exe"
+      ]
+    },
+    {
+      "repository": "miyako/mesh",
+      "repository_id": "1464968533",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/mesh/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/mesh@1464968533:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "mesh-thumb.exe"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/mesh/.github/workflows/release.yml@refs/heads/main"
+      ]
+    },
+    {
+      "repository": "miyako/OpenAPI",
+      "repository_id": "1462232414",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/OpenAPI/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/OpenAPI:ref:refs/heads/main",
+        "repo:miyako@1725068/OpenAPI@1462232414:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "openapi.exe"
+      ]
+    },
+    {
+      "repository": "miyako/tcp",
+      "repository_id": "1115067945",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/tcp/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/tcp/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/tcp:ref:refs/heads/main",
+        "repo:miyako@1725068/tcp@1115067945:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "procs.exe"
+      ]
+    },
+    {
+      "repository": "miyako/DraftEmail",
+      "repository_id": "1447575121",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/DraftEmail/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/DraftEmail/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/DraftEmail@1447575121:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "draft-email-cli.exe"
+      ]
+    },
+    {
+      "repository": "miyako/document-parser",
+      "repository_id": "1486444240",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/document-parser/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/document-parser@1486444240:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "extract.exe"
       ]
     }
   ]

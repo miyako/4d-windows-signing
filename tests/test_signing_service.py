@@ -467,6 +467,9 @@ class SigningServiceTests(unittest.TestCase):
         pdf_printer = service.policy_repository(policy, "miyako/4d-pdf-printer")
         self.assertEqual(pdf_printer["repository_id"], "1436676651")
         self.assertEqual(pdf_printer["files"], ["GenericPrintToPDF.msixbundle"])
+        openid = service.policy_repository(policy, "miyako/openid")
+        self.assertEqual(openid["repository_id"], "1454174084")
+        self.assertEqual(openid["files"], ["oidc-cli.exe"])
 
     def test_docling_policy_checks_both_callers_and_immutable_identity(self):
         root = Path(__file__).resolve().parents[1]
@@ -492,6 +495,34 @@ class SigningServiceTests(unittest.TestCase):
             for field, wrong in (("sub", "repo:miyako/docling-4d:ref:refs/heads/main"),
                                  ("repository_id", "1"),
                                  ("workflow_ref", "miyako/docling-4d/.github/workflows/other.yml@refs/heads/main")):
+                invalid = {**claims, field: wrong}
+                with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
+                    service.validate_identity(policy, invalid, context)
+
+    def test_openid_policy_checks_both_callers_and_immutable_identity(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/openid")
+        self.assertEqual(entry["files"], ["oidc-cli.exe"])
+        self.assertEqual(entry["repository_id"], "1454174084")
+        self.assertEqual(entry["owner_id"], "1725068")
+        self.assertEqual(entry["oidc_subject"],
+                         "repo:miyako@1725068/openid@1454174084:ref:refs/heads/main")
+        refs = [
+            "miyako/openid/.github/workflows/windows-signing.yml@refs/heads/main",
+            "miyako/openid/.github/workflows/publish.yml@refs/heads/main",
+        ]
+        self.assertEqual([entry["caller_workflow_ref"], *entry["additional_caller_workflow_refs"]], refs)
+        for ref in refs:
+            claims, context = test_claims(), test_context()
+            for value in (claims, context):
+                value.update(repository="miyako/openid", repository_id="1454174084",
+                             repository_owner_id="1725068", workflow_ref=ref)
+            claims["sub"] = entry["oidc_subject"]
+            service.validate_identity(policy, claims, context)
+            for field, wrong in (("sub", "repo:miyako/openid:ref:refs/heads/main"),
+                                 ("repository_id", "1"),
+                                 ("workflow_ref", "miyako/openid/.github/workflows/other.yml@refs/heads/main")):
                 invalid = {**claims, field: wrong}
                 with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
                     service.validate_identity(policy, invalid, context)
@@ -825,6 +856,70 @@ class EntryLimitsTest(unittest.TestCase):
         entry["limits"] = {"bogus": 1}
         with self.assertRaises(service.SigningError):
             service.policy_repository({**policy, "repositories": [entry]}, REPOSITORY)
+
+
+class LoadPolicyDuplicateRepositoryTest(unittest.TestCase):
+    def load(self, policy):
+        import copy
+
+        root = Path(__file__).resolve().parents[1]
+        base = service.load_policy(root / "policy" / "signing-policy.json")
+        candidate = copy.deepcopy(base)
+        candidate["repositories"] = policy
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "policy.json"
+            path.write_text(json.dumps(candidate, ensure_ascii=False), encoding="utf-8")
+            return service.load_policy(path)
+
+    def test_accepts_unique_entries(self):
+        entry = test_policy()["repositories"][0]
+        self.load([entry])
+
+    def test_rejects_duplicate_repository(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "lists miyako/shadow more than once"
+        ):
+            self.load([entry, entry])
+
+    def test_rejects_duplicate_repository_ignoring_case(self):
+        entry = test_policy()["repositories"][0]
+        variant = {**entry, "repository": "Miyako/Shadow"}
+        with self.assertRaisesRegex(
+            service.SigningError, "lists Miyako/Shadow more than once"
+        ):
+            self.load([entry, variant])
+
+    def test_rejects_duplicate_repository_id(self):
+        policy = test_policy()
+        other = {**policy["repositories"][0], "repository": "miyako/other"}
+        with self.assertRaisesRegex(
+            service.SigningError, "repository ID 1463546635 more than once"
+        ):
+            self.load([policy["repositories"][0], other])
+
+    def test_rejects_non_object_entry(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "repository entries must be objects"
+        ):
+            self.load([entry, "miyako/shadow"])
+
+    def test_rejects_missing_repository_name(self):
+        entry = test_policy()["repositories"][0]
+        with self.assertRaisesRegex(
+            service.SigningError, "entry name is invalid"
+        ):
+            self.load([{key: value for key, value in entry.items()
+                        if key != "repository"}])
+
+    def test_checked_in_policy_has_unique_repositories(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        names = [entry["repository"] for entry in policy["repositories"]]
+        self.assertEqual(len(names), len({name.casefold() for name in names}))
+        ids = [entry["repository_id"] for entry in policy["repositories"]]
+        self.assertEqual(len(ids), len(set(ids)))
 
 
 if __name__ == "__main__":

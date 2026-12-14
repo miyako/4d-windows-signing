@@ -1,0 +1,37 @@
+name: Policy check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: policy-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate signing policy
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, ".")
+          from scripts import signing_service
+          policy = signing_service.load_policy(Path("policy/signing-policy.json"))
+          print(f"Signing policy is valid: {len(policy['repositories'])} unique repository entries")
+          PY
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests

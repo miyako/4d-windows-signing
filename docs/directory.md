@@ -33,9 +33,11 @@ normal mode: a qualified, unlisted repository gets a pull request automatically.
   exist, the `.4DX` basename authorized by the signing policy identifies the
   installable one, and an ambiguous release is rejected.
 - GitHub topics supply the directory metadata. `4d-component` produces a
-  Component entry and `4d-plugin` produces a Plugin entry; other repositories
-  default to Component with generated name, description, category and tags for
-  review.
+  Component entry and `4d-plugin` produces a Plugin entry. A repository with
+  neither topic whose name starts with `4d-plugin-` is a Plugin (most plugin
+  repositories carry no topics); other repositories default to Component.
+  Plugin entries are named after the repository, like the existing ones; the
+  generated description and tags are for review.
 - When `check_windows` is enabled, `policy/signing-policy.json` decides which
   files must be signed. Each authorized file is matched inside the installable
   package ZIP
@@ -45,7 +47,14 @@ normal mode: a qualified, unlisted repository gets a pull request automatically.
 - Every matched Windows member is verified with `osslsigncode` against the
   Microsoft Identity Verification Root CA 2020 pinned by policy. The Authenticode
   digest must match the bytes, the timestamp signature must be valid, and the
-  signer subject must equal `azure.expected_subject`. An adjacent
+  signer subject must equal `azure.expected_subject`. osslsigncode 2.8 (the
+  ubuntu-24.04 package) prints the subject as an OpenSSL one-line DN of raw
+  string bytes; each component must then equal the expected value encoded as
+  UTF-8 or UTF-16BE (4D's certificate uses BMPString), byte for byte.
+  Revocation: osslsigncode 2.9 and later run offline with `-ignore-crl`; 2.8
+  has no equivalent (`-ignore-cdp` makes verification fail for want of a CRL),
+  so there the CRLs named in the certificates are downloaded and checked. An
+  adjacent
   `<member>.signing-evidence.json` is cross-checked only after the independent
   signature check succeeds.
 - When `check_macos` is enabled, Mach-O members under `bin/macOS/` in the same
