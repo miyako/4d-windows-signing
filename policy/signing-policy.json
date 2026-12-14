@@ -2132,6 +2132,78 @@
       "files": [
         "carddav.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-compact-enc-det",
+      "repository_id": "233854200",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-compact-enc-det/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-compact-enc-det:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Compact Encoding Detection.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-localized-name",
+      "repository_id": "1012971021",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-localized-name/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-localized-name:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Name.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-input-scope",
+      "repository_id": "198599844",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-input-scope/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-input-scope:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Input Scope.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PDFA-PoDoFo",
+      "repository_id": "1341253164",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PDFA-PoDoFo/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-PDFA-PoDoFo@1341253164:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDFA.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pngcrush",
+      "repository_id": "58014058",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pngcrush/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pngcrush:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Pngcrush.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-poppler",
+      "repository_id": "354239509",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-poppler/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-poppler:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Poppler.4DX"
+      ]
     }
   ]
 }

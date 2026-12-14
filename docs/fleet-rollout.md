@@ -647,3 +647,14 @@ repositories do.
   `claude/loving-cray-vsqigq` (`b522a4e`): `.github/` is left to the
   lifecycle tests and only version values may differ in the version files.
   Not merged yet.
+* 2026-12-14 – T2 survey. All 15 T2 repositories have published releases
+  (an earlier zip scan wrongly reported none). Six ship only their `.4DX`:
+  compact-enc-det, pngcrush, get-localized-name, input-scope, PDFA-PoDoFo and
+  poppler (built static; its release now fails unless `POPPLER_LINKAGE` is
+  `static`). Their upload was narrowed from a folder to the one file, then
+  `fleet_patch.py` applied; the repositories' own contract tests were updated
+  for the signing jobs. All six were pushed to main and probed (PDFA-PoDoFo
+  uses an immutable subject). Policy plan digest `aac2be4f…02951`, resulting
+  policy `cf51a5a2…478ea`. The other nine T2 rows record what each ships;
+  4D-for-OCI is held (its v1.0.7 zip ships no Windows files, and Oracle's
+  `oraociei.dll`, 316 MB, exceeds the signer's 128 MiB file limit).
