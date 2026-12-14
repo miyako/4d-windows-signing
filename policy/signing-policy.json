@@ -2500,6 +2500,18 @@
       ]
     },
     {
+      "repository": "miyako/document-parser",
+      "repository_id": "1486444240",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/document-parser/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/document-parser@1486444240:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "extract.exe"
+      ]
+    },
+    {
       "repository": "miyako/tabularis-4d",
       "repository_id": "1478512806",
       "owner_id": "1725068",
