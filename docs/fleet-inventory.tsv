@@ -137,7 +137,7 @@ miyako/4d-plugin-imebra-v3	189965106	main	public	2026-11-19	T1-single-4dx	tag-in
 miyako/4d-plugin-input-method-manager	62130269	master	public	2020-07-27	X-archived			n/a			
 miyako/4d-plugin-input-method-manager-v2	1453857339	main	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-input-scope	198599844	main	public	2026-11-11	T2-multi-or-dir			review			upload: winbin/
-miyako/4d-plugin-io	92002166	main	public	2026-11-10	T1-single-4dx	preflight	IO.4DX	enrolled	repo:miyako/4d-plugin-io:ref:refs/heads/main	https://github.com/miyako/4d-plugin-io/actions/runs/49209179297	batch 3: patched d404c28; policy merged (#19)
+miyako/4d-plugin-io	92002166	main	public	2026-12-14	T1-single-4dx	preflight	IO.4DX	done	repo:miyako/4d-plugin-io:ref:refs/heads/main	https://github.com/miyako/4d-plugin-io/releases/tag/v1.0.5	batch 3: patched d404c28; policy merged (#19); signed release v1.0.5 (run 49247686783, 1 Windows file verified); listed on miyako.github.io
 miyako/4d-plugin-iso-2022-jp	45023279	master	public	2015-10-27	X-archived			n/a			
 miyako/4d-plugin-ix-websocket	196299766	master	public	2022-02-25	X-archived			n/a			
 miyako/4d-plugin-ix-websocket-v2	462990431	main	public	2026-11-18	T1-single-4dx	tag-input	ix-websocket.4DX	enrolled	repo:miyako/4d-plugin-ix-websocket-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-ix-websocket-v2/actions/runs/49209183194	batch 3: patched 2626d25; policy merged (#19)

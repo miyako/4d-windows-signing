@@ -636,3 +636,14 @@ repositories do.
   tests). hidapi's matching assertions read the original workflow from git
   history by design and already require the signing jobs in the current
   one; unchanged (66 tests pass).
+- io v1.0.5 (bumped and released by the owner, Build run 49247686783):
+  `IO.4DX` in `IO-1.0.5.zip` has SHA-256 `c9fdd77b…42f5`, the signed hash
+  `verify-signed-windows` recorded; listed on miyako.github.io. Open: io's
+  `Ownership tests` (native-ownership) has failed since the fleet patch
+  `d404c28`, because a test asserts that files are unchanged from its
+  audit baseline and the patch edited `.github/tests/test_lifecycle.py`
+  ("Unexpected baseline edit"); the 1.0.5 bump also changed three version
+  files. The release is unaffected. Fix on io branch
+  `claude/loving-cray-vsqigq` (`b522a4e`): `.github/` is left to the
+  lifecycle tests and only version values may differ in the version files.
+  Not merged yet.
