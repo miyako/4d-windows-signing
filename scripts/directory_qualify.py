@@ -760,6 +760,35 @@ def first_subject(output: str) -> str | None:
     return None
 
 
+CRL_SKIP_FLAG: str | None = None
+
+
+def crl_skip_flag() -> str:
+    """Return the osslsigncode option that disables online CRL checks.
+
+    The "-ignore-crl" option only exists in osslsigncode 2.9 and later;
+    osslsigncode 2.8 (still shipped by ubuntu-24.04) rejects it as an
+    unknown option and exits 255 before verifying anything.  There the
+    equivalent option is "-ignore-cdp", introduced in 2.8.
+    """
+    global CRL_SKIP_FLAG
+    if CRL_SKIP_FLAG is None:
+        probe = run_command(["osslsigncode", "verify", "-ignore-crl"], timeout=60)
+        combined = f"{probe.stdout}\n{probe.stderr}"
+        CRL_SKIP_FLAG = "-ignore-cdp" if "Unknown option" in combined else "-ignore-crl"
+    return CRL_SKIP_FLAG
+
+
+def command_detail(result: subprocess.CompletedProcess[str], lines: int = 3) -> str:
+    """Summarise the most useful trailing output of a failed command."""
+    merged = [
+        line.strip()
+        for line in f"{result.stdout}\n{result.stderr}".splitlines()
+        if line.strip()
+    ]
+    return "; ".join(merged[-lines:])
+
+
 def verify_windows(
     executable: Path,
     root_pem: Path,
@@ -779,7 +808,7 @@ def verify_windows(
             str(root_pem),
             "-TSA-CAfile",
             str(root_pem),
-            "-ignore-crl",
+            crl_skip_flag(),
             str(executable),
         ],
         timeout=120,
@@ -788,6 +817,9 @@ def verify_windows(
     errors = []
     if result.returncode:
         errors.append(f"osslsigncode exited {result.returncode}")
+        detail = command_detail(result)
+        if detail:
+            errors.append(f"osslsigncode said: {detail}")
     for required in (
         "Succeeded",
         "Number of verified signatures: 1",
