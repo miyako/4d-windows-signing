@@ -642,4 +642,8 @@ repositories do.
   `Ownership tests` (native-ownership) has failed since the fleet patch
   `d404c28`, because a test asserts that files are unchanged from its
   audit baseline and the patch edited `.github/tests/test_lifecycle.py`
-  ("Unexpected baseline edit"). The release is unaffected; not yet fixed.
+  ("Unexpected baseline edit"); the 1.0.5 bump also changed three version
+  files. The release is unaffected. Fix on io branch
+  `claude/loving-cray-vsqigq` (`b522a4e`): `.github/` is left to the
+  lifecycle tests and only version values may differ in the version files.
+  Not merged yet.
