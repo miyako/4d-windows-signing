@@ -1070,6 +1070,246 @@
       "files": [
         "phonenumber.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-picture-to-ico",
+      "repository_id": "59829646",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-picture-to-ico/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-picture-to-ico:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PICTURE TO ICO.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-ping",
+      "repository_id": "29996172",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-ping/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-ping:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Ping.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-play-sound",
+      "repository_id": "21462437",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-play-sound/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-play-sound:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Sound.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-podofo",
+      "repository_id": "320919728",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-podofo/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-podofo:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "podofo.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-potrace-v2",
+      "repository_id": "193454401",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-potrace-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-potrace-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Potrace.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PRNG",
+      "repository_id": "89552827",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PRNG/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-PRNG:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PRNG.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-process",
+      "repository_id": "63746352",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-process/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-process:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Process.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-proxy",
+      "repository_id": "116814976",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-proxy/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-proxy:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PROXY.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pslib",
+      "repository_id": "199519581",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pslib/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pslib:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pslib.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-python",
+      "repository_id": "429041390",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-python/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-python:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "python.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-qrencode-v2",
+      "repository_id": "214449997",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-qrencode-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-qrencode-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "qrencode.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-random",
+      "repository_id": "256091771",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-random/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-random:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "random.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-raw-keydown",
+      "repository_id": "67436682",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-raw-keydown/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-raw-keydown:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Keyboard Events.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-raw-picture-data",
+      "repository_id": "241809287",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-raw-picture-data/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-raw-picture-data:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "_o_PICTURE.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-rdkafka",
+      "repository_id": "111343769",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-rdkafka/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-rdkafka:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "RDKAFKA.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-rename",
+      "repository_id": "101598677",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-rename/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-rename:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "RENAME.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-rotate-image",
+      "repository_id": "525990770",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-rotate-image/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-rotate-image:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Rotate Image.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-scard",
+      "repository_id": "130296865",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-scard/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-scard:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SCARD.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-screen-capture",
+      "repository_id": "15181006",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-screen-capture/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-screen-capture:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "screen-capture.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-script",
+      "repository_id": "138057237",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-script/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-script:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Script.4DX"
+      ]
     }
   ]
 }

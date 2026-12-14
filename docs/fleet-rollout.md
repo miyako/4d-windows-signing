@@ -18,8 +18,9 @@ Last updated: 2026-12-14.
 | Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
 | Batch 2 | 20 (discount … get-windows-version) enrolled (#18 merged) |
 | Batch 3 | 17 (gmime … kana) enrolled (#19 merged); hidapi, HL7, kiosk-v2 held for hand-fix |
-| Batch 4 | 20 (lha … phonenumber) patched, probed, policy entries in the batch 4 PR |
-| Next step | Merge the batch 4 PR (owner), then batch 5. No more canaries (D2) |
+| Batch 4 | 20 (lha … phonenumber) enrolled (#20 merged) |
+| Batch 5 | 20 (picture-to-ico … script) patched, probed, policy entries in the batch 5 PR |
+| Next step | Merge the batch 5 PR (owner), then batch 6. No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -391,3 +392,10 @@ repositories do.
   pdf-text-extraction publish with `action-gh-release`, msoffice-crypt with
   `gh release upload`). Policy plan digest `02a52c1b…954d2`, resulting policy
   `ab600d30…`.
+* 2026-12-14 – Batch 4 policy merged (#20; the owner's directory workflow
+  commit landed with it in #21, signing policy unchanged). Batch 5
+  (picture-to-ico … script): all 20 prepared `ready`, pushed and probed, all
+  legacy subjects. Three policy files have spaces: picture-to-ico and
+  raw-keydown have the asset-name fix, rotate-image publishes with
+  `action-gh-release`. Policy plan digest `bb6d0585…9f75d`, resulting
+  policy `409df6c8…`.
