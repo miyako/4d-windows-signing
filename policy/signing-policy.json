@@ -2035,7 +2035,7 @@
       "repository_id": "845880907",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/php/.github/workflows/package-php-windows.yml@refs/heads/main",
-      "oidc_subject": "repo:miyako@1725068/php@845880907:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako/php:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
@@ -2108,14 +2108,13 @@
       "repository_id": "1343629432",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/4d-plugin-4D-for-OCI/.github/workflows/release.yml@refs/heads/main",
-      "oidc_subject": "repo:miyako/4d-plugin-4D-for-OCI:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-for-OCI@1343629432:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
         "4D-for-OCI.4DX",
         "oci.dll",
         "orannz.dll",
-        "oraociei.dll",
         "orasql.dll"
       ]
     },
@@ -2144,6 +2143,220 @@
       "event": "workflow_dispatch",
       "files": [
         "serial-port.exe"
+      ]
+    },
+    {
+      "repository": "miyako/CardDAV",
+      "repository_id": "1447637442",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/CardDAV/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/CardDAV/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/CardDAV@1447637442:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "carddav.exe"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-compact-enc-det",
+      "repository_id": "233854200",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-compact-enc-det/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-compact-enc-det:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Compact Encoding Detection.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-localized-name",
+      "repository_id": "1012971021",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-localized-name/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-localized-name:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Name.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-input-scope",
+      "repository_id": "198599844",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-input-scope/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-input-scope:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Input Scope.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-PDFA-PoDoFo",
+      "repository_id": "1341253164",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-PDFA-PoDoFo/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-PDFA-PoDoFo@1341253164:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PDFA.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pngcrush",
+      "repository_id": "58014058",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pngcrush/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pngcrush:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Pngcrush.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-poppler",
+      "repository_id": "354239509",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-poppler/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-poppler:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Poppler.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/webp",
+      "repository_id": "1466013670",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/webp/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/webp@1466013670:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "webp-convert.exe"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-ecl",
+      "repository_id": "428599419",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-ecl/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-ecl:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ECL.4DX",
+        "ecl.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pacparser",
+      "repository_id": "116802983",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pacparser/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pacparser:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PAC.4DX",
+        "pacparser.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pdfium",
+      "repository_id": "1003272391",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pdfium/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pdfium:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdfium.4DX",
+        "pdfium.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-RTF2TEXT",
+      "repository_id": "92831680",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-RTF2TEXT/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-RTF2TEXT:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "RTF2TEXT.4DX",
+        "cnstbl.dll",
+        "mbctbl.dll",
+        "rtfconv.dll",
+        "sbctbl.dll"
+      ]
+    },
+    {
+      "repository": "miyako/Text-to-SVG",
+      "repository_id": "1445137056",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Text-to-SVG/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Text-to-SVG@1445137056:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "text-to-svg.exe"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/Text-to-SVG/.github/workflows/publish.yml@refs/heads/main"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-zbar",
+      "repository_id": "56920805",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-zbar/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-zbar:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ZBAR.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/ldap",
+      "repository_id": "1453251600",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ldap/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/ldap/.github/workflows/publish.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/ldap@1453251600:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ldap.exe"
+      ]
+    },
+    {
+      "repository": "miyako/CMYK",
+      "repository_id": "1445115076",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/CMYK/.github/workflows/publish.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/CMYK/.github/workflows/windows-signing.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/CMYK:ref:refs/heads/main",
+        "repo:miyako@1725068/CMYK@1445115076:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "image-cmyk.exe"
       ]
     }
   ]

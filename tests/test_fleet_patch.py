@@ -102,6 +102,9 @@ class FleetPatchTest(unittest.TestCase):
         self.assertIn("on:\n  workflow_dispatch:\n\n", out)
         self.assertNotIn("windows-signing-canary", out)
         self.assertIn("needs: [version, build-windows, sign-windows, verify-signed-windows]\n    runs-on", out)
+        # macOS keeps the checkout clean: the signed artifact lands in the runner temp folder.
+        self.assertIn("          path: ${{ runner.temp }}/signed-windows\n", out)
+        self.assertIn('cp "$RUNNER_TEMP/signed-windows/signed/$SIGNED_FILE"', out)
         # an explicit request still wins
         out2, info2 = fleet_patch.patch(text, canary=True)
         self.assertIn("windows-signing-canary", out2)

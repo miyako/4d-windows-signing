@@ -647,3 +647,42 @@ repositories do.
   `claude/loving-cray-vsqigq` (`b522a4e`): `.github/` is left to the
   lifecycle tests and only version values may differ in the version files.
   Not merged yet.
+* 2026-12-14 – T2 survey. All 15 T2 repositories have published releases
+  (an earlier zip scan wrongly reported none). Six ship only their `.4DX`:
+  compact-enc-det, pngcrush, get-localized-name, input-scope, PDFA-PoDoFo and
+  poppler (built static; its release now fails unless `POPPLER_LINKAGE` is
+  `static`). Their upload was narrowed from a folder to the one file, then
+  `fleet_patch.py` applied; the repositories' own contract tests were updated
+  for the signing jobs. All six were pushed to main and probed (PDFA-PoDoFo
+  uses an immutable subject). Policy plan digest `aac2be4f…02951`, resulting
+  policy `cf51a5a2…478ea`. The other nine T2 rows record what each ships;
+  4D-for-OCI is held (its v1.0.7 zip ships no Windows files, and Oracle's
+  `oraociei.dll`, 316 MB, exceeds the signer's 128 MiB file limit).
+* 2026-12-14 – T2 multi-PE: ecl, pacparser, pdfium and RTF2TEXT now sign
+  their `.4DX` together with their committed DLLs (D3 proposal: sign,
+  SHA-256 pinned in build-windows as committed; not yet compared with an
+  upstream release). ecl's `vcruntime140.dll` is not re-signed: build-windows
+  requires a valid Microsoft Authenticode signature, then hands it to
+  build-macos in its own artifact checked against a SHA-256 manifest.
+  RTF2TEXT's `native.py` merges the signed DLLs only after checking that the
+  signer's originals equal the committed bytes. Pushed to main (ecl `bea8c1e`,
+  pacparser `3d351bd`, pdfium `e7dfd2a`, RTF2TEXT `c6e1660`) and probed;
+  policy plan digest `cea95378…6f720`.
+* 2026-12-14 – Latent publish failure in the `repository.py` family. Those
+  releases refuse untracked files in the checkout at final publish, and the
+  signed artifact was downloaded into it (`signed-windows/`). `fleet_patch.py`
+  now downloads it to `$RUNNER_TEMP/signed-windows`. Already-patched callers
+  need the same two-line change: compact-enc-det, pngcrush,
+  get-localized-name and input-scope (fixed on main), and seven T1 callers
+  (shell-execute-v2, screen-capture, etpan, com4d-v3, udp, tz, stomp; not
+  yet changed). None of them has released since being patched.
+* 2026-12-14 – poppler canary (run 49277990584) failed in build-windows,
+  before signing: the vcpkg binary cache had expired, and MSVC 14.52 (runner
+  image 20261207) cannot compile poppler at the pinned vcpkg baseline
+  (`can't delete an incomplete type 'Array'`). The 2026-11-10 release had
+  built from cache on MSVC 14.51. Needs a build fix in the repository.
+* 2026-12-14 – zbar: signs only `ZBAR.4DX`. Its `licenses/` folder (not PE)
+  now travels in a separate `windows-licenses` artifact and is copied into
+  `Resources/licenses` as before. The ownership preservation test now allows
+  `release.yml` to change. Pushed to main (`095baf9`) and probed; policy plan
+  digest `be113948…a3f40`.
