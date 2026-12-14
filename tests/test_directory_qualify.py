@@ -243,18 +243,18 @@ class WindowsVerificationTest(unittest.TestCase):
                     )
 
     def setUp(self):
-        qualify.CRL_SKIP_FLAG = None
+        qualify.CRL_OPTIONS = None
 
     def tearDown(self):
-        qualify.CRL_SKIP_FLAG = None
+        qualify.CRL_OPTIONS = None
 
-    def test_osslsigncode_2_8_falls_back_to_ignore_cdp(self):
+    def verify_with_version(self, version_output):
+        commands = []
+
         def run(command, timeout=120):
-            if command[:3] == ["osslsigncode", "verify", "-ignore-crl"]:
-                return subprocess.CompletedProcess(
-                    command, 255, "Usage: osslsigncode\n", "Unknown option: -ignore-crl\nFailed\n"
-                )
-            self.assertIn("-ignore-cdp", command)
+            if command == ["osslsigncode", "--version"]:
+                return subprocess.CompletedProcess(command, 0, version_output, "")
+            commands.append(command)
             return subprocess.CompletedProcess([], 0, self.output(), "")
 
         with tempfile.TemporaryDirectory() as directory:
@@ -267,6 +267,24 @@ class WindowsVerificationTest(unittest.TestCase):
                     executable, root, SUBJECT, policy(), None, policy()["entries"]["owner/repo"]
                 )
         self.assertEqual(result["subject"], SUBJECT_OSSLSIGNCODE)
+        self.assertEqual(len(commands), 1)
+        return commands[0]
+
+    def test_osslsigncode_2_8_checks_crls_online(self):
+        # 2.8 rejects -ignore-crl, and -ignore-cdp makes verification fail
+        command = self.verify_with_version("osslsigncode 2.8, using:\n\tOpenSSL 3.0.13\n")
+        self.assertFalse([arg for arg in command if arg.startswith("-ignore")])
+
+    def test_osslsigncode_2_9_and_later_stay_offline(self):
+        for version in ("osslsigncode 2.9, using:\n", "osslsigncode 2.10, using:\n", "osslsigncode 3.0\n"):
+            qualify.CRL_OPTIONS = None
+            command = self.verify_with_version(version)
+            self.assertIn("-ignore-crl", command)
+            self.assertNotIn("-ignore-cdp", command)
+
+    def test_unreadable_osslsigncode_version_uses_no_crl_option(self):
+        command = self.verify_with_version("")
+        self.assertFalse([arg for arg in command if arg.startswith("-ignore")])
 
     def test_osslsigncode_failure_reports_tool_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -287,6 +305,34 @@ class WindowsVerificationTest(unittest.TestCase):
                     qualify.verify_windows(
                         executable, root, SUBJECT, policy(), None, policy()["entries"]["owner/repo"]
                     )
+
+
+class SubjectMatchTest(unittest.TestCase):
+    EXPECTED = "CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, L=渋谷区, S=Tokyo-to, C=JP"
+    # Verbatim osslsigncode 2.8 output for 4D's certificate (BMPString names).
+    ONELINE = (
+        "/C=JP/ST=Tokyo-to/L=n\\x0B\\x8C7S:"
+        "/O=h*_\\x0FO\\x1Ay>0\\xD50\\xA90\\xFC0\\xC70\\xA30\\xFC0\\xFB0\\xB80\\xE30\\xD10\\xF3"
+        "/CN=h*_\\x0FO\\x1Ay>0\\xD50\\xA90\\xFC0\\xC70\\xA30\\xFC0\\xFB0\\xB80\\xE30\\xD10\\xF3"
+    )
+
+    def test_osslsigncode_2_8_bmpstring_subject_matches(self):
+        self.assertTrue(qualify.subjects_match(self.ONELINE, self.EXPECTED))
+
+    def test_osslsigncode_2_8_utf8_subject_matches(self):
+        utf8 = "".join(f"\\x{b:02X}" for b in "渋谷区".encode("utf-8"))
+        oneline = self.ONELINE.replace("n\\x0B\\x8C7S:", utf8)
+        self.assertTrue(qualify.subjects_match(oneline, self.EXPECTED))
+
+    def test_osslsigncode_2_8_other_subject_is_rejected(self):
+        self.assertFalse(qualify.subjects_match(self.ONELINE, self.EXPECTED.replace("渋谷区", "新宿区")))
+        self.assertFalse(qualify.subjects_match(self.ONELINE + "/OU=extra", self.EXPECTED))
+        self.assertFalse(qualify.subjects_match(self.ONELINE.replace("/C=JP", "/C=US"), self.EXPECTED))
+        self.assertFalse(qualify.subjects_match(self.ONELINE, "CN=Other, O=Other, L=渋谷区, S=Tokyo-to, C=JP"))
+
+    def test_comma_form_still_uses_normalized_comparison(self):
+        self.assertTrue(qualify.subjects_match(SUBJECT_OSSLSIGNCODE, SUBJECT))
+        self.assertFalse(qualify.subjects_match("CN=Other,O=Example,L=Shibuya,ST=Tokyo-to,C=JP", SUBJECT))
 
 
 class MacOSVerificationTest(unittest.TestCase):
@@ -809,11 +855,23 @@ class DiscoveryProjectTest(unittest.TestCase):
             "topics": ["4d-plugin", "image", "graphics"],
         }
         project, warnings = qualify.default_project("miyako/4d-plugin-example", info)
-        self.assertEqual(project["name"], "4D Plugin Example")
+        self.assertEqual(project["name"], "4d-plugin-example")
         self.assertEqual(project["category"], "Plugin")
         self.assertEqual(project["tags"], ["image", "graphics"])
         self.assertEqual(project["language"], "Rust")
         self.assertIn("review the generated name, description and tags", warnings)
+
+    def test_plugin_without_topics_is_a_plugin(self):
+        info = {"name": "4d-plugin-base64", "description": "Base64.", "topics": []}
+        project, warnings = qualify.default_project("miyako/4d-plugin-base64", info)
+        self.assertEqual(project["category"], "Plugin")
+        self.assertEqual(project["name"], "4d-plugin-base64")
+        self.assertFalse(any("category defaulted" in warning for warning in warnings))
+
+    def test_component_topic_wins_over_plugin_name(self):
+        info = {"name": "4d-plugin-odd", "description": "x", "topics": ["4d-component"]}
+        project, _ = qualify.default_project("miyako/4d-plugin-odd", info)
+        self.assertEqual(project["category"], "Component")
 
     def test_missing_metadata_gets_reviewable_defaults(self):
         info = {"name": "shadow", "description": "", "topics": []}

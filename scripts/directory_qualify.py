@@ -682,9 +682,15 @@ def default_project(
         category = "Plugin"
     elif "4d-component" in lowered:
         category = "Component"
+    elif repo_name.lower().startswith("4d-plugin-"):
+        # Most plugin repositories carry no topics; their name says what they are.
+        category = "Plugin"
     else:
         category = "Component"
         warnings.append("category defaulted to Component; review it")
+    if category == "Plugin":
+        # The directory lists plugins under their repository name.
+        name = repo_name
     tags: list[str] = []
     for topic in topics:
         tag = re.sub(r"[^a-z0-9-]+", "-", topic.lower()).strip("-")
@@ -752,6 +758,56 @@ def prepare_root_ca(url: str, expected_sha: str, workdir: Path) -> Path:
     return pem
 
 
+def oneline_dn_components(value: str) -> list[tuple[str, bytes]] | None:
+    """Split an OpenSSL one-line DN ("/C=JP/O=...") into (key, raw bytes).
+
+    osslsigncode 2.8 prints subjects with X509_NAME_oneline: each component
+    is the ASN.1 string's raw bytes, with bytes outside printable ASCII
+    written as \\xHH. Those bytes are UTF-8 for a UTF8String but UTF-16BE for
+    a BMPString, which is what 4D's certificate uses for its Japanese names.
+    """
+    if not value.startswith("/"):
+        return None
+    components = []
+    for part in re.split(r"/(?=[A-Za-z][A-Za-z0-9.]*=)", value[1:]):
+        key, separator, item = part.partition("=")
+        if not separator:
+            return None
+        raw = re.sub(
+            rb"\\x([0-9A-Fa-f]{2})",
+            lambda match: bytes([int(match.group(1), 16)]),
+            item.encode("latin-1", "strict") if item.isascii() else item.encode("utf-8"),
+        )
+        components.append((key.strip().upper(), raw))
+    return components
+
+
+def subjects_match(observed: str, expected: str) -> bool:
+    """Compare an osslsigncode signer subject with the policy subject.
+
+    Newer osslsigncode prints a comma-separated UTF-8 DN, compared after
+    normalize_dn. osslsigncode 2.8 prints a one-line DN of raw string bytes;
+    each component must then equal the expected value encoded as UTF-8 or as
+    UTF-16BE, byte for byte (no guessing at the encoding).
+    """
+    components = oneline_dn_components(observed)
+    if components is None:
+        return normalize_dn(observed) == normalize_dn(expected)
+    wanted = []
+    for part in normalize_dn(expected).split(","):
+        key, _, item = part.partition("=")
+        wanted.append((key, item))
+    normalized = [("S" if key == "ST" else key, raw) for key, raw in components]
+    if sorted(key for key, _ in normalized) != sorted(key for key, _ in wanted):
+        return False
+    for key, item in wanted:
+        raws = [raw for k, raw in normalized if k == key]
+        encodings = {item.encode("utf-8"), item.encode("utf-16-be")}
+        if len(raws) != 1 or raws[0] not in encodings:
+            return False
+    return True
+
+
 def first_subject(output: str) -> str | None:
     for line in output.splitlines():
         stripped = line.strip()
@@ -760,23 +816,28 @@ def first_subject(output: str) -> str | None:
     return None
 
 
-CRL_SKIP_FLAG: str | None = None
+CRL_OPTIONS: list[str] | None = None
 
 
-def crl_skip_flag() -> str:
-    """Return the osslsigncode option that disables online CRL checks.
+def crl_options() -> list[str]:
+    """Return the osslsigncode options for CRL handling.
 
-    The "-ignore-crl" option only exists in osslsigncode 2.9 and later;
-    osslsigncode 2.8 (still shipped by ubuntu-24.04) rejects it as an
-    unknown option and exits 255 before verifying anything.  There the
-    equivalent option is "-ignore-cdp", introduced in 2.8.
+    osslsigncode 2.9 and later accept "-ignore-crl", which skips revocation
+    checks so verification stays offline. osslsigncode 2.8 (still shipped by
+    ubuntu-24.04) has no such option: "-ignore-crl" is rejected as unknown,
+    and "-ignore-cdp" only stops the CRL download, after which verification
+    fails for want of a CRL. On 2.8 no option is passed, so osslsigncode
+    downloads the CRLs named in the certificates and checks revocation
+    online. The version comes from "osslsigncode --version"; an unreadable
+    version is treated like 2.8, which works on every release.
     """
-    global CRL_SKIP_FLAG
-    if CRL_SKIP_FLAG is None:
-        probe = run_command(["osslsigncode", "verify", "-ignore-crl"], timeout=60)
-        combined = f"{probe.stdout}\n{probe.stderr}"
-        CRL_SKIP_FLAG = "-ignore-cdp" if "Unknown option" in combined else "-ignore-crl"
-    return CRL_SKIP_FLAG
+    global CRL_OPTIONS
+    if CRL_OPTIONS is None:
+        probe = run_command(["osslsigncode", "--version"], timeout=60)
+        match = re.search(r"osslsigncode\s+(\d+)\.(\d+)", f"{probe.stdout}\n{probe.stderr}")
+        version = (int(match.group(1)), int(match.group(2))) if match else (0, 0)
+        CRL_OPTIONS = ["-ignore-crl"] if version >= (2, 9) else []
+    return CRL_OPTIONS
 
 
 def command_detail(result: subprocess.CompletedProcess[str], lines: int = 3) -> str:
@@ -808,7 +869,7 @@ def verify_windows(
             str(root_pem),
             "-TSA-CAfile",
             str(root_pem),
-            crl_skip_flag(),
+            *crl_options(),
             str(executable),
         ],
         timeout=120,
@@ -832,7 +893,7 @@ def verify_windows(
     subject = first_subject(output)
     if subject is None:
         errors.append("osslsigncode did not report a signer subject")
-    elif normalize_dn(subject) != normalize_dn(expected_subject):
+    elif not subjects_match(subject, expected_subject):
         errors.append(
             f"Windows signer subject is {subject!r}, expected {expected_subject!r}"
         )
