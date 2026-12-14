@@ -520,6 +520,11 @@ repositories do.
   plan digest `a8e7433d…f3a6`, resulting policy `b957d62f…c310`. The
   existing `1.0.0` release was built by hand; the first workflow release
   will be `v1.0.1`.
+- splitter v0.2.1 released by Build [run 49239722896](https://github.com/miyako/4d-plugin-splitter/actions/runs/49239722896):
+  `Splitter.bundle/Contents/Windows64/Splitter.4DX` in the released zip
+  verified with `osslsigncode` (digest match, 4D Japan signer, RFC 3161
+  timestamp); its SHA-256 `8fe8bbb1…64f7` equals `windowsInput.binarySha256`
+  in the release's `signing-provenance.json`. Listed on miyako.github.io.
 - speech-synthesizer: not enrolled. Its default branch is `master`, and the
   Entra FIC (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and
   `enroll.py` all require `refs/heads/main`.
