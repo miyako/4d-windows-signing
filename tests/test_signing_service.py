@@ -467,6 +467,9 @@ class SigningServiceTests(unittest.TestCase):
         pdf_printer = service.policy_repository(policy, "miyako/4d-pdf-printer")
         self.assertEqual(pdf_printer["repository_id"], "1436676651")
         self.assertEqual(pdf_printer["files"], ["GenericPrintToPDF.msixbundle"])
+        openid = service.policy_repository(policy, "miyako/openid")
+        self.assertEqual(openid["repository_id"], "1454174084")
+        self.assertEqual(openid["files"], ["oidc-cli.exe"])
 
     def test_docling_policy_checks_both_callers_and_immutable_identity(self):
         root = Path(__file__).resolve().parents[1]
@@ -492,6 +495,34 @@ class SigningServiceTests(unittest.TestCase):
             for field, wrong in (("sub", "repo:miyako/docling-4d:ref:refs/heads/main"),
                                  ("repository_id", "1"),
                                  ("workflow_ref", "miyako/docling-4d/.github/workflows/other.yml@refs/heads/main")):
+                invalid = {**claims, field: wrong}
+                with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
+                    service.validate_identity(policy, invalid, context)
+
+    def test_openid_policy_checks_both_callers_and_immutable_identity(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/openid")
+        self.assertEqual(entry["files"], ["oidc-cli.exe"])
+        self.assertEqual(entry["repository_id"], "1454174084")
+        self.assertEqual(entry["owner_id"], "1725068")
+        self.assertEqual(entry["oidc_subject"],
+                         "repo:miyako@1725068/openid@1454174084:ref:refs/heads/main")
+        refs = [
+            "miyako/openid/.github/workflows/windows-signing.yml@refs/heads/main",
+            "miyako/openid/.github/workflows/publish.yml@refs/heads/main",
+        ]
+        self.assertEqual([entry["caller_workflow_ref"], *entry["additional_caller_workflow_refs"]], refs)
+        for ref in refs:
+            claims, context = test_claims(), test_context()
+            for value in (claims, context):
+                value.update(repository="miyako/openid", repository_id="1454174084",
+                             repository_owner_id="1725068", workflow_ref=ref)
+            claims["sub"] = entry["oidc_subject"]
+            service.validate_identity(policy, claims, context)
+            for field, wrong in (("sub", "repo:miyako/openid:ref:refs/heads/main"),
+                                 ("repository_id", "1"),
+                                 ("workflow_ref", "miyako/openid/.github/workflows/other.yml@refs/heads/main")):
                 invalid = {**claims, field: wrong}
                 with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
                     service.validate_identity(policy, invalid, context)
