@@ -16,8 +16,9 @@ Last updated: 2026-12-14.
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
 | Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
 | Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
-| Batch 2 | 20 (discount … get-windows-version) patched, probed, policy entries in the batch 2 PR |
-| Next step | Merge the batch 2 PR (owner), then batch 3. No more canaries (D2) |
+| Batch 2 | 20 (discount … get-windows-version) enrolled (#18 merged) |
+| Batch 3 | 17 (gmime … kana) patched, probed, policy entries in the batch 3 PR; hidapi, HL7, kiosk-v2 held for hand-fix |
+| Next step | Merge the batch 3 PR (owner), then batch 4. No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -372,3 +373,10 @@ repositories do.
   factur-x-PoDoFo and factur-x-QPDF use immutable subjects; the rest are
   legacy. file-information and get-folder-size got the release.py asset-name
   fix. Policy plan digest `3763bfdc…ec3c3`, resulting policy `f2053fd5…`.
+* 2026-12-14 – Batch 2 policy merged (#18). Batch 3 (gmime … kana): 17 of 20
+  prepared `ready`, pushed and probed. hidapi, HL7 and kiosk-v2 were skipped
+  (known hand-fix: their contract tests need manual changes). HTML2PDF and
+  HTML2PDF-WebKit use immutable subjects; the rest are legacy. help-menu got
+  the release.py asset-name fix. Both HTML2PDF repositories ship
+  `HTML2PDF.4DX`; policy entries are per repository, so they do not clash.
+  Policy plan digest `a20f1308…737e7`, resulting policy `876588a7…`.
