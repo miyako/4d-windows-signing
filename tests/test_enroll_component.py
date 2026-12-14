@@ -140,3 +140,146 @@ jobs:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CliBuiltEnrollmentTest(unittest.TestCase):
+    """Policy-only enrollment for repositories that build their own CLI."""
+
+    INFO = {
+        "repository": "miyako/Example",
+        "repository_id": "1447575121",
+        "owner_id": "1725068",
+    }
+    SHA = "a" * 40
+
+    def stubs(self, publish_text=None, template=None):
+        import base64
+        from unittest import mock
+
+        signing_text = (
+            "name: Windows signing canary\n"
+            f"  uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{ec.enroll.PIN}\n"
+        )
+        publish = publish_text if publish_text is not None else (
+            "name: Publish\n"
+            f"      uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{ec.enroll.PIN}\n"
+        )
+        template = template if template is not None else {
+            "repository": "Example", "initialized": True, "cli": "example-cli",
+        }
+        blobs = [
+            {"type": "blob", "path": ec.SIGNING_WORKFLOW},
+            {"type": "blob", "path": ec.PUBLISH_WORKFLOW},
+            {"type": "blob", "path": "template.json"},
+            {"type": "blob", "path": "cli/main.cpp"},
+        ]
+
+        def fake_gh(path, method="GET", body=None):
+            if path.endswith("/branches/main"):
+                return {"commit": {"sha": self.SHA}}
+            if "/contents/" in path:
+                target = path.split("/contents/", 1)[1].split("?ref=", 1)[0]
+                if target == ec.SIGNING_WORKFLOW:
+                    text = signing_text
+                elif target == ec.PUBLISH_WORKFLOW:
+                    text = publish
+                elif target == "template.json":
+                    text = json.dumps(template)
+                else:
+                    self.fail(f"unexpected contents path {path}")
+                return {"content": base64.b64encode(text.encode()).decode(), "encoding": "base64"}
+            self.fail(f"unexpected api path {path}")
+
+        fake_tree = mock.patch.object(
+            ec.enroll, "get_tree",
+            lambda repository, sha: {"tree": blobs},
+        )
+        return mock.patch.object(ec.enroll, "gh", fake_gh), fake_tree
+
+    def entry(self):
+        return ec.cli_component_plan("miyako/Example", dict(self.INFO))["entry"]
+
+    def test_plan_builds_a_valid_policy_entry(self):
+        gh_patch, tree_patch = self.stubs()
+        with gh_patch, tree_patch:
+            plan = ec.cli_component_plan("miyako/Example", dict(self.INFO))
+        self.assertEqual(plan["mode"], "cli-built")
+        self.assertEqual(plan["files"], ["example-cli.exe"])
+        self.assertEqual(
+            service.policy_repository({"repositories": [plan["entry"]]}, "miyako/Example"),
+            plan["entry"],
+        )
+        self.assertEqual(
+            plan["entry"]["caller_workflow_ref"],
+            "miyako/Example/.github/workflows/windows-signing.yml@refs/heads/main",
+        )
+        self.assertEqual(
+            plan["entry"]["additional_caller_workflow_refs"],
+            ["miyako/Example/.github/workflows/publish.yml@refs/heads/main"],
+        )
+        self.assertEqual(len(service.entry_subjects(plan["entry"])), 2)
+
+    def test_unpinned_caller_is_rejected(self):
+        gh_patch, tree_patch = self.stubs(publish_text="name: Publish\n")
+        with gh_patch, tree_patch:
+            with self.assertRaises(service.SigningError):
+                self.entry()
+
+    def test_missing_pin_in_canary_is_rejected(self):
+        import base64
+        from unittest import mock
+        gh_patch, tree_patch = self.stubs()
+        tree = mock.patch.object(ec.enroll, "get_tree", lambda r, s: {"tree": [
+            {"type": "blob", "path": ec.SIGNING_WORKFLOW},
+            {"type": "blob", "path": ec.PUBLISH_WORKFLOW},
+            {"type": "blob", "path": "template.json"},
+        ]})
+        original_gh = gh_patch.new
+
+        def missing_canary(path, method="GET", body=None):
+            if "/contents/" in path and ec.SIGNING_WORKFLOW in path:
+                return {"content": base64.b64encode(b"name: x\n").decode(),
+                        "encoding": "base64"}
+            return original_gh(path, method, body)
+
+        gh = mock.patch.object(ec.enroll, "gh", missing_canary)
+        with gh, tree:
+            with self.assertRaises(service.SigningError):
+                self.entry()
+
+    def test_uninitialized_or_mismatched_template_is_rejected(self):
+        for bad in (
+            {"repository": "Other", "initialized": True, "cli": "example-cli"},
+            {"repository": "Example", "initialized": False, "cli": "example-cli"},
+            {"repository": "Example", "initialized": True, "cli": "Example CLI"},
+        ):
+            gh_patch, tree_patch = self.stubs(template=bad)
+            with gh_patch, tree_patch:
+                with self.assertRaises(service.SigningError):
+                    self.entry()
+
+    def test_policy_plan_prefers_the_cli_built_path(self):
+        from unittest import mock
+        plan = {
+            "repository": "miyako/Example",
+            "mode": "cli-built",
+            "entry": {"repository": "miyako/Example", "files": ["example-cli.exe"],
+                      "oidc_subjects": ["repo:miyako/Example:ref:refs/heads/main"]},
+            "files": ["example-cli.exe"],
+        }
+        with mock.patch.object(ec, "repository_info", lambda repo: dict(self.INFO)), \
+                mock.patch.object(ec, "cli_built_callers_present", lambda repo: True), \
+                mock.patch.object(ec, "cli_component_plan", lambda repo, info: plan), \
+                mock.patch.object(ec, "component_files",
+                                  lambda repo, work: self.fail("must not inspect releases")):
+            result = ec.policy_plan("Example")
+        self.assertEqual(result["mode"], "cli-built")
+        self.assertNotIn("mappings", result)
+
+    def test_caller_stage_rejects_cli_built_repository(self):
+        from unittest import mock
+        with mock.patch.object(ec, "repository_info", lambda repo: dict(self.INFO)), \
+                mock.patch.object(ec, "cli_built_callers_present", lambda repo: True):
+            with self.assertRaises(service.SigningError) as caught:
+                ec.caller("Example", False)
+        self.assertIn("policy stage", str(caught.exception))
