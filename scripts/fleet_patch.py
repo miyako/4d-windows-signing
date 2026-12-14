@@ -18,8 +18,10 @@ Changes made:
   * a `sign-windows` job calls the pinned central reusable workflow;
   * a cheap ubuntu `verify-signed-windows` job binds the signed artifact's
     evidence to this run and the uploaded digest;
-  * build-macos waits for both, downloads only `signed/<name>.4DX` into
-    `winbuild/` (so the existing merge step is unchanged) and rechecks its hash.
+  * build-macos waits for both, downloads the signed artifact to the runner's
+    temp folder (outside the checkout, whose final publish check may refuse
+    untracked files), copies only `signed/<name>.4DX` into `winbuild/` (so the
+    existing merge step is unchanged) and rechecks its hash.
 
 Usage:
   fleet_patch.py check   RELEASE_YML            # print the policy file name
@@ -253,7 +255,7 @@ def patch(text: str, canary: bool | None = None) -> tuple[str, dict]:
             f"        uses: {DOWNLOAD}\n"
             "        with:\n"
             "          artifact-ids: ${{ needs.sign-windows.outputs.signed-artifact-id }}\n"
-            "          path: signed-windows\n"
+            "          path: ${{ runner.temp }}/signed-windows\n"
             "          merge-multiple: true\n"
             "\n"
             "      - name: stage verified signed windows binary\n"
@@ -263,7 +265,7 @@ def patch(text: str, canary: bool | None = None) -> tuple[str, dict]:
             "        run: |\n"
             "          set -euo pipefail\n"
             "          mkdir -p winbuild\n"
-            "          cp \"signed-windows/signed/$SIGNED_FILE\" \"winbuild/$SIGNED_FILE\"\n"
+            "          cp \"$RUNNER_TEMP/signed-windows/signed/$SIGNED_FILE\" \"winbuild/$SIGNED_FILE\"\n"
             "          echo \"$SIGNED_SHA256  winbuild/$SIGNED_FILE\" | shasum -a 256 -c -\n"
         ),
         m, count=1, flags=re.M,

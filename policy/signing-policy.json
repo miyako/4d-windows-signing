@@ -2216,6 +2216,61 @@
       "files": [
         "webp-convert.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-ecl",
+      "repository_id": "428599419",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-ecl/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-ecl:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ECL.4DX",
+        "ecl.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pacparser",
+      "repository_id": "116802983",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pacparser/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pacparser:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "PAC.4DX",
+        "pacparser.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-pdfium",
+      "repository_id": "1003272391",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-pdfium/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-pdfium:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdfium.4DX",
+        "pdfium.dll"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-RTF2TEXT",
+      "repository_id": "92831680",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-RTF2TEXT/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-RTF2TEXT:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "RTF2TEXT.4DX",
+        "cnstbl.dll",
+        "mbctbl.dll",
+        "rtfconv.dll",
+        "sbctbl.dll"
+      ]
     }
   ]
 }
