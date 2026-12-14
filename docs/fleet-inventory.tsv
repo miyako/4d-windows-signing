@@ -218,87 +218,87 @@ miyako/4d-plugin-phonon	1452279196	main	public	2026-11-10	NA-no-windows-release	
 miyako/4d-plugin-photos-v1	45286567	master	public	2018-05-14	X-archived			n/a			
 miyako/4d-plugin-photos-v2	58209617	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-picture-taker	94529443	master	public	2026-11-18	NA-no-windows-release			n/a			
-miyako/4d-plugin-picture-to-ico	59829646	main	public	2026-11-10	T1-single-4dx	preflight	PICTURE TO ICO.4DX	enrolling	repo:miyako/4d-plugin-picture-to-ico:ref:refs/heads/main	https://github.com/miyako/4d-plugin-picture-to-ico/actions/runs/49212247619	batch 5: patched 7fa8ecb; policy in PR
-miyako/4d-plugin-ping	29996172	main	public	2026-11-10	T1-single-4dx	preflight	Ping.4DX	enrolling	repo:miyako/4d-plugin-ping:ref:refs/heads/main	https://github.com/miyako/4d-plugin-ping/actions/runs/49212251092	batch 5: patched 986194a; policy in PR
-miyako/4d-plugin-play-sound	21462437	main	public	2026-11-18	T1-single-4dx	tag-input	Sound.4DX	enrolling	repo:miyako/4d-plugin-play-sound:ref:refs/heads/main	https://github.com/miyako/4d-plugin-play-sound/actions/runs/49212253935	batch 5: patched 060e321; policy in PR
+miyako/4d-plugin-picture-to-ico	59829646	main	public	2026-11-10	T1-single-4dx	preflight	PICTURE TO ICO.4DX	enrolled	repo:miyako/4d-plugin-picture-to-ico:ref:refs/heads/main	https://github.com/miyako/4d-plugin-picture-to-ico/actions/runs/49212247619	batch 5: patched 7fa8ecb; policy merged (#22)
+miyako/4d-plugin-ping	29996172	main	public	2026-11-10	T1-single-4dx	preflight	Ping.4DX	enrolled	repo:miyako/4d-plugin-ping:ref:refs/heads/main	https://github.com/miyako/4d-plugin-ping/actions/runs/49212251092	batch 5: patched 986194a; policy merged (#22)
+miyako/4d-plugin-play-sound	21462437	main	public	2026-11-18	T1-single-4dx	tag-input	Sound.4DX	enrolled	repo:miyako/4d-plugin-play-sound:ref:refs/heads/main	https://github.com/miyako/4d-plugin-play-sound/actions/runs/49212253935	batch 5: patched 060e321; policy merged (#22)
 miyako/4d-plugin-pngcrush	58014058	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
-miyako/4d-plugin-podofo	320919728	main	public	2026-10-02	T1-single-4dx	tag-input	podofo.4DX	enrolling	repo:miyako/4d-plugin-podofo:ref:refs/heads/main	https://github.com/miyako/4d-plugin-podofo/actions/runs/49212256877	batch 5: patched b3c6abb; policy in PR
+miyako/4d-plugin-podofo	320919728	main	public	2026-10-02	T1-single-4dx	tag-input	podofo.4DX	enrolled	repo:miyako/4d-plugin-podofo:ref:refs/heads/main	https://github.com/miyako/4d-plugin-podofo/actions/runs/49212256877	batch 5: patched b3c6abb; policy merged (#22)
 miyako/4d-plugin-poppler	354239509	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-poppler-v2	1002923308	main	private	2025-06-16	P-private			review			
 miyako/4d-plugin-portaudio	1001534656	main	private	2025-06-13	P-private			review			
 miyako/4d-plugin-potrace	69175004	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-potrace-v2	193454401	main	public	2026-11-10	T1-single-4dx	preflight	Potrace.4DX	enrolling	repo:miyako/4d-plugin-potrace-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-potrace-v2/actions/runs/49212259758	batch 5: patched 9993686; policy in PR
+miyako/4d-plugin-potrace-v2	193454401	main	public	2026-11-10	T1-single-4dx	preflight	Potrace.4DX	enrolled	repo:miyako/4d-plugin-potrace-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-potrace-v2/actions/runs/49212259758	batch 5: patched 9993686; policy merged (#22)
 miyako/4d-plugin-prevent-app-nap	158193030	master	public	2026-11-18	NA-no-windows-release			n/a			
 miyako/4d-plugin-preview-document-converter	106181506	master	public	2026-11-20	NA-no-windows-release			n/a			
-miyako/4d-plugin-PRNG	89552827	main	public	2026-11-10	T1-single-4dx	dispatch	PRNG.4DX	enrolling	repo:miyako/4d-plugin-PRNG:ref:refs/heads/main	https://github.com/miyako/4d-plugin-PRNG/actions/runs/49212262849	batch 5: patched 505d30a; policy in PR
-miyako/4d-plugin-process	63746352	main	public	2026-11-10	T1-single-4dx	preflight	Process.4DX	enrolling	repo:miyako/4d-plugin-process:ref:refs/heads/main	https://github.com/miyako/4d-plugin-process/actions/runs/49212265711	batch 5: patched 49a63f1; policy in PR
+miyako/4d-plugin-PRNG	89552827	main	public	2026-11-10	T1-single-4dx	dispatch	PRNG.4DX	enrolled	repo:miyako/4d-plugin-PRNG:ref:refs/heads/main	https://github.com/miyako/4d-plugin-PRNG/actions/runs/49212262849	batch 5: patched 505d30a; policy merged (#22)
+miyako/4d-plugin-process	63746352	main	public	2026-11-10	T1-single-4dx	preflight	Process.4DX	enrolled	repo:miyako/4d-plugin-process:ref:refs/heads/main	https://github.com/miyako/4d-plugin-process/actions/runs/49212265711	batch 5: patched 49a63f1; policy merged (#22)
 miyako/4d-plugin-process-information	14128156	master	public	2018-11-19	X-archived			n/a			
-miyako/4d-plugin-proxy	116814976	main	public	2026-11-10	T1-single-4dx	preflight	PROXY.4DX	enrolling	repo:miyako/4d-plugin-proxy:ref:refs/heads/main	https://github.com/miyako/4d-plugin-proxy/actions/runs/49212269127	batch 5: patched ca8f007; policy in PR
-miyako/4d-plugin-pslib	199519581	main	public	2026-11-02	T1-single-4dx	tag-input	pslib.4DX	enrolling	repo:miyako/4d-plugin-pslib:ref:refs/heads/main	https://github.com/miyako/4d-plugin-pslib/actions/runs/49212272558	batch 5: patched a28916d; policy in PR
+miyako/4d-plugin-proxy	116814976	main	public	2026-11-10	T1-single-4dx	preflight	PROXY.4DX	enrolled	repo:miyako/4d-plugin-proxy:ref:refs/heads/main	https://github.com/miyako/4d-plugin-proxy/actions/runs/49212269127	batch 5: patched ca8f007; policy merged (#22)
+miyako/4d-plugin-pslib	199519581	main	public	2026-11-02	T1-single-4dx	tag-input	pslib.4DX	enrolled	repo:miyako/4d-plugin-pslib:ref:refs/heads/main	https://github.com/miyako/4d-plugin-pslib/actions/runs/49212272558	batch 5: patched a28916d; policy merged (#22)
 miyako/4d-plugin-purge	26556209	master	public	2026-12-05	NA-no-windows-release			n/a			
-miyako/4d-plugin-python	429041390	main	public	2026-11-12	T1-single-4dx	tag-input	python.4DX	enrolling	repo:miyako/4d-plugin-python:ref:refs/heads/main	https://github.com/miyako/4d-plugin-python/actions/runs/49212275785	batch 5: patched 555d885; policy in PR
+miyako/4d-plugin-python	429041390	main	public	2026-11-12	T1-single-4dx	tag-input	python.4DX	enrolled	repo:miyako/4d-plugin-python:ref:refs/heads/main	https://github.com/miyako/4d-plugin-python/actions/runs/49212275785	batch 5: patched 555d885; policy merged (#22)
 miyako/4d-plugin-ql	106082052	master	public	2023-08-06	X-archived			n/a			
 miyako/4d-plugin-ql-light	225096669	master	public	2021-03-25	X-archived			n/a			
 miyako/4d-plugin-ql-v2	328554125	main	public	2026-11-12	NA-no-windows-release			n/a			
 miyako/4d-plugin-qrencode	30129123	master	public	2020-04-05	X-archived			n/a			
-miyako/4d-plugin-qrencode-v2	214449997	main	public	2026-10-02	T1-single-4dx	tag-input	qrencode.4DX	enrolling	repo:miyako/4d-plugin-qrencode-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-qrencode-v2/actions/runs/49212278790	batch 5: patched b914609; policy in PR
+miyako/4d-plugin-qrencode-v2	214449997	main	public	2026-10-02	T1-single-4dx	tag-input	qrencode.4DX	enrolled	repo:miyako/4d-plugin-qrencode-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-qrencode-v2/actions/runs/49212278790	batch 5: patched b914609; policy merged (#22)
 miyako/4d-plugin-quick-look	24712778	master	public	2023-08-06	X-archived			n/a			
-miyako/4d-plugin-random	256091771	main	public	2026-11-10	T1-single-4dx	dispatch	random.4DX	enrolling	repo:miyako/4d-plugin-random:ref:refs/heads/main	https://github.com/miyako/4d-plugin-random/actions/runs/49212281846	batch 5: patched fb8df50; policy in PR
-miyako/4d-plugin-raw-keydown	67436682	main	public	2026-11-10	T1-single-4dx	preflight	Keyboard Events.4DX	enrolling	repo:miyako/4d-plugin-raw-keydown:ref:refs/heads/main	https://github.com/miyako/4d-plugin-raw-keydown/actions/runs/49212285103	batch 5: patched 32c8019; policy in PR
-miyako/4d-plugin-raw-picture-data	241809287	main	public	2026-11-10	T1-single-4dx	dispatch	_o_PICTURE.4DX	enrolling	repo:miyako/4d-plugin-raw-picture-data:ref:refs/heads/main	https://github.com/miyako/4d-plugin-raw-picture-data/actions/runs/49212288754	batch 5: patched 8f6f389; policy in PR
-miyako/4d-plugin-rdkafka	111343769	main	public	2026-11-19	T1-single-4dx	tag-input	RDKAFKA.4DX	enrolling	repo:miyako/4d-plugin-rdkafka:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rdkafka/actions/runs/49212291804	batch 5: patched c37090e; policy in PR
+miyako/4d-plugin-random	256091771	main	public	2026-11-10	T1-single-4dx	dispatch	random.4DX	enrolled	repo:miyako/4d-plugin-random:ref:refs/heads/main	https://github.com/miyako/4d-plugin-random/actions/runs/49212281846	batch 5: patched fb8df50; policy merged (#22)
+miyako/4d-plugin-raw-keydown	67436682	main	public	2026-11-10	T1-single-4dx	preflight	Keyboard Events.4DX	enrolled	repo:miyako/4d-plugin-raw-keydown:ref:refs/heads/main	https://github.com/miyako/4d-plugin-raw-keydown/actions/runs/49212285103	batch 5: patched 32c8019; policy merged (#22)
+miyako/4d-plugin-raw-picture-data	241809287	main	public	2026-11-10	T1-single-4dx	dispatch	_o_PICTURE.4DX	enrolled	repo:miyako/4d-plugin-raw-picture-data:ref:refs/heads/main	https://github.com/miyako/4d-plugin-raw-picture-data/actions/runs/49212288754	batch 5: patched 8f6f389; policy merged (#22)
+miyako/4d-plugin-rdkafka	111343769	main	public	2026-11-19	T1-single-4dx	tag-input	RDKAFKA.4DX	enrolled	repo:miyako/4d-plugin-rdkafka:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rdkafka/actions/runs/49212291804	batch 5: patched c37090e; policy merged (#22)
 miyako/4d-plugin-redis	1453921447	main	public	2026-11-11	NA-no-windows-release			n/a			
 miyako/4d-plugin-registry-tool	27786583	master	public	2016-01-30	X-archived			n/a			
-miyako/4d-plugin-rename	101598677	main	public	2026-11-10	T1-single-4dx	preflight	RENAME.4DX	enrolling	repo:miyako/4d-plugin-rename:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rename/actions/runs/49212295073	batch 5: patched a2ad96e; policy in PR
+miyako/4d-plugin-rename	101598677	main	public	2026-11-10	T1-single-4dx	preflight	RENAME.4DX	enrolled	repo:miyako/4d-plugin-rename:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rename/actions/runs/49212295073	batch 5: patched a2ad96e; policy merged (#22)
 miyako/4d-plugin-role-handlers	43157688	master	public	2026-11-19	NA-no-windows-release			n/a			
-miyako/4d-plugin-rotate-image	525990770	main	public	2026-10-02	T1-single-4dx	tag-input	Rotate Image.4DX	enrolling	repo:miyako/4d-plugin-rotate-image:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rotate-image/actions/runs/49212298646	batch 5: patched e68db8c; policy in PR
+miyako/4d-plugin-rotate-image	525990770	main	public	2026-10-02	T1-single-4dx	tag-input	Rotate Image.4DX	enrolled	repo:miyako/4d-plugin-rotate-image:ref:refs/heads/main	https://github.com/miyako/4d-plugin-rotate-image/actions/runs/49212298646	batch 5: patched e68db8c; policy merged (#22)
 miyako/4d-plugin-RTF2TEXT	92831680	main	public	2026-11-10	T2-multi-or-dir			review			upload: winbin/
 miyako/4d-plugin-running-application	11805347	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-sane	102819166	master	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-scaffolding	195597409	master	public	2026-06-18	X-archived			n/a			
-miyako/4d-plugin-scard	130296865	main	public	2026-12-05	T1-single-4dx	tag-input	SCARD.4DX	enrolling	repo:miyako/4d-plugin-scard:ref:refs/heads/main	https://github.com/miyako/4d-plugin-scard/actions/runs/49212301686	batch 5: patched 66a917b; policy in PR
+miyako/4d-plugin-scard	130296865	main	public	2026-12-05	T1-single-4dx	tag-input	SCARD.4DX	enrolled	repo:miyako/4d-plugin-scard:ref:refs/heads/main	https://github.com/miyako/4d-plugin-scard/actions/runs/49212301686	batch 5: patched 66a917b; policy merged (#22)
 miyako/4d-plugin-scard-hpki	512489804	main	private	2022-07-12	P-private			review			
 miyako/4d-plugin-scard-v0	692946139	main	public	2023-10-18	X-archived			n/a			
 miyako/4d-plugin-scard-v2	270760614	master	public	2022-11-22	X-archived			n/a			
 miyako/4d-plugin-scard-v3	424476509	main	public	2022-11-25	X-archived			n/a			
 miyako/4d-plugin-scard-v4	781836475	main	private	2024-04-12	P-private			review			
-miyako/4d-plugin-screen-capture	15181006	main	public	2026-12-05	T1-single-4dx	preflight	screen-capture.4DX	enrolling	repo:miyako/4d-plugin-screen-capture:ref:refs/heads/main	https://github.com/miyako/4d-plugin-screen-capture/actions/runs/49212304926	batch 5: patched 8320f5f; policy in PR
-miyako/4d-plugin-script	138057237	main	public	2026-11-10	T1-single-4dx	preflight	Script.4DX	enrolling	repo:miyako/4d-plugin-script:ref:refs/heads/main	https://github.com/miyako/4d-plugin-script/actions/runs/49212308487	batch 5: patched 6fc2d2b; policy in PR
+miyako/4d-plugin-screen-capture	15181006	main	public	2026-12-05	T1-single-4dx	preflight	screen-capture.4DX	enrolled	repo:miyako/4d-plugin-screen-capture:ref:refs/heads/main	https://github.com/miyako/4d-plugin-screen-capture/actions/runs/49212304926	batch 5: patched 8320f5f; policy merged (#22)
+miyako/4d-plugin-script	138057237	main	public	2026-11-10	T1-single-4dx	preflight	Script.4DX	enrolled	repo:miyako/4d-plugin-script:ref:refs/heads/main	https://github.com/miyako/4d-plugin-script/actions/runs/49212308487	batch 5: patched 6fc2d2b; policy merged (#22)
 miyako/4d-plugin-serial	110203775	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-session-lock	1445115467	main	public	2026-11-04	NA-no-windows-release			n/a			
-miyako/4d-plugin-set-application-icon	17244397	main	public	2026-11-10	T1-single-4dx	preflight	Set Application Icon.4DX	todo			
-miyako/4d-plugin-sfml-audio	95501850	main	public	2026-11-09	T1-single-4dx	tag-input	SFML.4DX	todo			
+miyako/4d-plugin-set-application-icon	17244397	main	public	2026-11-10	T1-single-4dx	preflight	Set Application Icon.4DX	enrolling	repo:miyako/4d-plugin-set-application-icon:ref:refs/heads/main	https://github.com/miyako/4d-plugin-set-application-icon/actions/runs/49213697622	batch 6: patched 8dec025; policy in PR
+miyako/4d-plugin-sfml-audio	95501850	main	public	2026-11-09	T1-single-4dx	tag-input	SFML.4DX	enrolling	repo:miyako/4d-plugin-sfml-audio:ref:refs/heads/main	https://github.com/miyako/4d-plugin-sfml-audio/actions/runs/49213700860	batch 6: patched 95154f3; policy in PR
 miyako/4d-plugin-shell-execute	41162894	master	public	2021-10-28	X-archived			n/a			
-miyako/4d-plugin-shell-execute-v2	421740843	main	public	2026-11-10	T1-single-4dx	preflight	Shell Execute.4DX	todo			
-miyako/4d-plugin-shlwapi-test-path-name	140236931	main	public	2026-11-10	T1-single-4dx	preflight	test-path-name.4DX	todo			
-miyako/4d-plugin-sign-pdf-versy	245978256	main	public	2026-11-12	T1-single-4dx	tag-input	VersyPDF.4DX	todo			
+miyako/4d-plugin-shell-execute-v2	421740843	main	public	2026-11-10	T1-single-4dx	preflight	Shell Execute.4DX	enrolling	repo:miyako/4d-plugin-shell-execute-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-shell-execute-v2/actions/runs/49213703717	batch 6: patched 874f224; policy in PR
+miyako/4d-plugin-shlwapi-test-path-name	140236931	main	public	2026-11-10	T1-single-4dx	preflight	test-path-name.4DX	enrolling	repo:miyako/4d-plugin-shlwapi-test-path-name:ref:refs/heads/main	https://github.com/miyako/4d-plugin-shlwapi-test-path-name/actions/runs/49213706446	batch 6: patched 1dbe881; policy in PR
+miyako/4d-plugin-sign-pdf-versy	245978256	main	public	2026-11-12	T1-single-4dx	tag-input	VersyPDF.4DX	enrolling	repo:miyako/4d-plugin-sign-pdf-versy:ref:refs/heads/main	https://github.com/miyako/4d-plugin-sign-pdf-versy/actions/runs/49213709290	batch 6: patched 0ec7f90; policy in PR
 miyako/4d-plugin-simple-oracle-client	846316886	main	private	2024-08-23	P-private			review			
-miyako/4d-plugin-simple-postgres-client	242996563	main	public	2026-11-12	T1-single-4dx	tag-input	Simple PostgreSQL Client.4DX	todo			
+miyako/4d-plugin-simple-postgres-client	242996563	main	public	2026-11-12	T1-single-4dx	tag-input	Simple PostgreSQL Client.4DX	enrolling	repo:miyako/4d-plugin-simple-postgres-client:ref:refs/heads/main	https://github.com/miyako/4d-plugin-simple-postgres-client/actions/runs/49213712556	batch 6: patched 0ebd5ff; policy in PR
 miyako/4d-plugin-simple-postgres-client-v0	69259828	master	public	2024-08-23	X-archived			n/a			
-miyako/4d-plugin-simple-sqlite-client	244557490	main	public	2026-12-05	T1-single-4dx	tag-input	Simple SQLite Client.4DX	todo			
+miyako/4d-plugin-simple-sqlite-client	244557490	main	public	2026-12-05	T1-single-4dx	tag-input	Simple SQLite Client.4DX	enrolling	repo:miyako/4d-plugin-simple-sqlite-client:ref:refs/heads/main	https://github.com/miyako/4d-plugin-simple-sqlite-client/actions/runs/49213715650	batch 6: patched 6383895; policy in PR
 miyako/4d-plugin-skypekit	7259182	master	public	2016-01-30	X-archived			n/a			
 miyako/4d-plugin-sleep-notification	50561103	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-snowball	49691251	master	public	2018-06-19	X-archived			n/a			
-miyako/4d-plugin-soci	986624011	main	public	2026-11-12	T1-single-4dx	tag-input	SOCI.4DX	todo			
-miyako/4d-plugin-sodium	1402771874	main	public	2026-11-10	T1-single-4dx	dispatch	sodium.4DX	todo			
+miyako/4d-plugin-soci	986624011	main	public	2026-11-12	T1-single-4dx	tag-input	SOCI.4DX	enrolling	repo:miyako/4d-plugin-soci:ref:refs/heads/main	https://github.com/miyako/4d-plugin-soci/actions/runs/49213718542	batch 6: patched 156e164; policy in PR
+miyako/4d-plugin-sodium	1402771874	main	public	2026-11-10	T1-single-4dx	dispatch	sodium.4DX	enrolling	repo:miyako@1725068/4d-plugin-sodium@1402771874:ref:refs/heads/main	https://github.com/miyako/4d-plugin-sodium/actions/runs/49213721310	batch 6: patched e326ac5; policy in PR
 miyako/4d-plugin-source-highlight	11860134	master	public	2026-07-31	T3-no-release-workflow			review			workflows: none
 miyako/4d-plugin-speech-synthesizer	26372470	master	public	2026-11-12	T3-no-release-workflow			review			workflows: ownership-regressions.yml
-miyako/4d-plugin-split-pictures	42614550	main	public	2026-11-10	T1-single-4dx	preflight	Split Pictures.4DX	todo			
+miyako/4d-plugin-split-pictures	42614550	main	public	2026-11-10	T1-single-4dx	preflight	Split Pictures.4DX	enrolling	repo:miyako/4d-plugin-split-pictures:ref:refs/heads/main	https://github.com/miyako/4d-plugin-split-pictures/actions/runs/49213724338	batch 6: patched 98aa7aa; policy in PR
 miyako/4d-plugin-splitter	1446790900	main	public	2026-11-10	T3-no-release-workflow			review			workflows: build.yml,bump-version.yml,native.yml,sign-macos.yml
-miyako/4d-plugin-SQL	1020626799	main	public	2026-10-02	T1-single-4dx	tag-input	SQL.4DX	todo			
-miyako/4d-plugin-stomp	91950497	main	public	2026-11-10	T1-single-4dx	preflight	STOMP.4DX	todo			
-miyako/4d-plugin-strophe	224556731	main	public	2026-10-02	T1-single-4dx	tag-input	strophe.4DX	todo			
-miyako/4d-plugin-structure-access	21109461	main	public	2026-11-11	T1-single-4dx	preflight	Structure Access.4DX	todo			
-miyako/4d-plugin-svg-converter	12097371	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter.4DX	todo			25 committed Windows64 DLL(s) not in release upload
-miyako/4d-plugin-svg-converter-light	14648617	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter Light.4DX	todo			9 committed Windows64 DLL(s) not in release upload
+miyako/4d-plugin-SQL	1020626799	main	public	2026-10-02	T1-single-4dx	tag-input	SQL.4DX	enrolling	repo:miyako/4d-plugin-SQL:ref:refs/heads/main	https://github.com/miyako/4d-plugin-SQL/actions/runs/49213727172	batch 6: patched 943fd2e; policy in PR
+miyako/4d-plugin-stomp	91950497	main	public	2026-11-10	T1-single-4dx	preflight	STOMP.4DX	enrolling	repo:miyako/4d-plugin-stomp:ref:refs/heads/main	https://github.com/miyako/4d-plugin-stomp/actions/runs/49213730098	batch 6: patched 5c71359; policy in PR
+miyako/4d-plugin-strophe	224556731	main	public	2026-10-02	T1-single-4dx	tag-input	strophe.4DX	enrolling	repo:miyako/4d-plugin-strophe:ref:refs/heads/main	https://github.com/miyako/4d-plugin-strophe/actions/runs/49213732975	batch 6: patched 969ccee; policy in PR
+miyako/4d-plugin-structure-access	21109461	main	public	2026-11-11	T1-single-4dx	preflight	Structure Access.4DX	enrolling	repo:miyako/4d-plugin-structure-access:ref:refs/heads/main	https://github.com/miyako/4d-plugin-structure-access/actions/runs/49213736028	batch 6: patched 33f21d8; policy in PR
+miyako/4d-plugin-svg-converter	12097371	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter.4DX	enrolling	repo:miyako/4d-plugin-svg-converter:ref:refs/heads/main	https://github.com/miyako/4d-plugin-svg-converter/actions/runs/49213738722	batch 6: patched f637be0; policy in PR
+miyako/4d-plugin-svg-converter-light	14648617	main	public	2026-11-12	T1-single-4dx	tag-input	SVG Converter Light.4DX	enrolling	repo:miyako/4d-plugin-svg-converter-light:ref:refs/heads/main	https://github.com/miyako/4d-plugin-svg-converter-light/actions/runs/49213741923	batch 6: patched 02afede; policy in PR
 miyako/4d-plugin-system-beep	468181061	main	public	2026-11-10	T1-single-4dx	preflight	System Beep.4DX	todo			hand-fix: tests: native steps compared with a verified baseline by index
-miyako/4d-plugin-system-notification	56371908	main	public	2026-11-12	T1-single-4dx	tag-input	System Notification.4DX	todo			
-miyako/4d-plugin-system-volume	38758425	main	public	2026-11-10	T1-single-4dx	preflight	system-volume.4DX	todo			
+miyako/4d-plugin-system-notification	56371908	main	public	2026-11-12	T1-single-4dx	tag-input	System Notification.4DX	enrolling	repo:miyako/4d-plugin-system-notification:ref:refs/heads/main	https://github.com/miyako/4d-plugin-system-notification/actions/runs/49213745024	batch 6: patched 1e995a7; policy in PR
+miyako/4d-plugin-system-volume	38758425	main	public	2026-11-10	T1-single-4dx	preflight	system-volume.4DX	enrolling	repo:miyako/4d-plugin-system-volume:ref:refs/heads/main	https://github.com/miyako/4d-plugin-system-volume/actions/runs/49213747770	batch 6: patched dff39dc; policy in PR
 miyako/4d-plugin-tab-ui	194952408	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-template	1332500798	main	public	2026-12-12	T3-no-release-workflow			review			workflows: canonical-checks.yml
 miyako/4d-plugin-tesseract	7289997	master	public	2018-09-03	X-archived			n/a			
-miyako/4d-plugin-tesseract-v2	172420515	main	public	2026-11-12	T1-single-4dx	tag-input	Tesseract.4DX	todo			
-miyako/4d-plugin-text-convert	30784956	main	public	2026-10-02	T1-single-4dx	tag-input	Text Convert.4DX	todo			
+miyako/4d-plugin-tesseract-v2	172420515	main	public	2026-11-12	T1-single-4dx	tag-input	Tesseract.4DX	enrolling	repo:miyako/4d-plugin-tesseract-v2:ref:refs/heads/main	https://github.com/miyako/4d-plugin-tesseract-v2/actions/runs/49213750872	batch 6: patched d93f336; policy in PR
+miyako/4d-plugin-text-convert	30784956	main	public	2026-10-02	T1-single-4dx	tag-input	Text Convert.4DX	enrolling	repo:miyako/4d-plugin-text-convert:ref:refs/heads/main	https://github.com/miyako/4d-plugin-text-convert/actions/runs/49213753849	batch 6: patched 2c41100; policy in PR
 miyako/4d-plugin-text-input-context	194054162	master	public	2026-11-10	NA-no-windows-release			n/a			
 miyako/4d-plugin-text-input-service	34362518	master	public	2023-08-07	X-archived			n/a			
 miyako/4d-plugin-text-input-service-v2	675448536	main	public	2026-11-10	NA-no-windows-release			n/a			

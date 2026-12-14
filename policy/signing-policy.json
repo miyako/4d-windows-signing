@@ -1310,6 +1310,246 @@
       "files": [
         "Script.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-set-application-icon",
+      "repository_id": "17244397",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-set-application-icon/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-set-application-icon:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Set Application Icon.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-sfml-audio",
+      "repository_id": "95501850",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-sfml-audio/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-sfml-audio:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SFML.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-shell-execute-v2",
+      "repository_id": "421740843",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-shell-execute-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-shell-execute-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Shell Execute.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-shlwapi-test-path-name",
+      "repository_id": "140236931",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-shlwapi-test-path-name/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-shlwapi-test-path-name:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "test-path-name.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-sign-pdf-versy",
+      "repository_id": "245978256",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-sign-pdf-versy/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-sign-pdf-versy:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "VersyPDF.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-simple-postgres-client",
+      "repository_id": "242996563",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-simple-postgres-client/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-simple-postgres-client:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Simple PostgreSQL Client.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-simple-sqlite-client",
+      "repository_id": "244557490",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-simple-sqlite-client/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-simple-sqlite-client:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Simple SQLite Client.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-soci",
+      "repository_id": "986624011",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-soci/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-soci:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SOCI.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-sodium",
+      "repository_id": "1402771874",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-sodium/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-sodium@1402771874:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "sodium.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-split-pictures",
+      "repository_id": "42614550",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-split-pictures/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-split-pictures:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Split Pictures.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-SQL",
+      "repository_id": "1020626799",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-SQL/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-SQL:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SQL.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-stomp",
+      "repository_id": "91950497",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-stomp/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-stomp:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "STOMP.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-strophe",
+      "repository_id": "224556731",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-strophe/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-strophe:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "strophe.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-structure-access",
+      "repository_id": "21109461",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-structure-access/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-structure-access:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Structure Access.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-svg-converter",
+      "repository_id": "12097371",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-svg-converter/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-svg-converter:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SVG Converter.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-svg-converter-light",
+      "repository_id": "14648617",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-svg-converter-light/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-svg-converter-light:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "SVG Converter Light.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-system-notification",
+      "repository_id": "56371908",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-system-notification/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-system-notification:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "System Notification.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-system-volume",
+      "repository_id": "38758425",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-system-volume/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-system-volume:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "system-volume.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-tesseract-v2",
+      "repository_id": "172420515",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-tesseract-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-tesseract-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Tesseract.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-text-convert",
+      "repository_id": "30784956",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-text-convert/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-text-convert:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Text Convert.4DX"
+      ]
     }
   ]
 }
