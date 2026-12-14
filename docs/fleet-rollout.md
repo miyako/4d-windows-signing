@@ -15,8 +15,9 @@ Last updated: 2026-12-14.
 | Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
 | Pilots | Done. OTP canary signed; HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
-| Batch 1 | 20 repositories (activate … direct-print) patched on main, probed, policy entries in PR #17 |
-| Next step | Merge PR #17 (owner), canary batch 1, then batch 2 |
+| Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
+| Batch 2 | 20 (discount … get-windows-version) patched, probed, policy entries in the batch 2 PR |
+| Next step | Merge the batch 2 PR (owner), then batch 3. No more canaries (D2) |
 
 ### Confirmation of the two reference repositories (2026-12-14)
 
@@ -136,11 +137,9 @@ Validation done on 2026-12-14:
   workflows with `branches: [master]` filters, which stop triggering after the
   rename until the filter says `main`. All 52 were fixed on 2026-12-14 by direct
   commits to `main` (`scripts/fix_ci_branch_filters.sh`).
-* **D2 – canaries.** Should every repository get a nonpublishing canary
-  (≈ 1 Windows build plus 2 short jobs), or only the pilots, with later
-  repositories validated by their next real release? The release is fail-closed:
-  if signing fails, nothing is published. Recommended: pilots plus the first
-  repository of each batch.
+* ~~**D2 – canaries.**~~ **Decided:** canary the pilots and once after each
+  tooling change (base64, batch 1). Otherwise each plugin's first real release
+  is its check, and it fails closed: if signing fails, nothing is published.
 * **D3 – committed third-party DLLs and T2 repositories.** Some T2 uploads
   include third-party DLLs (for example `4d-plugin-poppler`: 38 committed
   Windows64 DLLs, `pdfium`, `RTF2TEXT`). Should 4D's certificate sign
@@ -362,3 +361,14 @@ repositories do.
   20 probes passed with legacy subjects. Policy applied with `enroll.py`
   (plan digest `f1cff215…02142`, resulting policy `e5e46365…`) and added to
   PR #17. common-string-algorithm got the release.py asset-name fix.
+* 2026-12-14 – D2 decided: one canary per tooling change, not per batch. The
+  base64 canary
+  ([run 49206890958](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958))
+  confirmed that the automated path signs (`BASE64.4DX`, evidence check passed,
+  nothing published). From batch 2 on, each plugin's first real release is its
+  check, and it fails closed.
+* 2026-12-14 – Batch 2 (20 repositories, discount … get-windows-version).
+  All 20 prepared `ready`, were pushed after the canary passed, and were probed.
+  factur-x-PoDoFo and factur-x-QPDF use immutable subjects; the rest are
+  legacy. file-information and get-folder-size got the release.py asset-name
+  fix. Policy plan digest `3763bfdc…ec3c3`, resulting policy `f2053fd5…`.

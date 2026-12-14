@@ -386,6 +386,246 @@
       "files": [
         "Direct Print.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-discount",
+      "repository_id": "13718097",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-discount/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-discount:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Discount.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-doctotext",
+      "repository_id": "434208050",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-doctotext/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-doctotext:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "DocToText.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-document-properties",
+      "repository_id": "8439292",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-document-properties/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-document-properties:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Document Properties.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-dpi-util",
+      "repository_id": "51062645",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-dpi-util/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-dpi-util:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "DPIUtil.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-environment",
+      "repository_id": "274938903",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-environment/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-environment:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Environment.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-etpan",
+      "repository_id": "86798934",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-etpan/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-etpan:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "etpan.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-extract",
+      "repository_id": "1203392155",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-extract/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-extract:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Universal Document Parser.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-factur-x-PoDoFo",
+      "repository_id": "1358939452",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-factur-x-PoDoFo/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-factur-x-PoDoFo@1358939452:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "facturx.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-factur-x-QPDF",
+      "repository_id": "1358712008",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-factur-x-QPDF/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-factur-x-QPDF@1358712008:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "facturx.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-ffmpeg",
+      "repository_id": "209677325",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-ffmpeg/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-ffmpeg:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ffmpeg.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-file",
+      "repository_id": "76237153",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-file/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-file:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "File.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-file-information",
+      "repository_id": "31008434",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-file-information/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-file-information:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "File Information.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-folder-watch",
+      "repository_id": "37528644",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-folder-watch/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-folder-watch:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Folder Watch.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-free-xl",
+      "repository_id": "28574863",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-free-xl/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-free-xl:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "FreeXL.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-frontmost",
+      "repository_id": "90578927",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-frontmost/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-frontmost:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Frontmost.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-gd-v3",
+      "repository_id": "678282379",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-gd-v3/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-gd-v3:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "GD.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-dpi-v2",
+      "repository_id": "162548152",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-dpi-v2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-dpi-v2:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "DPI.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-folder-size",
+      "repository_id": "109220382",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-folder-size/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-folder-size:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Get Folder Size.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-text-input",
+      "repository_id": "93016506",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-text-input/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-text-input:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "GET TEXT INPUT.4DX"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-get-windows-version",
+      "repository_id": "41910348",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-get-windows-version/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako/4d-plugin-get-windows-version:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "get-windows-version.4DX"
+      ]
     }
   ]
 }
