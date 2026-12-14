@@ -111,6 +111,25 @@ def load_policy(path: Path) -> dict[str, Any]:
     for key in ("archive_bytes", "expanded_bytes", "file_count", "file_bytes"):
         if not isinstance(limits.get(key), int) or limits[key] < 1:
             fail(f"Signing policy limit {key!r} is invalid")
+    # A duplicated entry silently broadens or contradicts the allowlist and
+    # only surfaces later in directory qualification, so fail closed here.
+    seen_names: set[str] = set()
+    seen_ids: set[str] = set()
+    for entry in policy["repositories"]:
+        if not isinstance(entry, dict):
+            fail("Signing policy repository entries must be objects")
+        name = entry.get("repository")
+        if not isinstance(name, str) or not name:
+            fail("Signing policy repository entry name is invalid")
+        if name.casefold() in seen_names:
+            fail(f"Signing policy lists {name} more than once")
+        seen_names.add(name.casefold())
+        repository_id = entry.get("repository_id")
+        if not isinstance(repository_id, str) or not repository_id:
+            fail(f"{name}: signing policy repository_id is invalid")
+        if repository_id in seen_ids:
+            fail(f"Signing policy lists repository ID {repository_id} more than once")
+        seen_ids.add(repository_id)
     return policy
 
 
