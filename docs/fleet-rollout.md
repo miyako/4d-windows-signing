@@ -535,8 +535,15 @@ repositories do.
   the committed library was built from, per its embedded paths) with the
   project's `Release|x64` static settings before linking the plugin.
   Canary on `v1.0.1` ([run 49242514563](https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49242514563))
-  built, signed and verified `PDFio.4DX`; no linker warnings. Publishing
-  release not yet dispatched.
+  built, signed and verified `PDFio.4DX`; no linker warnings. Bumped to
+  1.0.2 (`6b57a32`) and released by Build & Release
+  [run 49248679911](https://github.com/miyako/4d-plugin-pdf-metadata/actions/runs/49248679911)
+  (`v1.0.2`, no release `v1.0.1`). `verify-signed-windows` passed
+  (signature valid and timestamped, `PDFio.4DX` `c22c1ddd…b920` →
+  `9223cef7…21f3`). `PDFio.bundle/Contents/Windows64/PDFio.4DX` in the
+  released `PDFio-1.0.2.zip` has SHA-256 `9223cef7…21f3`, and its
+  certificate table holds the 4D Japan signer and an RFC 3161 timestamp.
+  Listed on miyako.github.io.
 - speech-synthesizer: its default branch was `master`, and the Entra FIC
   (`sub` pattern `repo:*:ref:refs/heads/main`), the signer and `enroll.py`
   all require `refs/heads/main`, so the owner renamed it to `main`.
