@@ -242,6 +242,52 @@ class WindowsVerificationTest(unittest.TestCase):
                         executable, root, SUBJECT, policy(), None, policy()["entries"]["owner/repo"]
                     )
 
+    def setUp(self):
+        qualify.CRL_SKIP_FLAG = None
+
+    def tearDown(self):
+        qualify.CRL_SKIP_FLAG = None
+
+    def test_osslsigncode_2_8_falls_back_to_ignore_cdp(self):
+        def run(command, timeout=120):
+            if command[:3] == ["osslsigncode", "verify", "-ignore-crl"]:
+                return subprocess.CompletedProcess(
+                    command, 255, "Usage: osslsigncode\n", "Unknown option: -ignore-crl\nFailed\n"
+                )
+            self.assertIn("-ignore-cdp", command)
+            return subprocess.CompletedProcess([], 0, self.output(), "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            executable = Path(directory) / "plugin.exe"
+            executable.write_bytes(pe_bytes())
+            root = Path(directory) / "root.pem"
+            root.write_text("pem")
+            with patch.object(qualify, "run_command", side_effect=run):
+                result = qualify.verify_windows(
+                    executable, root, SUBJECT, policy(), None, policy()["entries"]["owner/repo"]
+                )
+        self.assertEqual(result["subject"], SUBJECT_OSSLSIGNCODE)
+
+    def test_osslsigncode_failure_reports_tool_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            executable = Path(directory) / "plugin.exe"
+            executable.write_bytes(pe_bytes())
+            root = Path(directory) / "root.pem"
+            root.write_text("pem")
+            with patch.object(
+                qualify,
+                "run_command",
+                return_value=subprocess.CompletedProcess(
+                    [], 1, "", "Failed\nNo signature found\n"
+                ),
+            ):
+                with self.assertRaisesRegex(
+                    qualify.QualifyError, r"osslsigncode said:.*No signature found"
+                ):
+                    qualify.verify_windows(
+                        executable, root, SUBJECT, policy(), None, policy()["entries"]["owner/repo"]
+                    )
+
 
 class MacOSVerificationTest(unittest.TestCase):
     def test_valid_developer_id_signature(self):
