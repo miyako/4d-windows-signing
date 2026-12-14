@@ -215,6 +215,31 @@ class SigningServiceTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run_preflight(policy, environment)
 
+    def test_policy_accepts_alternate_oidc_subject_formats(self):
+        policy = test_policy()
+        entry = policy["repositories"][0]
+        entry.pop("oidc_subject")
+        entry["oidc_subjects"] = [
+            "repo:miyako/shadow:ref:refs/heads/main",
+            "repo:miyako@1725068/shadow@1463546635:ref:refs/heads/main",
+        ]
+        claims, context = test_claims(), test_context()
+        service.validate_identity(policy, claims, context)
+        claims["sub"] = "repo:miyako/shadow:ref:refs/heads/main"
+        service.validate_identity(policy, claims, context)
+        claims["sub"] = "repo:miyako/other:ref:refs/heads/main"
+        with self.assertRaises(service.SigningError):
+            service.validate_identity(policy, claims, context)
+        entry["oidc_subjects"] = [
+            "repo:miyako/shadow:ref:refs/heads/main",
+            "repo:miyako/shadow:ref:refs/heads/main",
+        ]
+        with self.assertRaises(service.SigningError):
+            service.policy_repository(policy, REPOSITORY)
+        entry["oidc_subjects"] = []
+        with self.assertRaises(service.SigningError):
+            service.policy_repository(policy, REPOSITORY)
+
     def test_oidc_job_actions_use_immutable_pins_and_fixed_source(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()

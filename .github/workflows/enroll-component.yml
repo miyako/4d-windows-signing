@@ -8,15 +8,11 @@ on:
         required: true
         type: string
       stage:
-        description: "caller creates the target-repo signing PR; policy creates the central policy PR after the probe; sign dispatches the target signing workflow"
+        description: "caller creates the target-repo signing PR and the central policy PR; policy creates only the policy PR; sign dispatches the target signing workflow"
         required: true
         type: choice
         options: [caller, policy, sign]
         default: caller
-      probe_run_id:
-        description: "Optional successful subject-probe run ID for stage=policy"
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -44,7 +40,6 @@ jobs:
           GH_TOKEN: ${{ secrets.DIRECTORY_TOKEN }}
           REPOSITORY: ${{ github.event.inputs.repository }}
           STAGE: ${{ github.event.inputs.stage }}
-          PROBE_RUN_ID: ${{ github.event.inputs.probe_run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -54,7 +49,4 @@ jobs:
             sign)   args=(sign "${REPOSITORY}") ;;
             *) echo "unknown stage: ${STAGE}" >&2; exit 1 ;;
           esac
-          if [ "${STAGE}" = "policy" ] && [ -n "${PROBE_RUN_ID}" ]; then
-            args+=(--probe-run-id "${PROBE_RUN_ID}")
-          fi
           python3 scripts/enroll_component.py "${args[@]}"
