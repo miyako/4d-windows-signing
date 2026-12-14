@@ -317,3 +317,13 @@ repositories do.
   tooling PR. **Do not release these three until that PR is merged.**
   miyako.github.io now lists CLD2 and curl-v3 with a Signed badge
   (`f6746c6`); add each newly signed plugin there (procedure step 6).
+* 2026-12-14 – Dry `fleet_rollout.py prepare` over all 147 remaining T1
+  repositories (nothing pushed): 140 `ready`, meaning the patch applies,
+  actionlint is clean, and repository tests show no new failures after
+  `fleet_contract_tests.py`. 7 need a hand edit of their own contract tests,
+  listed in the inventory `notes` as `hand-fix:` (butteraugli, hidapi, HL7,
+  kiosk-v2, log-event, maddy, system-beep). The causes are tests that walk
+  `jobs[*].steps` (the reusable `sign-windows` job has none), compare exact
+  step lists, forbid `refs/heads/main` (the main-only guard needs it), or
+  assert on the original workflow from git history, which must not be
+  rewritten. No repository was refused by the patcher.

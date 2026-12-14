@@ -35,11 +35,29 @@ SUSPECT = re.compile(r"windows-binaries|(upload|download) windows binaries|uploa
                      r"needs: \[version, build-windows\][\"']|\btags:\s*\n|push:\\n    tags")
 
 
+# Regex rewrites for literals that appear with varying indentation or quoting.
+REGEX_REWRITES = [
+    # needs line with any leading indentation, inside any quote style
+    (re.compile(r"(?<=[\"'])(\s*)needs: \[version, build-windows\](?=\\n|[\"'])"),
+     r"\1needs: [version, build-windows, sign-windows, verify-signed-windows]"),
+    # exact job-name sets
+    (re.compile(r"\{\s*([\"'])version\1,\s*\1build-windows\1,\s*\1build-macos\1\s*\}"),
+     r'{\1version\1, \1build-windows\1, \1sign-windows\1, \1verify-signed-windows\1, \1build-macos\1}'),
+    # artifact name in upload/download steps
+    (re.compile(r"([\"'])name: windows-binaries\1"), r"\1name: download signed windows binary\1"),
+    # download destination: macOS now stages the signed file into winbuild/
+    (re.compile(r"([\"'])path: winbuild\1"), r"\1mkdir -p winbuild\1"),
+]
+
+
 def rewrite(text: str) -> tuple[str, int]:
     count = 0
     for old, new in REWRITES:
         count += text.count(old)
         text = text.replace(old, new)
+    for pattern, new in REGEX_REWRITES:
+        text, n = pattern.subn(new, text)
+        count += n
     return text, count
 
 
