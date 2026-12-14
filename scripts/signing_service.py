@@ -150,6 +150,38 @@ def entry_subjects(entry: dict[str, Any]) -> list[str]:
     return subjects
 
 
+LIMIT_KEYS = ("archive_bytes", "expanded_bytes", "file_count", "file_bytes")
+
+
+def entry_limits(policy: dict[str, Any], entry: dict[str, Any]) -> dict[str, int]:
+    """Merge an optional per-entry limits override over the global policy limits.
+
+    Large native-library runtimes (for example Oracle's oraociei.dll) exceed
+    the conservative global per-file cap, so an entry may consciously raise
+    its own limits; every other repository keeps the global defaults.
+    """
+    global_limits = policy.get("limits")
+    if global_limits is not None and not isinstance(global_limits, dict):
+        fail("Signing policy limits are invalid")
+    limits = {
+        key: global_limits[key]
+        for key in LIMIT_KEYS
+        if isinstance(global_limits, dict) and key in global_limits
+    }
+    override = entry.get("limits")
+    if override is None:
+        return limits
+    if not isinstance(override, dict):
+        fail("Allowlist entry limits override is invalid")
+    for key, value in override.items():
+        if key not in limits:
+            fail(f"Allowlist entry limit {key!r} is not a known limit")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            fail(f"Allowlist entry limit {key!r} must be a positive integer")
+        limits[key] = value
+    return limits
+
+
 def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]:
     if not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", repository):
         fail("Only repositories owned by the configured publisher account are supported")
@@ -181,6 +213,7 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
         or any(safe_relative_path(item) != item for item in files)
     ):
         fail("Allowlist must contain unique, exact safe file paths")
+    entry_limits(policy, entry)
     additional_refs = entry.get("additional_caller_workflow_refs", [])
     if not isinstance(additional_refs, list) or any(
         not isinstance(ref, str) or not ref for ref in additional_refs
@@ -648,12 +681,13 @@ def prepare(policy_path: Path, work: Path) -> None:
     ):
         fail("Artifact is not the expected digest-bound artifact from this run")
 
+    limits = entry_limits(policy, entry)
     archive = download_archive(
         os.environ["GITHUB_API_URL"],
         os.environ["GITHUB_TOKEN"],
         repository,
         artifact_id,
-        policy["limits"]["archive_bytes"],
+        limits["archive_bytes"],
     )
     if sha256(archive) != digest_input:
         fail("Downloaded artifact archive digest does not match upload output")
@@ -666,7 +700,7 @@ def prepare(policy_path: Path, work: Path) -> None:
         archive,
         entry["files"],
         signing_dir,
-        policy["limits"],
+        limits,
         azure["expected_subject"],
     )
     for relative in entry["files"]:

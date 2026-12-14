@@ -25,15 +25,20 @@ normal mode: a qualified, unlisted repository gets a pull request automatically.
 - The repository must be public, not archived and not disabled. If its URL or
   `github('name')` helper is already present in `src/data/projects.ts`, the run
   exits before downloading release assets and the pull-request job is skipped.
-- The latest non-draft, non-prerelease release must contain `{repoName}.zip`,
-  where `repoName` is the repository name (`shadow` → `shadow.zip`,
-  `llama-cpp` → `llama-cpp.zip`).
+- The latest non-draft, non-prerelease release must contain the installable
+  package ZIP. Components must name it `{repoName}.zip`, where `repoName` is
+  the repository name (`shadow` → `shadow.zip`, `llama-cpp` →
+  `llama-cpp.zip`). Plugins name it after the plugin (for example `BASE64-2.0.6.zip`),
+  so the release's single `.zip` asset is used; if several `.zip` assets
+  exist, the `.4DX` basename authorized by the signing policy identifies the
+  installable one, and an ambiguous release is rejected.
 - GitHub topics supply the directory metadata. `4d-component` produces a
   Component entry and `4d-plugin` produces a Plugin entry; other repositories
   default to Component with generated name, description, category and tags for
   review.
 - When `check_windows` is enabled, `policy/signing-policy.json` decides which
-  files must be signed. Each authorized file is matched inside `{repoName}.zip`
+  files must be signed. Each authorized file is matched inside the installable
+  package ZIP
   as a PE member: paths containing `/` match by archive suffix (for example
   `Windows/llama-server.exe`), while bare names match by basename (for example
   `shadow-cli.exe`). Ambiguous or missing matches fail the check.
@@ -50,8 +55,14 @@ normal mode: a qualified, unlisted repository gets a pull request automatically.
   Stapler/spctl results are recorded but do not fail the check for standalone
   Mach-O files.
 
-`{repoName}.zip` is treated as the installable package, so there is no separate
-package byte-equality step.
+The resolved package ZIP is treated as the installable package, so there is no
+separate package byte-equality step.
+
+Download and expansion guards default to 256 MiB per release asset, 512 MiB
+total ZIP expansion, 128 MiB per member and 2048 members. Large native-library
+plugins can raise `expanded_bytes` and `member_bytes` consciously in the
+optional `limits` object of `policy/directory.json`; unknown keys and
+non-positive values are rejected.
 
 ## Commands
 

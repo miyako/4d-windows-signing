@@ -5,6 +5,10 @@
     "branch": "master",
     "file": "src/data/projects.ts"
   },
+  "limits": {
+    "expanded_bytes": 1073741824,
+    "member_bytes": 402653184
+  },
   "windows": {
     "root_ca_url": "https://www.microsoft.com/pkiops/certs/Microsoft%20Identity%20Verification%20Root%20Certificate%20Authority%202020.crt"
   },

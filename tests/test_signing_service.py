@@ -784,5 +784,48 @@ class SigningServiceTests(unittest.TestCase):
             service.normalize_digest("sha1:" + digest)
 
 
+class EntryLimitsTest(unittest.TestCase):
+    def test_entry_without_override_inherits_global_limits(self):
+        policy = test_policy()
+        limits = service.entry_limits(policy, {"repository": "miyako/example"})
+        self.assertEqual(limits, policy["limits"])
+
+    def test_override_merges_over_global_limits(self):
+        policy = test_policy()
+        limits = service.entry_limits(
+            policy,
+            {"repository": "miyako/example", "limits": {"file_bytes": 402653184}},
+        )
+        self.assertEqual(limits["file_bytes"], 402653184)
+        self.assertEqual(limits["archive_bytes"], policy["limits"]["archive_bytes"])
+        self.assertEqual(limits["expanded_bytes"], policy["limits"]["expanded_bytes"])
+        self.assertEqual(limits["file_count"], policy["limits"]["file_count"])
+
+    def test_invalid_overrides_are_rejected(self):
+        policy = test_policy()
+        bad_overrides = (
+            "oops",
+            ["file_bytes"],
+            {"bogus": 1},
+            {"file_bytes": 0},
+            {"file_bytes": -1},
+            {"file_bytes": "1024"},
+            {"file_bytes": 1.5},
+            {"file_bytes": True},
+        )
+        for override in bad_overrides:
+            with self.assertRaises(service.SigningError):
+                service.entry_limits(
+                    policy, {"repository": "miyako/example", "limits": override}
+                )
+
+    def test_policy_repository_rejects_unknown_override_key(self):
+        policy = test_policy()
+        entry = dict(test_policy()["repositories"][0])
+        entry["limits"] = {"bogus": 1}
+        with self.assertRaises(service.SigningError):
+            service.policy_repository({**policy, "repositories": [entry]}, REPOSITORY)
+
+
 if __name__ == "__main__":
     unittest.main()
