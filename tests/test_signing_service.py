@@ -199,8 +199,11 @@ class SigningServiceTests(unittest.TestCase):
 
         policy = test_policy()
         policy["repositories"][0]["additional_caller_workflow_refs"] = [BUILD_WORKFLOW]
+        mapped = "miyako/shadow/.github/workflows/setup.yml@refs/heads/main"
+        policy["repositories"][0]["caller_file_sets"] = {mapped: ["setup.exe"]}
         run_preflight(policy, environment)
         run_preflight(policy, {**environment, "CALLER_WORKFLOW_REF": BUILD_WORKFLOW})
+        run_preflight(policy, {**environment, "CALLER_WORKFLOW_REF": mapped})
         for field, value in (
             ("GITHUB_REPOSITORY", "miyako/other"),
             ("GITHUB_REPOSITORY_ID", "9"),
@@ -211,6 +214,11 @@ class SigningServiceTests(unittest.TestCase):
         ):
             with self.subTest(field=field), self.assertRaises(SystemExit):
                 run_preflight(policy, {**environment, field: value})
+        policy["repositories"][0]["caller_file_sets"] = {
+            "miyako/shadow/.github/workflows/*.yml@refs/heads/main": ["setup.exe"]
+        }
+        with self.assertRaises(SystemExit):
+            run_preflight(policy, environment)
         policy["repositories"] = []
         with self.assertRaises(SystemExit):
             run_preflight(policy, environment)
@@ -331,6 +339,25 @@ class SigningServiceTests(unittest.TestCase):
             with self.subTest(refs=refs):
                 policy = test_policy()
                 policy["repositories"][0]["additional_caller_workflow_refs"] = refs
+                with self.assertRaises(service.SigningError):
+                    service.policy_repository(policy, REPOSITORY)
+
+    def test_rejects_invalid_caller_file_sets(self):
+        for mapping in (
+            [],
+            {CALLER_WORKFLOW: ["setup.exe"]},
+            {BUILD_WORKFLOW: ["setup.exe"]},
+            {"miyako/shadow/.github/workflows/*.yml@refs/heads/main": ["setup.exe"]},
+            {"miyako/shadow/.github/workflows/setup.yml@refs/heads/other": ["setup.exe"]},
+            {"miyako/other/.github/workflows/setup.yml@refs/heads/main": ["setup.exe"]},
+            {"miyako/shadow/.github/workflows/setup.yml@refs/heads/main": []},
+            {"miyako/shadow/.github/workflows/setup.yml@refs/heads/main": ["*.exe"]},
+            {"miyako/shadow/.github/workflows/setup.yml@refs/heads/main": ["A.exe", "a.exe"]},
+        ):
+            with self.subTest(mapping=mapping):
+                policy = test_policy()
+                policy["repositories"][0]["additional_caller_workflow_refs"] = [BUILD_WORKFLOW]
+                policy["repositories"][0]["caller_file_sets"] = mapping
                 with self.assertRaises(service.SigningError):
                     service.policy_repository(policy, REPOSITORY)
 
@@ -807,6 +834,82 @@ class SigningServiceTests(unittest.TestCase):
             self.assertEqual([item["path"] for item in evidence["files"]],
                              ["GenericPrintToPDF.msixbundle"])
             self.assertTrue((work / "signing" / "GenericPrintToPDF.msixbundle").is_file())
+
+    def test_pdf_printer_caller_file_sets_are_isolated_in_prepare(self):
+        root = Path(__file__).resolve().parents[1]
+        policy_path = root / "policy" / "signing-policy.json"
+        policy = service.load_policy(policy_path)
+        entry = service.policy_repository(policy, "miyako/4d-pdf-printer")
+        release = "miyako/4d-pdf-printer/.github/workflows/release.yml@refs/heads/main"
+        setup = "miyako/4d-pdf-printer/.github/workflows/offline-setup.yml@refs/heads/main"
+        bundle_name = "GenericPrintToPDF.msixbundle"
+        setup_name = "GenericPrintToPDF-setup.exe"
+        self.assertEqual(entry["caller_file_sets"], {setup: [setup_name]})
+
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(repository="miyako/4d-pdf-printer", repository_id="1436676651",
+                         repository_owner_id="1725068", workflow_ref=setup)
+        claims["sub"] = entry["oidc_subject"]
+        for field, wrong in (
+            ("workflow_ref", setup.replace("offline-setup.yml", "other.yml")),
+            ("ref", "refs/heads/other"),
+            ("event_name", "push"),
+            ("repository_id", "9"),
+            ("repository_owner_id", "9"),
+        ):
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                service.validate_identity(policy, {**claims, field: wrong},
+                                          {**context, field: wrong})
+
+        for ref, name, data, allowed in (
+            (release, bundle_name, msix_bundle(), True),
+            (release, setup_name, minimal_pe(), False),
+            (release, "other.exe", minimal_pe(), False),
+            (setup, setup_name, minimal_pe(), True),
+            (setup, bundle_name, msix_bundle(), False),
+            (setup, "other.exe", minimal_pe(), False),
+            (setup, setup_name, b"not a PE", False),
+        ):
+            with self.subTest(ref=ref, name=name, allowed=allowed, data=data[:4]):
+                claims, context = test_claims(), test_context()
+                for value in (claims, context):
+                    value.update(repository="miyako/4d-pdf-printer",
+                                 repository_id="1436676651", repository_owner_id="1725068",
+                                 workflow_ref=ref)
+                claims["sub"] = entry["oidc_subject"]
+                archive = io.BytesIO()
+                with zipfile.ZipFile(archive, "w") as bundle:
+                    bundle.writestr(name, data)
+                payload = archive.getvalue()
+                digest = service.sha256(payload)
+                run = {"id": 12345, "run_attempt": 1, "head_sha": context["sha"],
+                       "repository": {"id": 1436676651}}
+                artifact = {"id": 42, "expired": False, "name": "windows-unsigned-12345-1",
+                            "digest": "sha256:" + digest,
+                            "workflow_run": {"id": 12345, "head_sha": context["sha"]}}
+                env = {"GITHUB_API_URL": "https://api.github.com", "GITHUB_TOKEN": "test",
+                       "INPUT_UNSIGNED_ARTIFACT_ID": "42",
+                       "INPUT_UNSIGNED_ARTIFACT_DIGEST": digest}
+                with tempfile.TemporaryDirectory() as temporary, \
+                     patch.dict(os.environ, env, clear=True), \
+                     patch.object(service, "github_context", return_value=context), \
+                     patch.object(service, "request_oidc_token", return_value="token"), \
+                     patch.object(service, "decode_jwt_claims", return_value=claims), \
+                     patch.object(service, "api_json", side_effect=[run, artifact]), \
+                     patch.object(service, "download_archive", return_value=payload):
+                    work = Path(temporary) / "work"
+                    if not allowed:
+                        with self.assertRaises(service.SigningError):
+                            service.prepare(policy_path, work)
+                        continue
+                    service.prepare(policy_path, work)
+                    evidence = json.loads((work / "evidence.json").read_text(encoding="utf-8"))
+                    self.assertEqual([item["path"] for item in evidence["files"]], [name])
+                    self.assertEqual(evidence["source"]["workflow_ref"], ref)
+                    self.assertTrue((work / "signing" / name).is_file())
+                    self.assertEqual((work / "policy-files.txt").read_text().splitlines(),
+                                     [str(work / "signing" / name)])
 
     def test_digest_normalization(self):
         digest = "a" * 64

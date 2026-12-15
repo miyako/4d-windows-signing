@@ -36,6 +36,7 @@ jobs:
           import base64
           import json
           import os
+          import re
           import urllib.request
 
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -69,11 +70,22 @@ jobs:
               raise SystemExit("Repository is not explicitly allowlisted")
           entry = matches[0]
           additional = entry.get("additional_caller_workflow_refs", [])
+          caller_file_sets = entry.get("caller_file_sets", {})
           if (not isinstance(additional, list)
                   or any(not isinstance(ref, str) or not ref for ref in additional)
+                  or not isinstance(caller_file_sets, dict)
+                  or any(not isinstance(ref, str) or not ref for ref in caller_file_sets)
                   or not isinstance(entry.get("caller_workflow_ref"), str)):
               raise SystemExit("Caller workflow policy is invalid")
-          refs = [entry["caller_workflow_ref"], *additional]
+          refs = [entry["caller_workflow_ref"], *additional, *caller_file_sets]
+          if len(refs) != len(set(refs)):
+              raise SystemExit("Caller workflow policy contains duplicate refs")
+          prefix = repo + "/.github/workflows/"
+          for ref in caller_file_sets:
+              if (not ref.startswith(prefix)
+                      or not re.fullmatch(r"[A-Za-z0-9._-]+\.ya?ml@refs/heads/main",
+                                          ref[len(prefix):])):
+                  raise SystemExit("Caller file set ref is invalid")
           if (os.environ["GITHUB_REPOSITORY_ID"] != entry.get("repository_id")
                   or os.environ["GITHUB_REPOSITORY_OWNER_ID"] != entry.get("owner_id")
                   or entry.get("owner_id") != "1725068"
