@@ -53,7 +53,12 @@
       "event": "workflow_dispatch",
       "files": [
         "GenericPrintToPDF.msixbundle"
-      ]
+      ],
+      "caller_file_sets": {
+        "miyako/4d-pdf-printer/.github/workflows/offline-setup.yml@refs/heads/main": [
+          "GenericPrintToPDF-setup.exe"
+        ]
+      }
     },
     {
       "repository": "miyako/docling-4d",

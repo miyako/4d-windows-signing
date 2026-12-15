@@ -201,6 +201,18 @@ def entry_limits(policy: dict[str, Any], entry: dict[str, Any]) -> dict[str, int
     return limits
 
 
+def validate_files(files: Any) -> None:
+    if (
+        not isinstance(files, list)
+        or not files
+        or any(not isinstance(item, str) for item in files)
+        or len(files) != len(set(files))
+        or len(files) != len({item.casefold() for item in files})
+        or any(safe_relative_path(item) != item for item in files)
+    ):
+        fail("Allowlist must contain unique, exact safe file paths")
+
+
 def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]:
     if not re.fullmatch(r"miyako/[A-Za-z0-9._-]+", repository):
         fail("Only repositories owned by the configured publisher account are supported")
@@ -222,23 +234,21 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
     if any(not entry.get(key) for key in required):
         fail("Allowlist entry is incomplete")
     entry_subjects(entry)
-    files = entry["files"]
-    if (
-        not isinstance(files, list)
-        or not files
-        or any(not isinstance(item, str) for item in files)
-        or len(files) != len(set(files))
-        or len(files) != len({item.casefold() for item in files if isinstance(item, str)})
-        or any(safe_relative_path(item) != item for item in files)
-    ):
-        fail("Allowlist must contain unique, exact safe file paths")
+    validate_files(entry["files"])
     entry_limits(policy, entry)
     additional_refs = entry.get("additional_caller_workflow_refs", [])
     if not isinstance(additional_refs, list) or any(
         not isinstance(ref, str) or not ref for ref in additional_refs
     ):
         fail("Additional caller workflow refs must be a list of exact refs")
-    workflow_refs = [entry["caller_workflow_ref"], *additional_refs]
+    caller_file_sets = entry.get("caller_file_sets", {})
+    if not isinstance(caller_file_sets, dict) or any(
+        not isinstance(ref, str) or not ref for ref in caller_file_sets
+    ):
+        fail("Caller file sets must map exact workflow refs to file lists")
+    for files in caller_file_sets.values():
+        validate_files(files)
+    workflow_refs = [entry["caller_workflow_ref"], *additional_refs, *caller_file_sets]
     if any(not isinstance(ref, str) for ref in workflow_refs) or len(
         workflow_refs
     ) != len(set(workflow_refs)):
@@ -308,6 +318,7 @@ def validate_identity(
     workflow_refs = [
         entry["caller_workflow_ref"],
         *entry.get("additional_caller_workflow_refs", []),
+        *entry.get("caller_file_sets", {}),
     ]
     if context["workflow_ref"] not in workflow_refs:
         fail("Caller workflow ref does not match its allowlist entry")
@@ -715,14 +726,15 @@ def prepare(policy_path: Path, work: Path) -> None:
         shutil.rmtree(work)
     signing_dir = work / "signing"
     original_dir = work / "output" / "original"
+    files = entry.get("caller_file_sets", {}).get(context["workflow_ref"], entry["files"])
     original_hashes = extract_exact_files(
         archive,
-        entry["files"],
+        files,
         signing_dir,
         limits,
         azure["expected_subject"],
     )
-    for relative in entry["files"]:
+    for relative in files:
         source = signing_dir.joinpath(*PurePosixPath(relative).parts)
         target = original_dir.joinpath(*PurePosixPath(relative).parts)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -751,14 +763,14 @@ def prepare(policy_path: Path, work: Path) -> None:
         },
         "files": [
             {"path": name, "original_sha256": original_hashes[name]}
-            for name in entry["files"]
+            for name in files
         ],
     }
     (work / "evidence.json").write_text(
         json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
     )
     (work / "policy-files.txt").write_text(
-        "\n".join(str(signing_dir.joinpath(*PurePosixPath(path).parts)) for path in entry["files"])
+        "\n".join(str(signing_dir.joinpath(*PurePosixPath(path).parts)) for path in files)
         + "\n",
         encoding="utf-8",
     )
