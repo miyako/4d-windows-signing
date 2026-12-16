@@ -2649,6 +2649,18 @@
       "files": [
         "transcribepsy2-cli.exe"
       ]
+    },
+    {
+      "repository": "miyako/Phonon",
+      "repository_id": "1498624403",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Phonon/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Phonon@1498624403:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "phonon-tts.exe"
+      ]
     }
   ]
 }
