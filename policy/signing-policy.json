@@ -2862,6 +2862,38 @@
       "files": [
         "xls-rs.exe"
       ]
+    },
+    {
+      "repository": "miyako/LocalAI",
+      "repository_id": "1083441929",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/LocalAI/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/LocalAI:ref:refs/heads/main",
+        "repo:miyako@1725068/LocalAI@1083441929:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "local-ai.exe"
+      ]
+    },
+    {
+      "repository": "miyako/LlamaEdge",
+      "repository_id": "1114183102",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/LlamaEdge/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/LlamaEdge:ref:refs/heads/main",
+        "repo:miyako@1725068/LlamaEdge@1114183102:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "wasmedge.exe",
+        "wasmedge.dll",
+        "wasmedgePluginWasiNN.dll"
+      ]
     }
   ]
 }
