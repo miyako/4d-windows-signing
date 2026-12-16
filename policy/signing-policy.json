@@ -13,7 +13,7 @@
     "account": "fourD-japan",
     "profile": "fourD-public",
     "profile_eku": "1.3.6.1.4.1.311.97.463203905.194164305.189419576.777365369",
-    "expected_subject": "CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, L=渋谷区, S=Tokyo-to, C=JP",
+    "expected_subject": "CN=\u682a\u5f0f\u4f1a\u793e\u30d5\u30a9\u30fc\u30c7\u30a3\u30fc\u30fb\u30b8\u30e3\u30d1\u30f3, O=\u682a\u5f0f\u4f1a\u793e\u30d5\u30a9\u30fc\u30c7\u30a3\u30fc\u30fb\u30b8\u30e3\u30d1\u30f3, L=\u6e0b\u8c37\u533a, S=Tokyo-to, C=JP",
     "signer_root_sha256": [
       "5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270"
     ],
@@ -2894,6 +2894,81 @@
         "wasmedgePluginWasiNN.dll"
       ],
       "oidc_subject": "repo:miyako/LlamaEdge:ref:refs/heads/main"
+    },
+    {
+      "repository": "miyako/ollama",
+      "repository_id": "1107448475",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ollama/.github/workflows/native-build.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako@1725068/ollama@1107448475:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Windows/lib/ollama/ggml-base.dll",
+        "Windows/lib/ollama/ggml-cpu-alderlake.dll",
+        "Windows/lib/ollama/ggml-cpu-cannonlake.dll",
+        "Windows/lib/ollama/ggml-cpu-cascadelake.dll",
+        "Windows/lib/ollama/ggml-cpu-cooperlake.dll",
+        "Windows/lib/ollama/ggml-cpu-haswell.dll",
+        "Windows/lib/ollama/ggml-cpu-icelake.dll",
+        "Windows/lib/ollama/ggml-cpu-ivybridge.dll",
+        "Windows/lib/ollama/ggml-cpu-piledriver.dll",
+        "Windows/lib/ollama/ggml-cpu-sandybridge.dll",
+        "Windows/lib/ollama/ggml-cpu-sapphirerapids.dll",
+        "Windows/lib/ollama/ggml-cpu-skylakex.dll",
+        "Windows/lib/ollama/ggml-cpu-sse42.dll",
+        "Windows/lib/ollama/ggml-cpu-x64.dll",
+        "Windows/lib/ollama/ggml-cpu-zen4.dll",
+        "Windows/lib/ollama/ggml.dll",
+        "Windows/lib/ollama/libgcc_s_seh-1.dll",
+        "Windows/lib/ollama/libllama-common.dll",
+        "Windows/lib/ollama/libllama-quantize-impl.dll",
+        "Windows/lib/ollama/libllama-server-impl.dll",
+        "Windows/lib/ollama/libllama.dll",
+        "Windows/lib/ollama/libmtmd.dll",
+        "Windows/lib/ollama/libstdc++-6.dll",
+        "Windows/lib/ollama/libwinpthread-1.dll",
+        "Windows/lib/ollama/llama-quantize.exe",
+        "Windows/lib/ollama/llama-server.exe",
+        "Windows/ollama.exe"
+      ],
+      "oidc_subject": "repo:miyako/ollama:ref:refs/heads/main"
+    },
+    {
+      "repository": "miyako/ai00",
+      "repository_id": "1110007088",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ai00/.github/workflows/publish.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako@1725068/ai00@1110007088:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "bin/Windows/ai00-server.exe",
+        "bin/Windows/converter.exe",
+        "ort/onnxruntime.dll"
+      ],
+      "oidc_subject": "repo:miyako/ai00:ref:refs/heads/main"
+    },
+    {
+      "repository": "miyako/stable-diffusion",
+      "repository_id": "1109918598",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/stable-diffusion/.github/workflows/publish.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako@1725068/stable-diffusion@1109918598:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Windows/sd-cache.exe",
+        "Windows/sd-cli.exe",
+        "Windows/sd-server.exe"
+      ],
+      "oidc_subject": "repo:miyako/stable-diffusion:ref:refs/heads/main"
     }
   ]
 }
