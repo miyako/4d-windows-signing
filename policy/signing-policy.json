@@ -2637,6 +2637,18 @@
       "files": [
         "dashboard.exe"
       ]
+    },
+    {
+      "repository": "miyako/Transcribepsy2",
+      "repository_id": "1498524608",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Transcribepsy2/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Transcribepsy2@1498524608:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "transcribepsy2-cli.exe"
+      ]
     }
   ]
 }
