@@ -2661,6 +2661,207 @@
       "files": [
         "phonon-tts.exe"
       ]
+    },
+    {
+      "repository": "miyako/CTranslate2",
+      "repository_id": "1108806840",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/CTranslate2/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/CTranslate2:ref:refs/heads/main",
+        "repo:miyako@1725068/CTranslate2@1108806840:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ct2-server.exe",
+        "ct2-translator.exe"
+      ]
+    },
+    {
+      "repository": "miyako/crane",
+      "repository_id": "1259548769",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/crane/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/crane:ref:refs/heads/main",
+        "repo:miyako@1725068/crane@1259548769:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "crane-oai.exe"
+      ]
+    },
+    {
+      "repository": "miyako/curl",
+      "repository_id": "890596183",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/curl/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/curl:ref:refs/heads/main",
+        "repo:miyako@1725068/curl@890596183:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "curl.exe"
+      ]
+    },
+    {
+      "repository": "miyako/fulgur",
+      "repository_id": "1205854815",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/fulgur/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/fulgur:ref:refs/heads/main",
+        "repo:miyako@1725068/fulgur@1205854815:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "fulgur.exe"
+      ]
+    },
+    {
+      "repository": "miyako/mistral-rs",
+      "repository_id": "1109700733",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/mistral-rs/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/mistral-rs:ref:refs/heads/main",
+        "repo:miyako@1725068/mistral-rs@1109700733:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "mistralrs-server.exe"
+      ]
+    },
+    {
+      "repository": "miyako/onnx-genai",
+      "repository_id": "1113645136",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/onnx-genai/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/onnx-genai:ref:refs/heads/main",
+        "repo:miyako@1725068/onnx-genai@1113645136:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "onnx-genai.exe",
+        "onnxruntime-genai.dll",
+        "onnxruntime.dll",
+        "onnxruntime_providers_shared.dll",
+        "ortextensions.dll"
+      ]
+    },
+    {
+      "repository": "miyako/oxibonsai",
+      "repository_id": "1311512227",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/oxibonsai/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/oxibonsai:ref:refs/heads/main",
+        "repo:miyako@1725068/oxibonsai@1311512227:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "oxibonsai.exe"
+      ]
+    },
+    {
+      "repository": "miyako/pdfdistill-lopdf",
+      "repository_id": "1438644421",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/pdfdistill-lopdf/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/pdfdistill-lopdf:ref:refs/heads/main",
+        "repo:miyako@1725068/pdfdistill-lopdf@1438644421:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdfdistill-lopdf.exe"
+      ]
+    },
+    {
+      "repository": "miyako/pdfdistill-pdfcpu",
+      "repository_id": "1438644637",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/pdfdistill-pdfcpu/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/pdfdistill-pdfcpu:ref:refs/heads/main",
+        "repo:miyako@1725068/pdfdistill-pdfcpu@1438644637:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdfdistill-pdfcpu.exe"
+      ]
+    },
+    {
+      "repository": "miyako/pdfdistill-qpdf",
+      "repository_id": "1438644504",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/pdfdistill-qpdf/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/pdfdistill-qpdf:ref:refs/heads/main",
+        "repo:miyako@1725068/pdfdistill-qpdf@1438644504:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdfdistill-qpdf.exe"
+      ]
+    },
+    {
+      "repository": "miyako/ppt-rs",
+      "repository_id": "1255723412",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ppt-rs/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/ppt-rs:ref:refs/heads/main",
+        "repo:miyako@1725068/ppt-rs@1255723412:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "ppt_mcp.exe",
+        "pptcli.exe"
+      ]
+    },
+    {
+      "repository": "miyako/wavplay",
+      "repository_id": "1189023296",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/wavplay/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/wavplay:ref:refs/heads/main",
+        "repo:miyako@1725068/wavplay@1189023296:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "wavplay.exe"
+      ]
+    },
+    {
+      "repository": "miyako/xls-rs",
+      "repository_id": "1255962381",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/xls-rs/.github/workflows/windows-signing.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/xls-rs:ref:refs/heads/main",
+        "repo:miyako@1725068/xls-rs@1255962381:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "xls-rs.exe"
+      ]
     }
   ]
 }
