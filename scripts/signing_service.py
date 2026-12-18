@@ -35,6 +35,14 @@ GUID = re.compile(
     re.IGNORECASE,
 )
 OID = re.compile(r"^[0-2](?:\.(?:0|[1-9][0-9]*))+$")
+DEFAULT_ARTIFACT_NAME = "windows-unsigned-{run_id}-{attempt}"
+# One caller may publish several unsigned artifacts in one run (for example
+# an x64 and an ARM64 CLI), so an entry may declare extra upload names. Only
+# the canonical windows-unsigned prefix, lowercase slug segments and the two
+# run placeholders are expressible; substitution therefore cannot smuggle
+# paths, patterns or braces.
+ARTIFACT_NAME = re.compile(
+    r"windows-unsigned(?:-[a-z0-9]+)*-\{run_id\}-\{attempt\}")
 
 
 class SigningError(Exception):
@@ -81,6 +89,19 @@ def safe_relative_path(value: str) -> str:
     ):
         fail(f"Unsafe policy path: {value!r}")
     return path.as_posix()
+
+
+def artifact_names(entry: dict[str, Any]) -> list[str]:
+    """Return the upload-name templates this repository entry may claim."""
+    templates = entry.get("artifact_names", [DEFAULT_ARTIFACT_NAME])
+    if (not isinstance(templates, list) or not templates
+            or not all(isinstance(template, str) for template in templates)
+            or len(set(templates)) != len(templates)):
+        fail("Signing policy artifact_names must be a non-empty unique list")
+    for template in templates:
+        if not ARTIFACT_NAME.fullmatch(template):
+            fail("Signing policy artifact_names entry is invalid")
+    return templates
 
 
 def load_policy(path: Path) -> dict[str, Any]:
@@ -130,6 +151,7 @@ def load_policy(path: Path) -> dict[str, Any]:
         if repository_id in seen_ids:
             fail(f"Signing policy lists repository ID {repository_id} more than once")
         seen_ids.add(repository_id)
+        artifact_names(entry)
     return policy
 
 
@@ -697,14 +719,17 @@ def prepare(policy_path: Path, work: Path) -> None:
         os.environ["GITHUB_TOKEN"],
         f"/repos/{repository}/actions/artifacts/{artifact_id}",
     )
-    expected_name = f"windows-unsigned-{run_id}-{attempt}"
+    expected_names = {
+        template.format(run_id=run_id, attempt=attempt)
+        for template in artifact_names(entry)
+    }
     digest_input = normalize_digest(os.environ["INPUT_UNSIGNED_ARTIFACT_DIGEST"])
     digest_api = normalize_digest(str(artifact.get("digest", "")))
     artifact_run = artifact.get("workflow_run") or {}
     if (
         str(artifact.get("id")) != artifact_id
         or artifact.get("expired")
-        or artifact.get("name") != expected_name
+        or artifact.get("name") not in expected_names
         or digest_api != digest_input
         or str(artifact_run.get("id")) != run_id
         or artifact_run.get("head_sha") != context["sha"]
