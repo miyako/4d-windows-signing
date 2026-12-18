@@ -64,6 +64,20 @@ jobs:
 
 `miyako/shadow` already builds `cli/target/release/shadow-cli.exe` in its Windows job. The canary example uses a separate manual workflow so it does not run the existing release/publish path. The other approved caller is exactly `miyako/shadow/.github/workflows/build.yml@refs/heads/main`, also restricted to `workflow_dispatch`. The existing Build & Release workflow publishes releases: authorizing it is not itself a nonpublishing canary, and its integration must explicitly gate any publication. Because `upload-artifact` stores a single file by its basename, the policy entry is exactly `shadow-cli.exe`. The repo ID is `1463546635` and owner ID is `1725068`.
 
+A caller that publishes more than one unsigned upload in the same run — for
+example a Windows x64 and an ARM64 CLI — declares each allowed upload name in
+the policy entry as `artifact_names`, using only the canonical
+`windows-unsigned` prefix and the `{run_id}`/`{attempt}` placeholders:
+
+```json
+"artifact_names": ["windows-unsigned-{run_id}-{attempt}",
+                    "windows-unsigned-arm64-{run_id}-{attempt}"]
+```
+
+The entry without `artifact_names` accepts only
+`windows-unsigned-<run>-<attempt>`; every declared name is still bound to the
+run, attempt, commit and uploaded archive digest before any signing happens.
+
 To check that GitHub can resolve the proposed reusable workflow revision:
 
 ```bash

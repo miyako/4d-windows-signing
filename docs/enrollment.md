@@ -88,7 +88,9 @@ Create an operator-reviewed JSON array outside the repository. Each object expli
 ]
 ```
 
-For multiple files, replace `artifact` with `"artifacts": ["dist/docling.exe", "dist/engine/docling-rs.exe"]`. Paths are literal, not globs; the generated policy uses upload-artifact's common directory as the archive root, yielding `docling.exe` and `engine/docling-rs.exe` in this example. Review those exact policy paths in the plan.
+For multiple files, replace `artifact` with `"artifacts": ["dist/docling.exe", "dist/engine/docling-rs.exe"]`.
+
+A caller that uploads more than one unsigned artifact per run must also list every accepted upload name in `artifact_names`; the default is the single canonical `windows-unsigned-<run>-<attempt>` upload. Paths are literal, not globs; the generated policy uses upload-artifact's common directory as the archive root, yielding `docling.exe` and `engine/docling-rs.exe` in this example. Review those exact policy paths in the plan.
 
 For an existing, separately reviewed integration, omit `build_script` and `artifact`/`artifacts`, and instead provide:
 

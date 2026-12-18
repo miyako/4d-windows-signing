@@ -661,6 +661,73 @@ class SigningServiceTests(unittest.TestCase):
                      self.assertRaises(service.SigningError):
                     execute(work, bad_run, bad_artifact, reject=True)
 
+    def test_moss_tts_signs_both_archived_cli_uploads(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/MOSS-TTS")
+        self.assertEqual(service.artifact_names(entry), [
+            "windows-unsigned-{run_id}-{attempt}",
+            "windows-unsigned-arm64-{run_id}-{attempt}"])
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(repository="miyako/MOSS-TTS", repository_id="1501270516",
+                         repository_owner_id="1725068",
+                         workflow_ref="miyako/MOSS-TTS/.github/workflows/build.yml@refs/heads/main")
+        claims["sub"] = "repo:miyako@1725068/MOSS-TTS@1501270516:ref:refs/heads/main"
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("moss-tts.exe", minimal_pe())
+        payload = archive.getvalue()
+        digest = service.sha256(payload)
+        run = {"id": 12345, "run_attempt": 1, "head_sha": context["sha"],
+               "repository": {"id": 1501270516}}
+        artifact = {"id": 42, "expired": False,
+                    "name": "windows-unsigned-arm64-12345-1",
+                    "digest": "sha256:" + digest,
+                    "workflow_run": {"id": 12345, "head_sha": context["sha"]}}
+        env = {"GITHUB_API_URL": "https://api.github.com", "GITHUB_TOKEN": "test",
+               "INPUT_UNSIGNED_ARTIFACT_ID": "42", "INPUT_UNSIGNED_ARTIFACT_DIGEST": digest}
+
+        def execute(work, artifact_data, reject=False):
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(service, "github_context", return_value=context), \
+                 patch.object(service, "request_oidc_token", return_value="token"), \
+                 patch.object(service, "decode_jwt_claims", return_value=claims), \
+                 patch.object(service, "load_policy", return_value=policy), \
+                 patch.object(service, "api_json", side_effect=[run, artifact_data]), \
+                 patch.object(service, "download_archive", return_value=payload) as download:
+                if reject:
+                    download.side_effect = AssertionError("Rejected artifact was downloaded")
+                service.prepare(Path("test-policy"), work)
+                return download
+
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary) / "work"
+            execute(work, artifact).assert_called_once()
+            evidence = json.loads((work / "evidence.json").read_text())
+            self.assertEqual([item["path"] for item in evidence["files"]], ["moss-tts.exe"])
+            for name in ("windows-unsigned-12345-2", "windows-unsigned-msix-12345-1",
+                         "moss-tts-cli-windows-arm-12345-1"):
+                with self.subTest(name=name), self.assertRaisesRegex(
+                        service.SigningError, "digest-bound artifact"):
+                    execute(work, {**artifact, "name": name}, reject=True)
+
+    def test_artifact_name_templates_are_restricted(self):
+        self.assertEqual(
+            service.artifact_names({}), ["windows-unsigned-{run_id}-{attempt}"])
+        for entry in ({"artifact_names": []}, {"artifact_names": "one"},
+                      {"artifact_names": ["windows-unsigned-{run_id}-{attempt}"] * 2}):
+            with self.subTest(entry=entry), self.assertRaises(service.SigningError):
+                service.artifact_names(entry)
+        for template in ("windows-unsigned-{run_id}-{attempt}-{extra}",
+                         "windows-signed-{run_id}-{attempt}",
+                         "windows-unsigned-{run_id}/{attempt}",
+                         "Windows-unsigned-{run_id}-{attempt}",
+                         "windows-unsigned-*-{run_id}-{attempt}"):
+            with self.subTest(template=template), self.assertRaisesRegex(
+                    service.SigningError, "artifact_names entry is invalid"):
+                service.artifact_names({"artifact_names": [template]})
+
     def test_unverified_subject_stops_before_oidc_request(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:

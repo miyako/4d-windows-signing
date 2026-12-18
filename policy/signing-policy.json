@@ -3015,6 +3015,10 @@
       "event": "workflow_dispatch",
       "files": [
         "moss-tts.exe"
+      ],
+      "artifact_names": [
+        "windows-unsigned-{run_id}-{attempt}",
+        "windows-unsigned-arm64-{run_id}-{attempt}"
       ]
     }
   ]
