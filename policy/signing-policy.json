@@ -2970,6 +2970,21 @@
         "Windows/sd-server.exe"
       ],
       "oidc_subject": "repo:miyako/stable-diffusion:ref:refs/heads/main"
+    },
+    {
+      "repository": "miyako/4d-pdf-printer-control",
+      "repository_id": "1500150211",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-pdf-printer-control/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/4d-pdf-printer-control:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "pdf-printer-control.exe"
+      ],
+      "oidc_subject": "repo:miyako@1725068/4d-pdf-printer-control@1500150211:ref:refs/heads/main"
     }
   ]
 }
