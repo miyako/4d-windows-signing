@@ -174,7 +174,10 @@ class SigningServiceTests(unittest.TestCase):
         self.assertNotIn("id-token:", preflight)
         self.assertNotIn("uses:", preflight)
         self.assertIn("  sign:\n    needs: preflight\n", workflow)
-        code = preflight.split("          python3 - <<'PY'\n", 1)[1].rsplit("          PY", 1)[0]
+        policy_step = preflight.split(
+            "- name: Check caller against central policy without OIDC", 1)[1]
+        code = policy_step.split("          python3 - <<'PY'\n", 1)[1].rsplit(
+            "          PY", 1)[0]
         code = textwrap.dedent(code)
         environment = {
             "GITHUB_TOKEN": "test-token",
@@ -727,6 +730,27 @@ class SigningServiceTests(unittest.TestCase):
             with self.subTest(template=template), self.assertRaisesRegex(
                     service.SigningError, "artifact_names entry is invalid"):
                 service.artifact_names({"artifact_names": [template]})
+
+    def test_parallel_signings_can_request_distinct_artifact_names(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()
+        self.assertIn("      artifact-suffix:", workflow)
+        self.assertIn("        required: false", workflow)
+        self.assertIn("        default: \"\"", workflow)
+        # The suffix is validated before any signing work and is only appended to
+        # the upload name, so two signings in one run cannot collide by name.
+        self.assertLess(
+            workflow.index("name: Validate artifact suffix"),
+            workflow.index("Check caller against central policy without OIDC"),
+        )
+        self.assertIn("[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?", workflow)
+        self.assertIn(
+            "windows-signed-${{ github.run_id }}-${{ github.run_attempt }}"
+            "${{ inputs.artifact-suffix != '' "
+            "&& format('-{0}', inputs.artifact-suffix) || '' }}",
+            workflow,
+        )
+        self.assertEqual(workflow.count("retention-days: 7"), 1)
 
     def test_unverified_subject_stops_before_oidc_request(self):
         root = Path(__file__).resolve().parents[1]

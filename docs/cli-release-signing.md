@@ -90,7 +90,10 @@ jobs are gated on a policy output (`windows_signing`), the macOS jobs on
 - **Nested artifact directory.** `actions/download-artifact@v4` with
   `path:` and no `name:` extracts under `<path>/<artifact-name>/`
   (`artifact-ids` uses the artifact's own name, e.g.
-  `windows-signed-<run_id>-<run_attempt>`). A verifier pointed at
+  `windows-signed-<run_id>-<run_attempt>`, plus the caller's optional
+  `artifact-suffix`). Two signings in the same run otherwise upload
+  identically named artifacts and by-id downloads fail with "None of the
+  provided artifact IDs were found"; pass distinct suffixes instead. A verifier pointed at
   `build/central-signed` sees nothing. Either pass the exact nested path,
   or flatten with `merge-multiple: true`. Never relax the verifier to
   accept a parent directory: it must require exactly `evidence.json`,
