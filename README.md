@@ -88,6 +88,10 @@ The reported `gh api` SHA must exactly equal the caller and FIC pin. Do not squa
 
 The sign job returns a separate artifact named `windows-signed-<run-id>-<attempt>` containing:
 
+- an optional caller-chosen `-<slug>` suffix, so one run that signs two
+  executables (for example x64 and ARM64) gets two distinct, downloadable names;
+
+
 - `original/`: preserved unsigned files;
 - `signed/`: files verified after signing; and
 - `evidence.json`: run/artifact provenance fields plus each original and signed SHA-256, signer details, and timestamp details.

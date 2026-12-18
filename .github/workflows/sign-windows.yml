@@ -11,6 +11,11 @@ on:
         description: SHA-256 digest returned by upload-artifact v4
         required: true
         type: string
+      artifact-suffix:
+        description: Optional lowercase slug distinguishing parallel signings in one run
+        required: false
+        type: string
+        default: ""
     outputs:
       signed-artifact-id:
         value: ${{ jobs.sign.outputs.artifact-id }}
@@ -26,6 +31,20 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Validate artifact suffix
+        shell: bash
+        env:
+          ARTIFACT_SUFFIX: ${{ inputs.artifact-suffix }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+
+          suffix = os.environ["ARTIFACT_SUFFIX"]
+          if suffix and not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?", suffix):
+              raise SystemExit("artifact-suffix must be a lowercase slug of 1-16 characters")
+          PY
+
       - name: Check caller against central policy without OIDC
         shell: bash
         env:
@@ -251,7 +270,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         id: upload
         with:
-          name: windows-signed-${{ github.run_id }}-${{ github.run_attempt }}
+          name: >-
+            windows-signed-${{ github.run_id }}-${{ github.run_attempt }}${{ inputs.artifact-suffix != '' && format('-{0}', inputs.artifact-suffix) || '' }}
           path: ${{ runner.temp }}/windows-signing/output/
           if-no-files-found: error
           retention-days: 7
