@@ -3032,6 +3032,21 @@
       "files": [
         "Chart.4DX"
       ]
+    },
+    {
+      "repository": "miyako/Parakeet",
+      "repository_id": "1502863081",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Parakeet/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/Parakeet/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/Parakeet@1502863081:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "parakeet-cli.exe"
+      ]
     }
   ]
 }
