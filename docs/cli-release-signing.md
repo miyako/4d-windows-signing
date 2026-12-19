@@ -91,9 +91,13 @@ jobs are gated on a policy output (`windows_signing`), the macOS jobs on
   `path:` and no `name:` extracts under `<path>/<artifact-name>/`
   (`artifact-ids` uses the artifact's own name, e.g.
   `windows-signed-<run_id>-<run_attempt>`, plus the caller's optional
-  `artifact-suffix`). Two signings in the same run otherwise upload
-  identically named artifacts and by-id downloads fail with "None of the
-  provided artifact IDs were found"; pass distinct suffixes instead. A verifier pointed at
+  `artifact-suffix`, a lowercase slug of 1-16 characters). Two signings in the
+  same run otherwise upload identically named artifacts and by-id downloads fail
+  with "None of the provided artifact IDs were found"; pass distinct suffixes
+  instead. The suffix is appended after the run suffix while the caller names
+  its own unsigned uploads, so the pair is
+  `windows-unsigned-arm64-<run_id>-<run_attempt>` in and
+  `windows-signed-<run_id>-<run_attempt>-arm64` out. A verifier pointed at
   `build/central-signed` sees nothing. Either pass the exact nested path,
   or flatten with `merge-multiple: true`. Never relax the verifier to
   accept a parent directory: it must require exactly `evidence.json`,
