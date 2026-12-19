@@ -3026,6 +3026,9 @@
       "repository_id": "1502192815",
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/4d-plugin-4D-Chart/.github/workflows/windows-signing-verifier.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/4d-plugin-4D-Chart/.github/workflows/release.yml@refs/heads/main"
+      ],
       "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-Chart@1502192815:ref:refs/heads/main",
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",

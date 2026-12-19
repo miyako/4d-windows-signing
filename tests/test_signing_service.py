@@ -608,6 +608,34 @@ class SigningServiceTests(unittest.TestCase):
                 with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
                     service.validate_identity(policy, {**claims, field: wrong}, context)
 
+    def test_4d_chart_policy_accepts_only_observed_subject_and_exact_callers(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/4d-plugin-4D-Chart")
+        self.assertEqual(entry["files"], ["Chart.4DX"])
+        claims, context = test_claims(), test_context()
+        refs = [
+            "miyako/4d-plugin-4D-Chart/.github/workflows/windows-signing-verifier.yml@refs/heads/main",
+            "miyako/4d-plugin-4D-Chart/.github/workflows/release.yml@refs/heads/main",
+        ]
+        self.assertEqual([entry["caller_workflow_ref"], *entry["additional_caller_workflow_refs"]], refs)
+        for ref in refs:
+            for value in (claims, context):
+                value.update(repository="miyako/4d-plugin-4D-Chart", repository_id="1502192815",
+                             repository_owner_id="1725068", workflow_ref=ref)
+            claims["sub"] = "repo:miyako@1725068/4d-plugin-4D-Chart@1502192815:ref:refs/heads/main"
+            service.validate_identity(policy, claims, context)
+            for field, wrong in (
+                ("sub", "repo:miyako/4d-plugin-4D-Chart:ref:refs/heads/main"),
+                ("repository_id", "1"),
+                ("repository_owner_id", "1"),
+                ("workflow_ref", "miyako/4d-plugin-4D-Chart/.github/workflows/test.yml@refs/heads/main"),
+                ("ref", "refs/heads/other"),
+                ("event_name", "push"),
+            ):
+                with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
+                    service.validate_identity(policy, {**claims, field: wrong}, context)
+
     def test_docling_artifact_must_match_run_attempt_sha_and_digest(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
