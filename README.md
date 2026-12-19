@@ -89,7 +89,15 @@ The reported `gh api` SHA must exactly equal the caller and FIC pin. Do not squa
 The sign job returns a separate artifact named `windows-signed-<run-id>-<attempt>` containing:
 
 - an optional caller-chosen `-<slug>` suffix, so one run that signs two
-  executables (for example x64 and ARM64) gets two distinct, downloadable names;
+  executables (for example x64 and ARM64) gets two distinct, downloadable names.
+  The slug is lowercase letters, digits and inner hyphens, 1-16 characters, with
+  no leading or trailing hyphen (`[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?`);
+  preflight rejects anything else. Bear in mind that this suffix is appended
+  after the run suffix, whereas the caller names its own unsigned uploads, so a
+  parallel caller usually ends up with
+  `windows-unsigned-arm64-<run_id>-<run_attempt>` for the input and
+  `windows-signed-<run_id>-<run_attempt>-arm64` for the output. Any verifier that
+  re-derives those names must allow one slug in each position;
 
 
 - `original/`: preserved unsigned files;
