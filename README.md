@@ -1,6 +1,6 @@
 # Shared Windows signing
 
-**Fleet enrollment:** See [the enrollment runbook](docs/enrollment.md). The reusable workflow pin is `64b109de5473650452815bffe045dc2006abfaf4`; older `845f6be...` examples below are historical and must not be used. The existing Shadow and PDF-printer exact FICs remain; the owner-scoped preview FIC is additionally constrained to this exact reusable-workflow SHA.
+**Fleet enrollment:** See [the enrollment runbook](docs/enrollment.md). The reusable workflow pin is `64b109de5473650452815bffe045dc2006abfaf4`, and the caller example below uses it; any older `845f6be...` example in history is historical and must not be used. The existing Shadow and PDF-printer exact FICs remain; the owner-scoped preview FIC is additionally constrained to this exact reusable-workflow SHA.
 
 **Docling enrollment:** Its observed immutable subject is `repo:miyako@1725068/docling-4d@1484596653:ref:refs/heads/main`; the nonpublishing pre-enrollment canary confirmed central denial before OIDC/signing. This change adds its exact two-workflow, two-artifact allowlist. Dispatch the nonpublishing signing canary only after the policy reaches protected `main`.
 
@@ -56,7 +56,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@845f6be0e752fafe56e6e869b361bfc028e52ace
+    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4
     with:
       unsigned-artifact-id: ${{ needs.build.outputs.artifact-id }}
       unsigned-artifact-digest: ${{ needs.build.outputs.artifact-digest }}
@@ -81,7 +81,7 @@ run, attempt, commit and uploaded archive digest before any signing happens.
 To check that GitHub can resolve the proposed reusable workflow revision:
 
 ```bash
-gh api repos/miyako/4d-windows-signing/commits/845f6be0e752fafe56e6e869b361bfc028e52ace --jq .sha
+gh api repos/miyako/4d-windows-signing/commits/64b109de5473650452815bffe045dc2006abfaf4 --jq .sha
 ```
 
 The reported `gh api` SHA must exactly equal the caller and FIC pin. Do not squash/rewrite the pinned commit.
