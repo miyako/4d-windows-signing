@@ -107,6 +107,32 @@ Keep all identity, subject, qualification, and publisher fields from the first e
 
 For immutable default subjects, use the actual observed `repo:miyako@1725068/NAME@REPOSITORY_ID:ref:refs/heads/main`. Evidence text records the operator's review; the tool cannot independently prove a claim from text. Confirm each actual subject using a non-signing probe without logging tokens. Review the build script and everything it invokes: although the generated caller has only read permissions and no injected secrets, arbitrary build code can perform external network operations. Neither this tool nor GitHub permissions alone can prove it is nonpublishing.
 
+## Caller pin and signed-artifact layout
+
+Enrollment records both known OIDC `sub` formats as `oidc_subjects`;
+`scripts/enroll_component.py` never writes the singular `oidc_subject`. The entry
+is therefore readable only by signer revisions that understand the list. A
+caller that pins the older revision `64b109de5473650452815bffe045dc2006abfaf4`,
+or any revision that predates list support, passes the repository allowlist and
+then fails at *Authorize caller and prepare exact PE files* with
+`Signing refused: Allowlist entry is incomplete`, because such a revision
+compares `claims["sub"]` against a singular `entry["oidc_subject"]` that a fresh
+enrollment no longer writes. Pin
+`8c4ca99b3b7b373683a15901226d9bc28b86f972` or a later revision: the enrollment
+tooling accepts the enrolled pin or any later one and rejects older revisions.
+The publishing caller is subject to the same rule as the nonpublishing canary; an
+observed Chattebox-style failure moved only the caller pin, never the shared
+policy.
+
+The signed artifact name embeds the run identity,
+`windows-signed-<run_id>-<run_attempt>` (plus the optional `artifact-suffix`
+input), so a caller that downloads by `artifact-ids` must also pass
+`merge-multiple: true`. Without it `actions/download-artifact` adds one directory
+level and a caller expecting the documented `evidence.json`, `original/` and
+`signed/` layout at the download root fails with `central signed artifact
+contains unexpected or missing files`. Download by `artifact-ids`, never by the
+mutable name, and flatten.
+
 ## Plan, review, apply
 
 ```bash
