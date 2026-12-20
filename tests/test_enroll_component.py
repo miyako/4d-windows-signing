@@ -152,24 +152,27 @@ class CliBuiltEnrollmentTest(unittest.TestCase):
     }
     SHA = "a" * 40
 
-    def stubs(self, publish_text=None, template=None):
+    def stubs(self, publish_text=None, template=None, release_workflow=None,
+              signer_pin=None, comparison="ahead"):
         import base64
         from unittest import mock
 
+        release_workflow = release_workflow or ec.PUBLISH_WORKFLOW
+        signer_pin = signer_pin or ec.enroll.PIN
         signing_text = (
             "name: Windows signing canary\n"
-            f"  uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{ec.enroll.PIN}\n"
+            f"  uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{signer_pin}\n"
         )
         publish = publish_text if publish_text is not None else (
             "name: Publish\n"
-            f"      uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{ec.enroll.PIN}\n"
+            f"      uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@{signer_pin}\n"
         )
         template = template if template is not None else {
             "repository": "Example", "initialized": True, "cli": "example-cli",
         }
         blobs = [
             {"type": "blob", "path": ec.SIGNING_WORKFLOW},
-            {"type": "blob", "path": ec.PUBLISH_WORKFLOW},
+            {"type": "blob", "path": release_workflow},
             {"type": "blob", "path": "template.json"},
             {"type": "blob", "path": "cli/main.cpp"},
         ]
@@ -177,11 +180,13 @@ class CliBuiltEnrollmentTest(unittest.TestCase):
         def fake_gh(path, method="GET", body=None):
             if path.endswith("/branches/main"):
                 return {"commit": {"sha": self.SHA}}
+            if "/compare/" in path:
+                return {"status": comparison}
             if "/contents/" in path:
                 target = path.split("/contents/", 1)[1].split("?ref=", 1)[0]
                 if target == ec.SIGNING_WORKFLOW:
                     text = signing_text
-                elif target == ec.PUBLISH_WORKFLOW:
+                elif target == release_workflow:
                     text = publish
                 elif target == "template.json":
                     text = json.dumps(template)
@@ -218,6 +223,39 @@ class CliBuiltEnrollmentTest(unittest.TestCase):
             ["miyako/Example/.github/workflows/publish.yml@refs/heads/main"],
         )
         self.assertEqual(len(service.entry_subjects(plan["entry"])), 2)
+
+    def test_plan_accepts_the_component_template_release_workflow(self):
+        gh_patch, tree_patch = self.stubs(release_workflow=ec.RELEASE_WORKFLOWS[0])
+        with gh_patch, tree_patch:
+            plan = ec.cli_component_plan("miyako/Example", dict(self.INFO))
+        self.assertEqual(
+            plan["entry"]["additional_caller_workflow_refs"],
+            ["miyako/Example/.github/workflows/build.yml@refs/heads/main"],
+        )
+
+    def test_plan_accepts_a_later_signer_revision(self):
+        later = "b" * 40
+        gh_patch, tree_patch = self.stubs(
+            release_workflow=ec.RELEASE_WORKFLOWS[0], signer_pin=later, comparison="ahead")
+        with gh_patch, tree_patch:
+            plan = ec.cli_component_plan("miyako/Example", dict(self.INFO))
+        self.assertEqual(plan["mode"], "cli-built")
+
+    def test_plan_rejects_a_signer_revision_before_the_enrolled_pin(self):
+        earlier = "c" * 40
+        gh_patch, tree_patch = self.stubs(signer_pin=earlier, comparison="diverged")
+        with gh_patch, tree_patch:
+            with self.assertRaises(service.SigningError):
+                self.entry()
+
+    def test_detection_requires_the_canary_and_a_release_workflow(self):
+        canary, build, publish = ec.SIGNING_WORKFLOW, *ec.RELEASE_WORKFLOWS
+        self.assertEqual(ec.cli_release_workflow("miyako/Example", {canary, build}), build)
+        self.assertEqual(ec.cli_release_workflow("miyako/Example", {canary, publish}), publish)
+        self.assertEqual(ec.cli_release_workflow("miyako/Example", {canary, build, publish}),
+                         build)
+        self.assertIsNone(ec.cli_release_workflow("miyako/Example", {canary}))
+        self.assertIsNone(ec.cli_release_workflow("miyako/Example", {build}))
 
     def test_unpinned_caller_is_rejected(self):
         gh_patch, tree_patch = self.stubs(publish_text="name: Publish\n")
