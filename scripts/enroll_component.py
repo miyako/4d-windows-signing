@@ -10,8 +10,9 @@ committed PE files in place and opens a pull request containing the signed
 binaries plus per-file signing evidence.
 
 CLI-built components (the 4D component template model) build their Windows
-executable in CI and ship their own ``windows-signing.yml`` canary and a
-``publish.yml`` sign job, both pinned to the exact central service commit.
+executable in CI and ship their own ``windows-signing.yml`` canary plus a
+release workflow (``build.yml``, or ``publish.yml`` in older destinations), both
+pinned to the central service at a revision that declares the inputs they pass.
 Enrollment is then a policy-only change mirroring those existing callers; no
 caller workflow is generated. The policy entry accepts both known OIDC subject
 formats (legacy and immutable), so no subject probe is required.
@@ -39,7 +40,11 @@ ROOT = Path(__file__).resolve().parents[1]
 THIS_REPOSITORY = "miyako/4d-windows-signing"
 POLICY_PATH = "policy/signing-policy.json"
 SIGNING_WORKFLOW = ".github/workflows/windows-signing.yml"
-PUBLISH_WORKFLOW = ".github/workflows/publish.yml"
+# The component template signs from build.yml; publish.yml is the older name.
+RELEASE_WORKFLOWS = (".github/workflows/build.yml", ".github/workflows/publish.yml")
+PUBLISH_WORKFLOW = RELEASE_WORKFLOWS[1]
+SIGNER_REF = re.compile(
+    r"miyako/4d-windows-signing/\.github/workflows/sign-windows\.yml@([0-9a-f]{40})")
 BRANCH_PREFIX = "windows-signing-enrollment-"
 POLICY_BRANCH_PREFIX = "windows-signing-policy-"
 
@@ -86,16 +91,51 @@ def main_tree_paths(repository: str) -> set[str]:
     return {item["path"] for item in tree["tree"] if item.get("type") == "blob"}
 
 
+def cli_release_workflow(repository: str, paths: set[str] | None = None) -> str | None:
+    """Return the release workflow that signs this repository's Windows CLI.
+
+    The component template signs in ``build.yml``; ``publish.yml`` remains the
+    name used by older destinations. A repository qualifies as CLI-built only
+    when it also carries the manual ``windows-signing.yml`` canary, because that
+    canary is the caller enrollment policy pins first.
+    """
+    if paths is None:
+        paths = main_tree_paths(repository)
+    if SIGNING_WORKFLOW not in paths:
+        return None
+    for candidate in RELEASE_WORKFLOWS:
+        if candidate in paths:
+            return candidate
+    return None
+
+
 def cli_built_callers_present(repository: str) -> bool:
     """True when the repository ships its own service-pinned caller workflows.
 
-    A 4D component template destination carries a manual main-only
-    ``windows-signing.yml`` canary and a ``publish.yml`` sign job on main; both
-    call the central service at the exact required commit. Such repositories
-    build their Windows CLI in CI, so committed-binary enrollment cannot apply.
+    Such repositories build their Windows CLI in CI, so committed-binary
+    enrollment cannot apply.
     """
-    paths = main_tree_paths(repository)
-    return SIGNING_WORKFLOW in paths and PUBLISH_WORKFLOW in paths
+    return cli_release_workflow(repository) is not None
+
+
+def caller_signer_pins(text: str) -> set[str]:
+    """Return every central signer revision the workflow text pins."""
+    return set(SIGNER_REF.findall(text))
+
+
+def pin_is_current_or_later(pin: str) -> bool:
+    """True when ``pin`` is the enrolled revision or a later signer commit.
+
+    A destination may pin a newer central revision than this service enrolled,
+    for example to pass a newer ``workflow_call`` input such as
+    ``artifact-suffix`` for a second Windows architecture. Revisions that
+    predate the enrolled pin are refused: they need not declare the inputs the
+    caller passes.
+    """
+    if pin == enroll.PIN:
+        return True
+    comparison = enroll.gh(f"repos/{THIS_REPOSITORY}/compare/{enroll.PIN}...{pin}")
+    return comparison.get("status") in ("ahead", "identical")
 
 
 def _main_file_text(repository: str, path: str) -> str:
@@ -110,18 +150,30 @@ def cli_component_plan(repository: str, info: dict[str, Any]) -> dict[str, Any]:
     """Plan a policy-only enrollment for a repository that builds its own CLI."""
     repository = info["repository"]
     paths = main_tree_paths(repository)
+    release_workflow = cli_release_workflow(repository, paths)
+    if release_workflow is None:
+        fail(
+            f"{repository}: CLI-built enrollment requires {SIGNING_WORKFLOW} and a "
+            "release workflow ("
+            + ", ".join(path.rsplit("/", 1)[-1] for path in RELEASE_WORKFLOWS)
+            + ") on main"
+        )
     missing = [
-        path for path in (SIGNING_WORKFLOW, PUBLISH_WORKFLOW, "template.json")
+        path for path in (SIGNING_WORKFLOW, release_workflow, "template.json")
         if path not in paths
     ]
     if missing:
         fail(f"{repository}: CLI-built enrollment requires {', '.join(missing)} on main")
-    for path in (SIGNING_WORKFLOW, PUBLISH_WORKFLOW):
-        if f"@{enroll.PIN}" not in _main_file_text(repository, path):
-            fail(
-                f"{repository}: {path} does not pin the central signing service "
-                f"at @{enroll.PIN}"
-            )
+    for path in (SIGNING_WORKFLOW, release_workflow):
+        pins = caller_signer_pins(_main_file_text(repository, path))
+        if not pins:
+            fail(f"{repository}: {path} does not pin the central signing service")
+        for pin in sorted(pins):
+            if not pin_is_current_or_later(pin):
+                fail(
+                    f"{repository}: {path} pins the central signing service at "
+                    f"@{pin}, which is neither @{enroll.PIN} nor a later revision"
+                )
     template = json.loads(_main_file_text(repository, "template.json"))
     name = repository.split("/", 1)[1]
     cli = template.get("cli")
@@ -139,7 +191,7 @@ def cli_component_plan(repository: str, info: dict[str, Any]) -> dict[str, Any]:
         "owner_id": info["owner_id"],
         "caller_workflow_ref": f"{repository}/{SIGNING_WORKFLOW}@refs/heads/main",
         "additional_caller_workflow_refs": [
-            f"{repository}/{PUBLISH_WORKFLOW}@refs/heads/main"
+            f"{repository}/{release_workflow}@refs/heads/main"
         ],
         "oidc_subjects": subject_candidates(info),
         "ref": "refs/heads/main",
