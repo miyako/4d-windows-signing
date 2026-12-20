@@ -3090,6 +3090,21 @@
       "files": [
         "chatterbox-tts.exe"
       ]
-    }
+    },
+{
+  "repository": "miyako/Unlimited-SVG",
+  "repository_id": "1501316081",
+  "owner_id": "1725068",
+  "caller_workflow_ref": "miyako/Unlimited-SVG/.github/workflows/build.yml@refs/heads/main",
+  "oidc_subject": "repo:miyako@1725068/Unlimited-SVG@1501316081:ref:refs/heads/main",
+  "oidc_subjects": [
+    "repo:miyako/Unlimited-SVG:ref:refs/heads/main"
+  ],
+  "ref": "refs/heads/main",
+  "event": "workflow_dispatch",
+  "files": [
+    "llama-mtmd-cli.exe"
+  ]
+}
   ]
 }
