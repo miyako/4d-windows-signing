@@ -251,6 +251,13 @@ class SigningServiceTests(unittest.TestCase):
         with self.assertRaises(service.SigningError):
             service.policy_repository(policy, REPOSITORY)
 
+    def test_incomplete_entry_names_the_missing_keys(self):
+        policy = test_policy()
+        policy["repositories"][0].pop("caller_workflow_ref")
+        with self.assertRaisesRegex(service.SigningError,
+                                    "incomplete: missing caller_workflow_ref"):
+            service.policy_repository(policy, REPOSITORY)
+
     def test_oidc_job_actions_use_immutable_pins_and_fixed_source(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github" / "workflows" / "sign-windows.yml").read_text()

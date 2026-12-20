@@ -253,8 +253,11 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
         "event",
         "files",
     )
-    if any(not entry.get(key) for key in required):
-        fail("Allowlist entry is incomplete")
+    missing = [key for key in required if not entry.get(key)]
+    if missing:
+        # Name the keys: a caller can then tell an incomplete entry from a stale
+        # caller pin, which surfaces here as a missing subject key.
+        fail("Allowlist entry is incomplete: missing " + ", ".join(missing))
     entry_subjects(entry)
     validate_files(entry["files"])
     entry_limits(policy, entry)
