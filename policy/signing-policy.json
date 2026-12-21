@@ -3135,6 +3135,21 @@
       "additional_caller_workflow_refs": [
         "miyako/4d-plugin-4D-for-MySQL/.github/workflows/windows-signing-canary.yml@refs/heads/main"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-4D-for-ADO",
+      "repository_id": "1484321869",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-4D-for-ADO/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-for-ADO@1484321869:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "DBGateway.4DX"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/4d-plugin-4D-for-ADO/.github/workflows/windows-signing-canary.yml@refs/heads/main"
+      ]
     }
   ]
 }
