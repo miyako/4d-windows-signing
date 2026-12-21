@@ -3091,21 +3091,21 @@
         "chatterbox-tts.exe"
       ]
     },
-{
-  "repository": "miyako/Unlimited-SVG",
-  "repository_id": "1501316081",
-  "owner_id": "1725068",
-  "caller_workflow_ref": "miyako/Unlimited-SVG/.github/workflows/build.yml@refs/heads/main",
-  "oidc_subject": "repo:miyako@1725068/Unlimited-SVG@1501316081:ref:refs/heads/main",
-  "oidc_subjects": [
-    "repo:miyako/Unlimited-SVG:ref:refs/heads/main"
-  ],
-  "ref": "refs/heads/main",
-  "event": "workflow_dispatch",
-  "files": [
-    "llama-mtmd-cli.exe"
-  ]
-},
+    {
+      "repository": "miyako/Unlimited-SVG",
+      "repository_id": "1501316081",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Unlimited-SVG/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Unlimited-SVG@1501316081:ref:refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/Unlimited-SVG:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "llama-mtmd-cli.exe"
+      ]
+    },
     {
       "repository": "miyako/4d-plugin-4D-for-PostgreSQL",
       "repository_id": "1484320530",
@@ -3119,6 +3119,21 @@
       ],
       "additional_caller_workflow_refs": [
         "miyako/4d-plugin-4D-for-PostgreSQL/.github/workflows/windows-signing-canary.yml@refs/heads/main"
+      ]
+    },
+    {
+      "repository": "miyako/4d-plugin-4D-for-MySQL",
+      "repository_id": "1484318579",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-4D-for-MySQL/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-for-MySQL@1484318579:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "mysql.4DX"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/4d-plugin-4D-for-MySQL/.github/workflows/windows-signing-canary.yml@refs/heads/main"
       ]
     }
   ]
