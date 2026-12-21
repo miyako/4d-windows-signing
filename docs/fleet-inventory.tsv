@@ -1,5 +1,5 @@
 repository	repository_id	default_branch	visibility	last_push	tier	release_style	policy_file	status	oidc_subject	evidence	notes
-miyako/4d-plugin-4D-for-ADO	1484321869	main	public	2026-12-05	NA-no-windows-release			n/a			
+miyako/4d-plugin-4D-for-ADO	1484321869	main	public	2026-12-21	T0-signed		DBGateway.4DX	done	repo:miyako@1725068/4d-plugin-4D-for-ADO@1484321869:ref:refs/heads/main	release v0.1.2 DBGateway.4DX verified signed 2026-12-21 (run 50761797035)	canary run 50757918391; probe subject immutable; listed on miyako.github.io
 miyako/4d-plugin-4D-for-MySQL	1484318579	main	public	2026-12-05	NA-no-windows-release			n/a			
 miyako/4d-plugin-4D-for-OCI	1343629432	main	public	2026-12-05	T2-multi-or-dir			review			T2 survey 2026-12-14: v1.0.7 zip ships NO Windows files (build-macos copies winbuild/*.4DX but the multi-path artifact nests them under Windows64/); Oracle Instant Client DLLs unsigned, oraociei.dll 316 MB > signer 128 MiB file limit; held pending owner decision; was upload: 4D-for-OCI/cmake-build/Plugins/4D-for-OCI/Contents/Windows64/4D-for-OCI.4DX ; 4D-for-OCI/cmake-build/Plugins/4D-for-OCI/Contents/Windows64/*.dll ; 4D-for-OCI/cmake-build/Plugins/4D-for-OCI/Contents/Resources/
 miyako/4d-plugin-4d-for-oracle	7475039	master	public	2023-02-14	X-archived			n/a			
