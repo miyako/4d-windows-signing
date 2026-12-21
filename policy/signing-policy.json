@@ -2799,7 +2799,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "pdfdistill-pdfcpu.exe"
+        "pdfdistill-pdfcpu.exe",
+        "pdfdistill-pdfcpu-arm64.exe"
       ],
       "oidc_subject": "repo:miyako@1725068/pdfdistill-pdfcpu@1438644637:ref:refs/heads/main"
     },
