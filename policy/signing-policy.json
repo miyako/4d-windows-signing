@@ -3105,6 +3105,21 @@
   "files": [
     "llama-mtmd-cli.exe"
   ]
-}
+},
+    {
+      "repository": "miyako/4d-plugin-4D-for-PostgreSQL",
+      "repository_id": "1484320530",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-4D-for-PostgreSQL/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-for-PostgreSQL@1484320530:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "postgresql.4DX"
+      ],
+      "additional_caller_workflow_refs": [
+        "miyako/4d-plugin-4D-for-PostgreSQL/.github/workflows/windows-signing-canary.yml@refs/heads/main"
+      ]
+    }
   ]
 }
