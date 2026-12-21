@@ -3185,7 +3185,8 @@
       "owner_id": "1725068",
       "caller_workflow_ref": "miyako/Moonshine/.github/workflows/windows-signing.yml@refs/heads/main",
       "additional_caller_workflow_refs": [
-        "miyako/Moonshine/.github/workflows/build.yml@refs/heads/main"
+        "miyako/Moonshine/.github/workflows/build.yml@refs/heads/main",
+        "miyako/Moonshine/.github/workflows/cli.yml@refs/heads/main"
       ],
       "oidc_subjects": [
         "repo:miyako/Moonshine:ref:refs/heads/main",
