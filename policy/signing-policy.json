@@ -3120,7 +3120,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "llama-mtmd-cli.exe"
+        "llama-mtmd-cli.exe",
+        "llama-mtmd-cli-arm64.exe"
       ]
     },
     {
