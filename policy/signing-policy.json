@@ -2674,7 +2674,9 @@
       "event": "workflow_dispatch",
       "files": [
         "ct2-server.exe",
-        "ct2-translator.exe"
+        "ct2-translator.exe",
+        "ct2-server-arm64.exe",
+        "ct2-translator-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/CTranslate2:ref:refs/heads/main"
     },
@@ -2689,7 +2691,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "crane-oai.exe"
+        "crane-oai.exe",
+        "crane-oai-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/crane:ref:refs/heads/main"
     },
@@ -2704,7 +2707,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "curl.exe"
+        "curl.exe",
+        "curl-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/curl:ref:refs/heads/main"
     },
@@ -2719,7 +2723,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "fulgur.exe"
+        "fulgur.exe",
+        "fulgur-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/fulgur:ref:refs/heads/main"
     },
@@ -2753,7 +2758,12 @@
         "onnxruntime-genai.dll",
         "onnxruntime.dll",
         "onnxruntime_providers_shared.dll",
-        "ortextensions.dll"
+        "ortextensions.dll",
+        "onnx-genai-arm64.exe",
+        "onnxruntime-genai-arm64.dll",
+        "onnxruntime-arm64.dll",
+        "onnxruntime_providers_shared-arm64.dll",
+        "ortextensions-arm64.dll"
       ],
       "oidc_subject": "repo:miyako/onnx-genai:ref:refs/heads/main"
     },
@@ -2784,7 +2794,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "pdfdistill-lopdf.exe"
+        "pdfdistill-lopdf.exe",
+        "pdfdistill-lopdf-arm64.exe"
       ],
       "oidc_subject": "repo:miyako@1725068/pdfdistill-lopdf@1438644421:ref:refs/heads/main"
     },
@@ -2815,7 +2826,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "pdfdistill-qpdf.exe"
+        "pdfdistill-qpdf.exe",
+        "pdfdistill-qpdf-arm64.exe"
       ],
       "oidc_subject": "repo:miyako@1725068/pdfdistill-qpdf@1438644504:ref:refs/heads/main"
     },
@@ -2831,7 +2843,9 @@
       "event": "workflow_dispatch",
       "files": [
         "ppt_mcp.exe",
-        "pptcli.exe"
+        "pptcli.exe",
+        "ppt_mcp-arm64.exe",
+        "pptcli-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/ppt-rs:ref:refs/heads/main"
     },
@@ -2846,7 +2860,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "wavplay.exe"
+        "wavplay.exe",
+        "wavplay-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/wavplay:ref:refs/heads/main"
     },
@@ -2861,7 +2876,8 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "xls-rs.exe"
+        "xls-rs.exe",
+        "xls-rs-arm64.exe"
       ],
       "oidc_subject": "repo:miyako/xls-rs:ref:refs/heads/main"
     },
