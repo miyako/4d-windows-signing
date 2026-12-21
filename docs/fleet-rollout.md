@@ -5,14 +5,14 @@ Hand-off and progress tracker. The per-repository status lives in
 repositories move; refresh discovery columns with `scripts/fleet_inventory.py`.
 Edit this file only when a wave, decision or known issue changes.
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-21.
 
 ## Where things stand
 
 | | |
 |---|---|
 | Already signed | `4d-plugin-curl-v3`, `4d-plugin-CLD2` (plus non-plugin `shadow`, `4d-pdf-printer`, `docling-4d`) |
-| Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` (FIC is bound to it; see "Freeze the signer pin") |
+| Signer pin | `sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4` for most callers; `4d-plugin-4D-for-OCI` and the eleven CLI components pinned `adab6fef75ee63367b1f10c8091e06aa7b89b4d9` for per-entry size limits (the FIC accepted it; see "Freeze the signer pin") |
 | Tooling | `scripts/fleet_patch.py` (rewrites a release.yml), `scripts/fleet_inventory.py` (inventory), `scripts/enroll.py` (probe, plan, apply policy) |
 | Pilots | Done. OTP v1.0.6, HTML2MD v1.0.7 and unicode-normalize v1.0.6 released signed and listed on miyako.github.io |
 | Batch 1 | 20 enrolled (PR #17 merged); base64 canary signed ([run](https://github.com/miyako/4d-plugin-base64/actions/runs/49206890958)) |
@@ -285,6 +285,12 @@ repositories do.
   the repository's own tests before merging. In the pilots this was all that
   was needed: HTML2MD 1 and unicode-normalize 2 new failures before, 0 after. Seen in at least 16 of the 52 CI-filter repositories (for example
   crc32, discount, dpi-util). Count the rest during each wave.
+* **Rebuilds overwrite signed binaries.** A `build.yml` that commits freshly
+  built executables back into the component replaces the signed bytes whenever
+  it runs after `windows-signing.yml`. Seen in the `pdfdistill-*` trio, where a
+  queued build shipped unsigned binaries between the signing PR and the
+  publish. Those three now skip the install while signing evidence exists.
+  Check any other repository whose build job writes into `Resources/bin`.
 * **Private repositories** were not scanned. Attach them to a session to
   classify them.
 
@@ -710,3 +716,27 @@ repositories do.
   `885aa32`, xslt-v2 `8809352`, PDFA-Ghostscript `1f8b2aa`; immutable
   subject) and probed; policy plan digest `7b4738de…5511c`. T2 is complete
   apart from 4D-for-OCI (held) and poppler's build fix.
+* 2026-12-21 – Listing-gate remediation. `miyako.github.io` now checks every
+  listed Plugin and CLI-wrapping Component (`scripts/verify_signing.py`, plus
+  `signing-exemptions.json` for reviewed claims such as uzu's Apple-only GPU
+  plugin). The first pass failed 16 of 75 entries. Fifteen are fixed by
+  re-releasing with both platforms signed: the eleven CLI components now ship a
+  signed Windows ARM64 executable (`pdfdistill-qpdf` 20.0.11,
+  `pdfdistill-lopdf` 20.0.16, `pdfdistill-pdfcpu` 20.0.10, `CTranslate2`,
+  `onnx-genai`, `fulgur`, `curl`, `wavplay`, `ppt-rs`, `xls-rs`, `crane`),
+  `Unlimited-SVG` signed its ARM64 CLI and opted in to Apple notarization,
+  `DraftEmail` opted in to Apple notarization, and `4d-plugin-4D-for-OCI`
+  re-released after the Oracle client library (`oraociei.dll`, 302 MiB) was
+  signed through a per-entry size limit in the policy. `llamafile` is the one
+  remaining exception: its binary is a Cosmopolitan APE, so it is not a plain
+  Mach-O or PE and cannot carry an Authenticode signature without destroying
+  the polyglot container.
+* 2026-12-21 – `4d-plugin-4D-for-OCI` and the eleven components moved to signer
+  pin `adab6fef75ee63367b1f10c8091e06aa7b89b4d9`, the first revision with
+  per-entry `limits`; the FIC accepted the newer pin without an update.
+* 2026-12-21 – The `pdfdistill-*` `ship` job rebuilt the CLI on every main push
+  and committed the fresh (unsigned) executable over the signed bytes whenever
+  a queued build landed after the signing PR. `build.yml` in the three
+  repositories now refuses to overwrite an executable that carries signing
+  evidence; a genuine CLI update is an explicit `workflow_dispatch` with
+  `reship=true`.
