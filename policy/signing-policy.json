@@ -3169,7 +3169,15 @@
       ],
       "additional_caller_workflow_refs": [
         "miyako/4d-plugin-4D-for-ADO/.github/workflows/windows-signing-canary.yml@refs/heads/main"
-      ]
+      ],
+      "caller_file_sets": {
+        "miyako/4d-plugin-4D-for-ADO/.github/workflows/gateway-windows.yml@refs/heads/main": [
+          "dbgateway.exe"
+        ],
+        "miyako/4d-plugin-4D-for-ADO/.github/workflows/gateway-windows-setup.yml@refs/heads/main": [
+          "DBGateway-setup.exe"
+        ]
+      }
     }
   ]
 }
