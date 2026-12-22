@@ -3282,6 +3282,18 @@
         "windows-unsigned-{run_id}-{attempt}",
         "windows-unsigned-arm64-{run_id}-{attempt}"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-4D-Draw",
+      "repository_id": "1506908655",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-4D-Draw/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-Draw@1506908655:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Draw.4DX"
+      ]
     }
   ]
 }

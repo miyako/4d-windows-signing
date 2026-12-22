@@ -643,6 +643,30 @@ class SigningServiceTests(unittest.TestCase):
                 with self.subTest(ref=ref, field=field), self.assertRaises(service.SigningError):
                     service.validate_identity(policy, {**claims, field: wrong}, context)
 
+    def test_4d_draw_policy_accepts_only_exact_subject_and_release_caller(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/4d-plugin-4D-Draw")
+        self.assertEqual(entry["files"], ["Draw.4DX"])
+        self.assertNotIn("additional_caller_workflow_refs", entry)
+        ref = "miyako/4d-plugin-4D-Draw/.github/workflows/release.yml@refs/heads/main"
+        claims, context = test_claims(), test_context()
+        for value in (claims, context):
+            value.update(repository="miyako/4d-plugin-4D-Draw", repository_id="1506908655",
+                         repository_owner_id="1725068", workflow_ref=ref)
+        claims["sub"] = "repo:miyako@1725068/4d-plugin-4D-Draw@1506908655:ref:refs/heads/main"
+        service.validate_identity(policy, claims, context)
+        for field, wrong in (
+            ("sub", "repo:miyako/4d-plugin-4D-Draw:ref:refs/heads/main"),
+            ("repository_id", "1"),
+            ("repository_owner_id", "1"),
+            ("workflow_ref", "miyako/4d-plugin-4D-Draw/.github/workflows/test.yml@refs/heads/main"),
+            ("ref", "refs/heads/other"),
+            ("event_name", "push"),
+        ):
+            with self.subTest(field=field), self.assertRaises(service.SigningError):
+                service.validate_identity(policy, {**claims, field: wrong}, context)
+
     def test_docling_artifact_must_match_run_attempt_sha_and_digest(self):
         root = Path(__file__).resolve().parents[1]
         policy = service.load_policy(root / "policy" / "signing-policy.json")
