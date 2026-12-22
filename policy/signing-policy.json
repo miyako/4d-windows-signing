@@ -3188,7 +3188,7 @@
         "miyako/Moonshine/.github/workflows/build.yml@refs/heads/main",
         "miyako/Moonshine/.github/workflows/cli.yml@refs/heads/main"
       ],
-      "oidc_subject": "repo:miyako/Moonshine:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Moonshine@1505618046:ref:refs/heads/main",
       "oidc_subjects": [
         "repo:miyako/Moonshine:ref:refs/heads/main",
         "repo:miyako@1725068/Moonshine@1505618046:ref:refs/heads/main"
