@@ -3260,6 +3260,28 @@
       "files": [
         "paddle-ocr.exe"
       ]
+    },
+    {
+      "repository": "miyako/Kotoba-Whisper",
+      "repository_id": "1505616564",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Kotoba-Whisper/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/Kotoba-Whisper/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/Kotoba-Whisper@1505616564:ref:refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/Kotoba-Whisper:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "kotoba-cli.exe"
+      ],
+      "artifact_names": [
+        "windows-unsigned-{run_id}-{attempt}",
+        "windows-unsigned-arm64-{run_id}-{attempt}"
+      ]
     }
   ]
 }
