@@ -3197,6 +3197,28 @@
       "files": [
         "moonshine-cli.exe"
       ]
+    },
+    {
+      "repository": "miyako/ReazonSpeech",
+      "repository_id": "1505620427",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/ReazonSpeech/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/ReazonSpeech/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/ReazonSpeech:ref:refs/heads/main",
+        "repo:miyako@1725068/ReazonSpeech@1505620427:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "reazonspeech-cli.exe"
+      ],
+      "artifact_names": [
+        "windows-unsigned-{run_id}-{attempt}",
+        "windows-unsigned-arm64-{run_id}-{attempt}"
+      ]
     }
   ]
 }
