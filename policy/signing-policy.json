@@ -3224,6 +3224,24 @@
         "windows-unsigned-{run_id}-{attempt}",
         "windows-unsigned-arm64-{run_id}-{attempt}"
       ]
+    },
+    {
+      "repository": "miyako/Surya",
+      "repository_id": "1506744589",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Surya/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/Surya/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/Surya:ref:refs/heads/main",
+        "repo:miyako@1725068/Surya@1506744589:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "surya-cli.exe"
+      ]
     }
   ]
 }
