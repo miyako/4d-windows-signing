@@ -3242,6 +3242,24 @@
       "files": [
         "surya-cli.exe"
       ]
+    },
+    {
+      "repository": "miyako/PaddleOCR",
+      "repository_id": "1506330978",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/PaddleOCR/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/PaddleOCR/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/PaddleOCR:ref:refs/heads/main",
+        "repo:miyako@1725068/PaddleOCR@1506330978:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "paddle-ocr.exe"
+      ]
     }
   ]
 }
