@@ -3294,6 +3294,18 @@
       "files": [
         "Draw.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-4D-Write",
+      "repository_id": "1508334688",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-4D-Write/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-4D-Write@1508334688:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Write.4DX"
+      ]
     }
   ]
 }
