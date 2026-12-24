@@ -3306,6 +3306,18 @@
       "files": [
         "Write.4DX"
       ]
+    },
+    {
+      "repository": "miyako/4d-compile-errors-cli",
+      "repository_id": "1509695136",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-compile-errors-cli/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-compile-errors-cli@1509695136:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4dcompile-errors.exe"
+      ]
     }
   ]
 }
