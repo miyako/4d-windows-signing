@@ -187,6 +187,7 @@ class SigningServiceTests(unittest.TestCase):
             "CALLER_WORKFLOW_REF": CALLER_WORKFLOW,
             "GITHUB_REF": "refs/heads/main",
             "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "ARTIFACT_SUFFIX": "",
         }
 
         def run_preflight(policy, caller):
@@ -225,6 +226,21 @@ class SigningServiceTests(unittest.TestCase):
         policy["repositories"] = []
         with self.assertRaises(SystemExit):
             run_preflight(policy, environment)
+
+        policy = test_policy()
+        entry = policy["repositories"][0]
+        entry["files"] = ["arm64/Plugin.4DX", "x64/Plugin.4DX"]
+        entry["artifact_suffix_file_sets"] = {
+            "arm64": ["arm64/Plugin.4DX"],
+            "x64": ["x64/Plugin.4DX"],
+        }
+        run_preflight(policy, {**environment, "ARTIFACT_SUFFIX": "x64"})
+        for suffix in ("", "unknown", "bad/Suffix"):
+            with self.subTest(suffix=suffix), self.assertRaises(SystemExit):
+                run_preflight(policy, {**environment, "ARTIFACT_SUFFIX": suffix})
+        entry["artifact_suffix_file_sets"]["x64"] = ["../outside.exe"]
+        with self.assertRaises(SystemExit):
+            run_preflight(policy, {**environment, "ARTIFACT_SUFFIX": "x64"})
 
     def test_policy_accepts_alternate_oidc_subject_formats(self):
         policy = test_policy()
@@ -813,6 +829,151 @@ class SigningServiceTests(unittest.TestCase):
             with self.subTest(template=template), self.assertRaisesRegex(
                     service.SigningError, "artifact_names entry is invalid"):
                 service.artifact_names({"artifact_names": [template]})
+
+    def test_artifact_suffix_file_sets_are_exact_and_disjoint(self):
+        policy = test_policy()
+        entry = policy["repositories"][0]
+        entry["files"] = ["arm64/Plugin.4DX", "x64/Plugin.4DX"]
+        entry["artifact_suffix_file_sets"] = {
+            "arm64": ["arm64/Plugin.4DX"],
+            "x64": ["x64/Plugin.4DX"],
+        }
+        approved = service.policy_repository(policy, REPOSITORY)
+        self.assertEqual(service.signing_files(approved, CALLER_WORKFLOW, "x64"),
+                         ["x64/Plugin.4DX"])
+        self.assertEqual(service.artifact_names(approved, "x64"), [
+            "windows-unsigned-x64-{run_id}-{attempt}",
+        ])
+        for invalid in (
+            {"x64": ["x64/Plugin.4DX"]},
+            {"x64": ["x64/Plugin.4DX"], "X64": ["arm64/Plugin.4DX"]},
+            {"x64": ["x64/Plugin.4DX"], "arm64": ["x64/Plugin.4DX"]},
+            {"x64": ["x64/Plugin.4DX"], "arm64": ["../Plugin.4DX"]},
+            {"x64": ["x64/Plugin.4DX"], "arm64": []},
+            {"": ["arm64/Plugin.4DX"], "x64": ["x64/Plugin.4DX"]},
+            {"x64": ["x64/Plugin.4DX"], "arm64": ["arm64/Plugin.4DX"],
+             "bad/suffix": ["other.exe"]},
+        ):
+            with self.subTest(invalid=invalid):
+                candidate = test_policy()
+                candidate_entry = candidate["repositories"][0]
+                candidate_entry["files"] = ["arm64/Plugin.4DX", "x64/Plugin.4DX"]
+                candidate_entry["artifact_suffix_file_sets"] = invalid
+                with self.assertRaises(service.SigningError):
+                    service.policy_repository(candidate, REPOSITORY)
+
+        with self.assertRaisesRegex(service.SigningError, "union"):
+            entry["files"] = ["arm64/Plugin.4DX"]
+            service.policy_repository(policy, REPOSITORY)
+        entry["files"] = ["arm64/Plugin.4DX", "x64/Plugin.4DX"]
+        entry["artifact_names"] = ["windows-unsigned-{run_id}-{attempt}"]
+        with self.assertRaisesRegex(service.SigningError, "cannot be combined"):
+            service.policy_repository(policy, REPOSITORY)
+        del entry["artifact_names"]
+        entry["caller_file_sets"] = {}
+        with self.assertRaisesRegex(service.SigningError, "cannot be combined"):
+            service.policy_repository(policy, REPOSITORY)
+
+        root = Path(__file__).resolve().parents[1]
+        candidate = service.load_policy(root / "policy" / "signing-policy.json")
+        candidate["repositories"] = [test_policy()["repositories"][0]]
+        candidate_entry = candidate["repositories"][0]
+        candidate_entry["files"] = ["arm64/Plugin.4DX"]
+        candidate_entry["artifact_suffix_file_sets"] = {
+            "arm64": ["arm64/Plugin.4DX"],
+            "x64": ["x64/Plugin.4DX"],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            policy_path = Path(temporary) / "policy.json"
+            policy_path.write_text(json.dumps(candidate), encoding="utf-8")
+            with self.assertRaisesRegex(service.SigningError, "union"):
+                service.load_policy(policy_path)
+
+    def test_prepare_selects_suffix_and_rejects_unknown_before_oidc(self):
+        root = Path(__file__).resolve().parents[1]
+        policy = service.load_policy(root / "policy" / "signing-policy.json")
+        entry = service.policy_repository(policy, "miyako/docling-4d")
+        entry["files"] = ["docling.exe", "engine/docling-rs.exe"]
+        entry["artifact_suffix_file_sets"] = {
+            "docling": ["docling.exe"],
+            "engine": ["engine/docling-rs.exe"],
+        }
+        claims, context = test_claims(), test_context()
+        ref = entry["caller_workflow_ref"]
+        for value in (claims, context):
+            value.update(
+                repository="miyako/docling-4d",
+                repository_id="1484596653",
+                repository_owner_id="1725068",
+                workflow_ref=ref,
+            )
+        claims["sub"] = entry["oidc_subject"]
+        context["artifact_suffix"] = "docling"
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("docling.exe", minimal_pe())
+        payload = archive.getvalue()
+        digest = service.sha256(payload)
+        run = {
+            "id": 12345,
+            "run_attempt": 1,
+            "head_sha": context["sha"],
+            "repository": {"id": 1484596653},
+        }
+        artifact = {
+            "id": 42,
+            "expired": False,
+            "name": "windows-unsigned-docling-12345-1",
+            "digest": "sha256:" + digest,
+            "workflow_run": {"id": 12345, "head_sha": context["sha"]},
+        }
+        env = {
+            "GITHUB_API_URL": "https://api.github.com",
+            "GITHUB_TOKEN": "test",
+            "INPUT_UNSIGNED_ARTIFACT_ID": "42",
+            "INPUT_UNSIGNED_ARTIFACT_DIGEST": digest,
+            "INPUT_ARTIFACT_SUFFIX": "docling",
+        }
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.dict(os.environ, env, clear=True), \
+             patch.object(service, "github_context", return_value=context), \
+             patch.object(service, "request_oidc_token", return_value="token") as oidc, \
+             patch.object(service, "decode_jwt_claims", return_value=claims), \
+             patch.object(service, "load_policy", return_value=policy), \
+             patch.object(service, "api_json", side_effect=[run, artifact]), \
+             patch.object(service, "download_archive", return_value=payload):
+            work = Path(temporary) / "work"
+            service.prepare(Path("unused"), work)
+            oidc.assert_called_once()
+            evidence = json.loads((work / "evidence.json").read_text())
+            self.assertEqual([item["path"] for item in evidence["files"]],
+                             ["docling.exe"])
+            self.assertEqual((work / "policy-files.txt").read_text().splitlines(),
+                             [str(work / "signing" / "docling.exe")])
+
+        context["artifact_suffix"] = "unknown"
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.dict(os.environ, {**env, "INPUT_ARTIFACT_SUFFIX": "unknown"}, clear=True), \
+             patch.object(service, "github_context", return_value=context), \
+             patch.object(service, "request_oidc_token") as oidc, \
+             patch.object(service, "load_policy", return_value=policy):
+            with self.assertRaisesRegex(service.SigningError, "not explicitly allowlisted"):
+                service.prepare(Path("unused"), Path(temporary) / "work")
+            oidc.assert_not_called()
+
+        context["artifact_suffix"] = "docling"
+        bad_artifact = {**artifact, "name": "windows-unsigned-engine-12345-1"}
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.dict(os.environ, env, clear=True), \
+             patch.object(service, "github_context", return_value=context), \
+             patch.object(service, "request_oidc_token", return_value="token"), \
+             patch.object(service, "decode_jwt_claims", return_value=claims), \
+             patch.object(service, "load_policy", return_value=policy), \
+             patch.object(service, "api_json", side_effect=[run, bad_artifact]), \
+             patch.object(service, "download_archive") as download:
+            with self.assertRaisesRegex(service.SigningError, "digest-bound artifact"):
+                service.prepare(Path("unused"), Path(temporary) / "work")
+            download.assert_not_called()
 
     def test_parallel_signings_can_request_distinct_artifact_names(self):
         root = Path(__file__).resolve().parents[1]

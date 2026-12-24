@@ -92,6 +92,20 @@ For multiple files, replace `artifact` with `"artifacts": ["dist/docling.exe", "
 
 A caller that uploads more than one unsigned artifact per run must also list every accepted upload name in `artifact_names`; the default is the single canonical `windows-unsigned-<run>-<attempt>` upload. Paths are literal, not globs; the generated policy uses upload-artifact's common directory as the archive root, yielding `docling.exe` and `engine/docling-rs.exe` in this example. Review those exact policy paths in the plan.
 
+For a caller that signs independently reused subsets, use `artifact_suffix_file_sets` instead of `artifact_names` or `caller_file_sets`. This finite mapping binds each existing `artifact-suffix` input to a distinct, exact set of archive paths; the repository entry's `files` must equal the union of all mapped sets:
+
+```json
+{
+  "files": ["arm64/Plugin.4DX", "x64/Plugin.4DX"],
+  "artifact_suffix_file_sets": {
+    "arm64": ["arm64/Plugin.4DX"],
+    "x64": ["x64/Plugin.4DX"]
+  }
+}
+```
+
+Each map key is a lowercase 1-16 character slug and must be explicitly present in the caller's `artifact-suffix` input. The upload must contain exactly that suffix's mapped paths, and its name is exactly `windows-unsigned-<suffix>-<run_id>-<run_attempt>`; unknown or omitted suffixes fail preflight before OIDC. Sets must be nonempty and disjoint, paths remain literal and safe (no globs), and the map cannot be combined with `artifact_names` or `caller_file_sets`. Unmapped policy entries retain the existing default behavior. The signer revalidates the mapping and suffix before requesting OIDC, then independently validates the selected artifact's run identity, digest and exact contents.
+
 For an existing, separately reviewed integration, omit `build_script` and `artifact`/`artifacts`, and instead provide:
 
 ```json

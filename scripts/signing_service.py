@@ -43,6 +43,7 @@ DEFAULT_ARTIFACT_NAME = "windows-unsigned-{run_id}-{attempt}"
 # paths, patterns or braces.
 ARTIFACT_NAME = re.compile(
     r"windows-unsigned(?:-[a-z0-9]+)*-\{run_id\}-\{attempt\}")
+ARTIFACT_SUFFIX = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?")
 
 
 class SigningError(Exception):
@@ -91,8 +92,17 @@ def safe_relative_path(value: str) -> str:
     return path.as_posix()
 
 
-def artifact_names(entry: dict[str, Any]) -> list[str]:
+def artifact_names(
+    entry: dict[str, Any], artifact_suffix: str = ""
+) -> list[str]:
     """Return the upload-name templates this repository entry may claim."""
+    file_sets = artifact_suffix_file_sets(entry)
+    if file_sets is not None:
+        if artifact_suffix not in file_sets:
+            fail("Artifact suffix is not explicitly allowlisted")
+        return [
+            f"windows-unsigned-{artifact_suffix}-{{run_id}}-{{attempt}}"
+        ]
     templates = entry.get("artifact_names", [DEFAULT_ARTIFACT_NAME])
     if (not isinstance(templates, list) or not templates
             or not all(isinstance(template, str) for template in templates)
@@ -102,6 +112,50 @@ def artifact_names(entry: dict[str, Any]) -> list[str]:
         if not ARTIFACT_NAME.fullmatch(template):
             fail("Signing policy artifact_names entry is invalid")
     return templates
+
+
+def artifact_suffix_file_sets(
+    entry: dict[str, Any],
+) -> dict[str, list[str]] | None:
+    """Validate an optional fixed mapping from artifact suffixes to exact files."""
+    file_sets = entry.get("artifact_suffix_file_sets")
+    if file_sets is None:
+        return None
+    if not isinstance(file_sets, dict) or not file_sets:
+        fail("Allowlist artifact_suffix_file_sets must be a non-empty object")
+    if "artifact_names" in entry or "caller_file_sets" in entry:
+        fail(
+            "artifact_suffix_file_sets cannot be combined with artifact_names "
+            "or caller_file_sets"
+        )
+    seen_paths: set[str] = set()
+    for suffix, files in file_sets.items():
+        if not isinstance(suffix, str) or not ARTIFACT_SUFFIX.fullmatch(suffix):
+            fail("Allowlist artifact_suffix_file_sets key is invalid")
+        validate_files(files)
+        for path in files:
+            folded = path.casefold()
+            if folded in seen_paths:
+                fail("Allowlist artifact suffix file sets contain overlapping paths")
+            seen_paths.add(folded)
+    return file_sets
+
+
+def validate_artifact_suffix(value: Any) -> str:
+    if not isinstance(value, str) or (value and not ARTIFACT_SUFFIX.fullmatch(value)):
+        fail("Artifact suffix must be a lowercase slug of 1-16 characters")
+    return value
+
+
+def signing_files(
+    entry: dict[str, Any], workflow_ref: str, artifact_suffix: str
+) -> list[str]:
+    file_sets = artifact_suffix_file_sets(entry)
+    if file_sets is not None:
+        if artifact_suffix not in file_sets:
+            fail("Artifact suffix is not explicitly allowlisted")
+        return file_sets[artifact_suffix]
+    return entry.get("caller_file_sets", {}).get(workflow_ref, entry["files"])
 
 
 def load_policy(path: Path) -> dict[str, Any]:
@@ -151,7 +205,14 @@ def load_policy(path: Path) -> dict[str, Any]:
         if repository_id in seen_ids:
             fail(f"Signing policy lists repository ID {repository_id} more than once")
         seen_ids.add(repository_id)
-        artifact_names(entry)
+        validate_files(entry.get("files"))
+        file_sets = artifact_suffix_file_sets(entry)
+        if file_sets is not None:
+            union = {path for files in file_sets.values() for path in files}
+            if union != set(entry["files"]):
+                fail("Allowlist files must equal the union of artifact suffix file sets")
+        else:
+            artifact_names(entry)
     return policy
 
 
@@ -260,6 +321,11 @@ def policy_repository(policy: dict[str, Any], repository: str) -> dict[str, Any]
         fail("Allowlist entry is incomplete: missing " + ", ".join(missing))
     entry_subjects(entry)
     validate_files(entry["files"])
+    file_sets = artifact_suffix_file_sets(entry)
+    if file_sets is not None:
+        union = {path for files in file_sets.values() for path in files}
+        if union != set(entry["files"]):
+            fail("Allowlist files must equal the union of artifact suffix file sets")
     entry_limits(policy, entry)
     additional_refs = entry.get("additional_caller_workflow_refs", [])
     if not isinstance(additional_refs, list) or any(
@@ -656,6 +722,7 @@ def github_context() -> dict[str, str]:
         "sha": os.environ["GITHUB_SHA"],
         "service_workflow_sha": os.environ.get("CENTRAL_WORKFLOW_SHA", ""),
         "policy_sha": os.environ.get("CENTRAL_POLICY_SHA", ""),
+        "artifact_suffix": os.environ.get("INPUT_ARTIFACT_SUFFIX", ""),
     }
 
 
@@ -688,7 +755,13 @@ def prepare(policy_path: Path, work: Path) -> None:
     context = github_context()
     if not policy.get("enabled") or policy.get("federation_mode") != "flexible-fic-preview":
         fail("Central signing is disabled pending explicit pilot and federation approval")
-    policy_repository(policy, context["repository"])
+    entry = policy_repository(policy, context["repository"])
+    artifact_suffix = validate_artifact_suffix(context.get("artifact_suffix", ""))
+    files = signing_files(entry, context["workflow_ref"], artifact_suffix)
+    expected_names = {
+        template.format(run_id=context["run_id"], attempt=context["run_attempt"])
+        for template in artifact_names(entry, artifact_suffix)
+    }
     azure = policy["azure"]
     validate_azure_ids(azure)
     validate_certificate_policy(azure)
@@ -722,10 +795,6 @@ def prepare(policy_path: Path, work: Path) -> None:
         os.environ["GITHUB_TOKEN"],
         f"/repos/{repository}/actions/artifacts/{artifact_id}",
     )
-    expected_names = {
-        template.format(run_id=run_id, attempt=attempt)
-        for template in artifact_names(entry)
-    }
     digest_input = normalize_digest(os.environ["INPUT_UNSIGNED_ARTIFACT_DIGEST"])
     digest_api = normalize_digest(str(artifact.get("digest", "")))
     artifact_run = artifact.get("workflow_run") or {}
@@ -754,7 +823,6 @@ def prepare(policy_path: Path, work: Path) -> None:
         shutil.rmtree(work)
     signing_dir = work / "signing"
     original_dir = work / "output" / "original"
-    files = entry.get("caller_file_sets", {}).get(context["workflow_ref"], entry["files"])
     original_hashes = extract_exact_files(
         archive,
         files,
