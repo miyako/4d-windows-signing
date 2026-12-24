@@ -3318,6 +3318,43 @@
       "files": [
         "4dcompile-errors.exe"
       ]
+    },
+    {
+      "repository": "miyako/skills",
+      "repository_id": "1351198805",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/skills/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/skills@1351198805:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4d-catalog-diagram-windows-arm64/4d-catalog-diagram.exe",
+        "4d-catalog-diagram-windows-x64/4d-catalog-diagram.exe",
+        "4d-language-classic-windows-arm64/4d-language-classic.exe",
+        "4d-language-classic-windows-x64/4d-language-classic.exe",
+        "4d-language-oop-windows-arm64/4d-language-oop.exe",
+        "4d-language-oop-windows-x64/4d-language-oop.exe",
+        "boon-windows-arm64/boon.exe",
+        "boon-windows-x64/boon.exe",
+        "dbf2json-windows-x64/dbf2json.exe",
+        "fmp2json-windows-x64/fmp2json.exe",
+        "fmp2sqlite-windows-x64/fmp2sqlite.exe",
+        "fourdform-windows-arm64/fourdform.exe",
+        "fourdform-windows-x64/fourdform.exe",
+        "ixf2json-windows-x64/ixf2json.exe",
+        "jetdb-windows-x64/jetdb.exe",
+        "jq-windows-arm64/jq.exe",
+        "jq-windows-x64/jq.exe",
+        "px2json-windows-x64/px2json.exe",
+        "sqlite2json-windows-x64/sqlite2json.exe",
+        "tool4d-lsp-stdio-windows-arm64/tool4d-lsp-stdio.exe",
+        "tool4d-lsp-stdio-windows-x64/tool4d-lsp-stdio.exe",
+        "tps2json-windows-x64/tps2json.exe",
+        "xmllint-windows-arm64/xmllint.exe",
+        "xmllint-windows-x64/xmllint.exe",
+        "xsltproc-windows-arm64/xsltproc.exe",
+        "xsltproc-windows-x64/xsltproc.exe"
+      ]
     }
   ]
 }
