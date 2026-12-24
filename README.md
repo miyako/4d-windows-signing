@@ -74,7 +74,19 @@ the policy entry as `artifact_names`, using only the canonical
                     "windows-unsigned-arm64-{run_id}-{attempt}"]
 ```
 
-The entry without `artifact_names` accepts only
+For per-tool or otherwise independently reused subsets, policy can instead
+declare `artifact_suffix_file_sets`, a finite map from the existing
+`artifact-suffix` input to disjoint exact path arrays. The entry's `files` must
+equal the union of those arrays, and the upload must contain exactly the set
+selected by its suffix. Each suffix is a lowercase slug of 1-16 characters;
+the corresponding upload name is exactly
+`windows-unsigned-<suffix>-<run_id>-<run_attempt>`. Unknown or omitted suffixes
+fail preflight before OIDC. This mapping cannot be combined with
+`artifact_names` or `caller_file_sets`; entries without it retain their current
+behavior. See [the enrollment runbook](docs/enrollment.md#signing-approval) for
+the JSON schema.
+
+An entry using neither `artifact_names` nor suffix file sets accepts only
 `windows-unsigned-<run>-<attempt>`; every declared name is still bound to the
 run, attempt, commit and uploaded archive digest before any signing happens.
 

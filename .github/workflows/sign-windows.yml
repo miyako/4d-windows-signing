@@ -50,6 +50,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           CALLER_WORKFLOW_REF: ${{ github.workflow_ref }}
+          ARTIFACT_SUFFIX: ${{ inputs.artifact-suffix }}
         run: |
           python3 - <<'PY'
           import base64
@@ -57,6 +58,7 @@ jobs:
           import os
           import re
           import urllib.request
+          from pathlib import PurePosixPath
 
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, request, fp, code, message, headers, newurl):
@@ -88,6 +90,63 @@ jobs:
           if len(matches) != 1:
               raise SystemExit("Repository is not explicitly allowlisted")
           entry = matches[0]
+          suffix = os.environ["ARTIFACT_SUFFIX"]
+          suffix_pattern = r"[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?"
+          if suffix and not re.fullmatch(suffix_pattern, suffix):
+              raise SystemExit("artifact-suffix must be a lowercase slug of 1-16 characters")
+          suffix_file_sets = entry.get("artifact_suffix_file_sets")
+          if suffix_file_sets is not None:
+              if (not isinstance(suffix_file_sets, dict) or not suffix_file_sets
+                      or "artifact_names" in entry or "caller_file_sets" in entry):
+                  raise SystemExit("Artifact suffix file-set policy is invalid")
+
+              reserved = {
+                  "CON", "PRN", "AUX", "NUL",
+                  *(f"COM{number}" for number in range(1, 10)),
+                  *(f"LPT{number}" for number in range(1, 10)),
+              }
+
+              def safe_path(value):
+                  if (not isinstance(value, str) or not value or "\\" in value
+                          or "\x00" in value or "\n" in value or "\r" in value
+                          or "," in value):
+                      return False
+                  path = PurePosixPath(value)
+                  return (
+                      not path.is_absolute()
+                      and path.as_posix() == value
+                      and all(part not in ("", ".", "..")
+                              and not any(char in part for char in ':<>"|?*')
+                              and not part.endswith((" ", "."))
+                              and part.split(".", 1)[0].upper() not in reserved
+                              for part in path.parts)
+                  )
+
+              def valid_file_list(files):
+                  return (
+                      isinstance(files, list) and bool(files)
+                      and all(safe_path(path) for path in files)
+                      and len(files) == len(set(files))
+                      and len(files) == len({path.casefold() for path in files})
+                  )
+
+              paths = []
+              seen_paths = set()
+              for group, files in suffix_file_sets.items():
+                  if not isinstance(group, str) or not re.fullmatch(suffix_pattern, group):
+                      raise SystemExit("Artifact suffix file-set key is invalid")
+                  if not valid_file_list(files):
+                      raise SystemExit("Artifact suffix file set is invalid")
+                  for path in files:
+                      folded = path.casefold()
+                      if folded in seen_paths:
+                          raise SystemExit("Artifact suffix file sets contain overlapping paths")
+                      seen_paths.add(folded)
+                      paths.append(path)
+              if not valid_file_list(entry.get("files")) or set(paths) != set(entry["files"]):
+                  raise SystemExit("Artifact suffix file sets do not match the policy file union")
+              if not suffix or suffix not in suffix_file_sets:
+                  raise SystemExit("Artifact suffix is not explicitly allowlisted")
           additional = entry.get("additional_caller_workflow_refs", [])
           caller_file_sets = entry.get("caller_file_sets", {})
           if (not isinstance(additional, list)
@@ -213,6 +272,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           INPUT_UNSIGNED_ARTIFACT_ID: ${{ inputs.unsigned-artifact-id }}
           INPUT_UNSIGNED_ARTIFACT_DIGEST: ${{ inputs.unsigned-artifact-digest }}
+          INPUT_ARTIFACT_SUFFIX: ${{ inputs.artifact-suffix }}
           CENTRAL_WORKFLOW_SHA: ${{ steps.source.outputs.sha }}
           CENTRAL_POLICY_SHA: ${{ steps.policy-revision.outputs.sha }}
         run: |
