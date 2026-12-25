@@ -2015,6 +2015,18 @@
       ]
     },
     {
+      "repository": "miyako/fixerupper-cli",
+      "repository_id": "1511217253",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/fixerupper-cli/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/fixerupper-cli@1511217253:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "fixerupper.exe"
+      ]
+    },
+    {
       "repository": "miyako/4d-plugin-splitter",
       "repository_id": "1446790900",
       "owner_id": "1725068",
