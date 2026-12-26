@@ -3379,6 +3379,18 @@
       "files": [
         "4dref.exe"
       ]
+    },
+    {
+      "repository": "miyako/SQLlib_4D",
+      "repository_id": "1512121350",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/SQLlib_4D/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/SQLlib_4D@1512121350:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "fourd.dll"
+      ]
     }
   ]
 }
