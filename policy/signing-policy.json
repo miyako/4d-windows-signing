@@ -3391,6 +3391,21 @@
       "files": [
         "fourd.dll"
       ]
+    },
+    {
+      "repository": "miyako/4d-expo",
+      "repository_id": "1512516376",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-expo/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-expo@1512516376:ref:refs/heads/main",
+      "oidc_subjects": [
+        "repo:miyako/4d-expo:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4d.exe"
+      ]
     }
   ]
 }
