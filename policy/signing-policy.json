@@ -3473,6 +3473,19 @@
       "files": [
         "unlimitedocr2.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-static-analysis",
+      "repository_id": "1453914985",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-static-analysis/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-static-analysis@1453914985:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4d-components.exe",
+        "4d-components-arm64.exe"
+      ]
     }
   ]
 }
