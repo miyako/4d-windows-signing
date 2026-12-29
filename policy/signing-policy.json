@@ -3522,6 +3522,19 @@
       "files": [
         "_native.pyd"
       ]
+    },
+    {
+      "repository": "miyako/tool4d-lsp-stdio",
+      "repository_id": "1516119577",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/tool4d-lsp-stdio/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/tool4d-lsp-stdio@1516119577:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "tool4d-lsp-stdio-windows-arm64/tool4d-lsp-stdio.exe",
+        "tool4d-lsp-stdio-windows-x64/tool4d-lsp-stdio.exe"
+      ]
     }
   ]
 }
