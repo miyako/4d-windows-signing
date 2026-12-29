@@ -3454,6 +3454,24 @@
         "windows-8.6-nts-vs18/php_pdo_4d.dll",
         "windows-8.6-ts-vs18/php_pdo_4d.dll"
       ]
+    },
+    {
+      "repository": "miyako/Unlimited-OCR-2",
+      "repository_id": "1515905397",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Unlimited-OCR-2/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/Unlimited-OCR-2/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/Unlimited-OCR-2:ref:refs/heads/main",
+        "repo:miyako@1725068/Unlimited-OCR-2@1515905397:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "unlimitedocr2.exe"
+      ]
     }
   ]
 }
