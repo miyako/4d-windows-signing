@@ -3421,6 +3421,18 @@
       "additional_caller_workflow_refs": [
         "miyako/Unlimited-OCR/.github/workflows/build.yml@refs/heads/main"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-transcribepsy2",
+      "repository_id": "1498475602",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-transcribepsy2/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-transcribepsy2@1498475602:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "transcribe.4DX"
+      ]
     }
   ]
 }
