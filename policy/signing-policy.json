@@ -3463,6 +3463,7 @@
       "additional_caller_workflow_refs": [
         "miyako/Unlimited-OCR-2/.github/workflows/build.yml@refs/heads/main"
       ],
+      "oidc_subject": "repo:miyako@1725068/Unlimited-OCR-2@1515905397:ref:refs/heads/main",
       "oidc_subjects": [
         "repo:miyako/Unlimited-OCR-2:ref:refs/heads/main",
         "repo:miyako@1725068/Unlimited-OCR-2@1515905397:ref:refs/heads/main"
