@@ -3486,6 +3486,18 @@
         "4d-components.exe",
         "4d-components-arm64.exe"
       ]
+    },
+    {
+      "repository": "miyako/fourd-python",
+      "repository_id": "1516027898",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/fourd-python/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/fourd-python@1516027898:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "_native.pyd"
+      ]
     }
   ]
 }
