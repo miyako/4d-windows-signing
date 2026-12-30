@@ -3561,6 +3561,24 @@
       "files": [
         "4d-debugger.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-firebase-client",
+      "repository_id": "1517875428",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-firebase-client/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/4d-firebase-client/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/4d-firebase-client:ref:refs/heads/main",
+        "repo:miyako@1725068/4d-firebase-client@1517875428:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "firebase-agent.exe"
+      ]
     }
   ]
 }
