@@ -3547,6 +3547,18 @@
         "tool4d-lsp-stdio-windows-arm64/tool4d-lsp-stdio.exe",
         "tool4d-lsp-stdio-windows-x64/tool4d-lsp-stdio.exe"
       ]
+    },
+    {
+      "repository": "miyako/tool4d-dap-stdio",
+      "repository_id": "1516120341",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/tool4d-dap-stdio/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/tool4d-dap-stdio@1516120341:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "4d-debugger.exe"
+      ]
     }
   ]
 }
