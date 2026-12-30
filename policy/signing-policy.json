@@ -3468,6 +3468,18 @@
       ]
     },
     {
+      "repository": "miyako/fourd-jdbc",
+      "repository_id": "1516213118",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/fourd-jdbc/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/fourd-jdbc@1516213118:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "fourd_jdbc.dll"
+      ]
+    },
+    {
       "repository": "miyako/fourd-odbc",
       "repository_id": "1516210211",
       "owner_id": "1725068",
