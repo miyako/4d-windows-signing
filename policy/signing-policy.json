@@ -3464,7 +3464,9 @@
       "ref": "refs/heads/main",
       "event": "workflow_dispatch",
       "files": [
-        "win-x64/fourdnative.dll"
+        "win-x64/fourdnative.dll",
+        "lib/net8.0/Fourd.Data.dll",
+        "lib/net10.0/Fourd.Data.dll"
       ]
     },
     {
