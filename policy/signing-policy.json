@@ -3589,7 +3589,6 @@
       "additional_caller_workflow_refs": [
         "miyako/csv-reader/.github/workflows/build.yml@refs/heads/main"
       ],
-      "oidc_subject": "repo:miyako@1725068/csv-reader@1518442638:ref:refs/heads/main",
       "oidc_subjects": [
         "repo:miyako/csv-reader:ref:refs/heads/main",
         "repo:miyako@1725068/csv-reader@1518442638:ref:refs/heads/main"
