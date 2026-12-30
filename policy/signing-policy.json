@@ -3570,7 +3570,7 @@
       "additional_caller_workflow_refs": [
         "miyako/4d-firebase-client/.github/workflows/build.yml@refs/heads/main"
       ],
-      "oidc_subject": "repo:miyako/4d-firebase-client:ref:refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-firebase-client@1517875428:ref:refs/heads/main",
       "oidc_subjects": [
         "repo:miyako/4d-firebase-client:ref:refs/heads/main",
         "repo:miyako@1725068/4d-firebase-client@1517875428:ref:refs/heads/main"
