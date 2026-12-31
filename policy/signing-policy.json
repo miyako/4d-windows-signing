@@ -3661,6 +3661,24 @@
       "files": [
         "awskit.exe"
       ]
+    },
+    {
+      "repository": "miyako/XAdES",
+      "repository_id": "1518910288",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/XAdES/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/XAdES/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/XAdES:ref:refs/heads/main",
+        "repo:miyako@1725068/XAdES@1518910288:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "xades.exe"
+      ]
     }
   ]
 }
