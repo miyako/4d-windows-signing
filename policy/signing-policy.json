@@ -3616,6 +3616,18 @@
       "files": [
         "qdas-cli.exe"
       ]
+    },
+    {
+      "repository": "miyako/Supertonic3",
+      "repository_id": "1498781670",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/Supertonic3/.github/workflows/build.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/Supertonic3@1498781670:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "supertonic-tts.exe"
+      ]
     }
   ]
 }
