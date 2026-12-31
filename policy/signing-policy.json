@@ -3646,6 +3646,21 @@
       "files": [
         "toposort.exe"
       ]
+    },
+    {
+      "repository": "miyako/AWS",
+      "repository_id": "1518886261",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/AWS/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/AWS/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subject": "repo:miyako@1725068/AWS@1518886261:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "awskit.exe"
+      ]
     }
   ]
 }
