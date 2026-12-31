@@ -3679,6 +3679,24 @@
       "files": [
         "xades.exe"
       ]
+    },
+    {
+      "repository": "miyako/POS",
+      "repository_id": "1519457754",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/POS/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/POS/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/POS:ref:refs/heads/main",
+        "repo:miyako@1725068/POS@1519457754:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "posdev.exe"
+      ]
     }
   ]
 }
