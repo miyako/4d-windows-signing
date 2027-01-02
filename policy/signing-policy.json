@@ -3728,6 +3728,24 @@
       "files": [
         "Video.4DX"
       ]
+    },
+    {
+      "repository": "miyako/PhotoAdjust",
+      "repository_id": "1520661648",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/PhotoAdjust/.github/workflows/windows-signing.yml@refs/heads/main",
+      "additional_caller_workflow_refs": [
+        "miyako/PhotoAdjust/.github/workflows/build.yml@refs/heads/main"
+      ],
+      "oidc_subjects": [
+        "repo:miyako/PhotoAdjust:ref:refs/heads/main",
+        "repo:miyako@1725068/PhotoAdjust@1520661648:ref:refs/heads/main"
+      ],
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "photoadjust.exe"
+      ]
     }
   ]
 }
