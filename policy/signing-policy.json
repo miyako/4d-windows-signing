@@ -3716,6 +3716,18 @@
       "files": [
         "picturelab-cli.exe"
       ]
+    },
+    {
+      "repository": "miyako/4d-plugin-video",
+      "repository_id": "1520663880",
+      "owner_id": "1725068",
+      "caller_workflow_ref": "miyako/4d-plugin-video/.github/workflows/release.yml@refs/heads/main",
+      "oidc_subject": "repo:miyako@1725068/4d-plugin-video@1520663880:ref:refs/heads/main",
+      "ref": "refs/heads/main",
+      "event": "workflow_dispatch",
+      "files": [
+        "Video.4DX"
+      ]
     }
   ]
 }
